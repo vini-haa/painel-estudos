@@ -1,0 +1,29 @@
+{
+  "id": "anpd-2027",
+  "nome": "ANPD",
+  "cargo": "Especialista em Regulação: Dados e Regulação",
+  "banca": "cebraspe",
+  "formato": "CE",
+  "data": "2027-04-18",
+  "edital": "https://cdn.cebraspe.org.br/concursos/ANPD_26/arquivos/377D9A2E4AD60C674546E6DD5AA50A1989AFE4FCADDB7868CEB38F4B39233F02.pdf",
+  "pontos": { "certo": 1, "errado": -1, "branco": 0 },
+  "divisao_estimada": "O edital só informa 50 itens básicos e 70 específicos. A divisão por disciplina é uma estimativa do app.",
+  "partes": [
+    { "id": "basicos", "nome": "Conhecimentos básicos", "itens": 50, "minimo": 10, "grupos": [
+      { "nome": "Língua Portuguesa", "itens": 12, "topicos": ["portugues/*"] },
+      { "nome": "Ética pública", "itens": 6, "topicos": ["etica-servidor/codigo-etica", "etica-servidor/lei-8112-disciplina", "etica-servidor/conflito-interesses"] },
+      { "nome": "Noções de regulação", "itens": 8, "topicos": ["regulacao/teorias", "regulacao/agencias", "regulacao/lindb-liberdade"] },
+      { "nome": "Direito Administrativo", "itens": 10, "topicos": ["direito-administrativo/*", "etica-servidor/lei-8112-regime", "etica-servidor/improbidade"] },
+      { "nome": "Proteção de dados e ambiente digital", "itens": 14, "topicos": ["protecao-de-dados/*"] }
+    ] },
+    { "id": "especificos", "nome": "Conhecimentos específicos", "itens": 70, "minimo": 21, "grupos": [
+      { "nome": "Estatística, programação e análise", "itens": 16, "topicos": ["estatistica/descritiva", "estatistica/probabilidade", "estatistica/distribuicoes", "estatistica/estimacao", "estatistica/testes-hipoteses", "estatistica/correlacao-regressao", "programacao/python", "programacao/python-dados", "programacao/algoritmos", "bi-visualizacao/analise-exploratoria"] },
+      { "nome": "Aprendizado de máquina e IA", "itens": 18, "topicos": ["ia-ml/*", "governanca/ia-responsavel"] },
+      { "nome": "Ciência de dados, bancos e BI", "itens": 18, "topicos": ["banco-dados/*", "arquitetura-dados/*", "bi-visualizacao/visualizacao", "bi-visualizacao/indicadores-paineis", "governanca/qualidade-metadados", "governanca/dama-papeis"] },
+      { "nome": "Economia", "itens": 8, "topicos": ["economia/*"] },
+      { "nome": "Regulação", "itens": 10, "topicos": ["regulacao/teorias", "regulacao/agencias", "regulacao/impacto-regulatorio"] }
+    ] }
+  ],
+  "minimo_total": 36,
+  "discursiva": { "textos": 2, "linhas": 20, "minutos": 40, "valor": 20, "minimo_total": 20, "peso": 3, "desconto_por_erro": 4, "aviso": "Peso 3 na nota final. É preciso somar 20 pontos nos dois textos." }
+}

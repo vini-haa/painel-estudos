@@ -1,0 +1,439 @@
+{
+ "documentos": [
+  {
+   "id": "lgpd",
+   "tipo": "lei",
+   "sigla": "LGPD",
+   "titulo": "Lei nº 13.709/2018",
+   "sobre": "Lei Geral de Proteção de Dados Pessoais",
+   "com_letra": [
+    "art-14-a",
+    "art-55-a",
+    "art-55-b",
+    "art-55-c",
+    "art-55-d",
+    "art-55-e",
+    "art-55-f",
+    "art-55-g",
+    "art-55-h",
+    "art-55-i",
+    "art-55-j",
+    "art-55-k",
+    "art-55-l",
+    "art-55-m",
+    "art-58-a",
+    "art-58-b"
+   ]
+  },
+  {
+   "id": "l15211",
+   "tipo": "lei",
+   "sigla": "ECA Digital",
+   "titulo": "Lei nº 15.211/2025",
+   "sobre": "Proteção de crianças e adolescentes em ambientes digitais",
+   "com_letra": [
+    "art-36-a",
+    "art-41-a"
+   ]
+  },
+  {
+   "id": "d12880",
+   "tipo": "lei",
+   "sigla": "Decreto do ECA Digital",
+   "titulo": "Decreto nº 12.880/2026",
+   "sobre": "Regulamenta o ECA Digital",
+   "com_letra": []
+  },
+  {
+   "id": "l12965",
+   "tipo": "lei",
+   "sigla": "Marco Civil",
+   "titulo": "Lei nº 12.965/2014",
+   "sobre": "Marco Civil da Internet",
+   "com_letra": []
+  },
+  {
+   "id": "d12975",
+   "tipo": "lei",
+   "sigla": "Decreto dos provedores",
+   "titulo": "Decreto nº 12.975/2026",
+   "sobre": "Altera o Decreto 8.771/2016: deveres dos provedores",
+   "com_letra": [
+    "art-15-a",
+    "art-16-a",
+    "art-16-b",
+    "art-16-c",
+    "art-16-d",
+    "art-16-e",
+    "art-16-f",
+    "art-16-g",
+    "art-16-h",
+    "art-16-i",
+    "art-16-j",
+    "art-16-k",
+    "art-16-l",
+    "art-16-m",
+    "art-16-n",
+    "art-16-o",
+    "art-16-p",
+    "art-19-a",
+    "art-20-a"
+   ]
+  },
+  {
+   "id": "d12976",
+   "tipo": "lei",
+   "sigla": "Decreto das mulheres na internet",
+   "titulo": "Decreto nº 12.976/2026",
+   "sobre": "Proteção de mulheres no ambiente digital",
+   "com_letra": []
+  },
+  {
+   "id": "r18-2024",
+   "tipo": "lei",
+   "sigla": "Resolução do encarregado",
+   "titulo": "Resolução CD/ANPD nº 18/2024",
+   "sobre": "Atuação do encarregado pelo tratamento de dados pessoais",
+   "com_letra": []
+  },
+  {
+   "id": "l8112",
+   "tipo": "lei",
+   "sigla": "Lei 8.112",
+   "titulo": "Lei nº 8.112/1990",
+   "sobre": "Regime jurídico dos servidores públicos federais",
+   "com_letra": [
+    "art-60-a",
+    "art-60-b",
+    "art-60-c",
+    "art-60-d",
+    "art-60-e",
+    "art-62-a",
+    "art-76-a",
+    "art-96-a",
+    "art-126-a",
+    "art-206-a"
+   ]
+  },
+  {
+   "id": "d1171",
+   "tipo": "lei",
+   "sigla": "Código de Ética",
+   "titulo": "Decreto nº 1.171/1994",
+   "sobre": "Código de Ética do servidor público federal",
+   "com_letra": []
+  },
+  {
+   "id": "l12813",
+   "tipo": "lei",
+   "sigla": "Conflito de interesses",
+   "titulo": "Lei nº 12.813/2013",
+   "sobre": "Conflito de interesses no Executivo federal",
+   "com_letra": []
+  },
+  {
+   "id": "l8429",
+   "tipo": "lei",
+   "sigla": "Improbidade",
+   "titulo": "Lei nº 8.429/1992",
+   "sobre": "Lei de Improbidade Administrativa",
+   "com_letra": [
+    "art-8-a",
+    "art-10-a",
+    "art-17-a",
+    "art-17-b",
+    "art-17-c",
+    "art-17-d",
+    "art-18-a",
+    "art-23-a",
+    "art-23-b",
+    "art-23-c"
+   ]
+  },
+  {
+   "id": "l12846",
+   "tipo": "lei",
+   "sigla": "Lei Anticorrupção",
+   "titulo": "Lei nº 12.846/2013",
+   "sobre": "Responsabilização de pessoas jurídicas",
+   "com_letra": []
+  },
+  {
+   "id": "l9784",
+   "tipo": "lei",
+   "sigla": "Processo administrativo",
+   "titulo": "Lei nº 9.784/1999",
+   "sobre": "Processo administrativo federal",
+   "com_letra": [
+    "art-49-a",
+    "art-49-b",
+    "art-49-c",
+    "art-49-d",
+    "art-49-e",
+    "art-49-f",
+    "art-49-g",
+    "art-64-a",
+    "art-64-b",
+    "art-69-a"
+   ]
+  },
+  {
+   "id": "l12527",
+   "tipo": "lei",
+   "sigla": "LAI",
+   "titulo": "Lei nº 12.527/2011",
+   "sobre": "Lei de Acesso à Informação",
+   "com_letra": [
+    "art-8-a",
+    "art-8-b",
+    "art-126-a"
+   ]
+  },
+  {
+   "id": "d7724",
+   "tipo": "lei",
+   "sigla": "Decreto da LAI",
+   "titulo": "Decreto nº 7.724/2012",
+   "sobre": "Regulamenta a LAI no Executivo federal",
+   "com_letra": [
+    "art-11-a",
+    "art-64-a",
+    "art-64-b",
+    "art-64-c"
+   ]
+  },
+  {
+   "id": "l13848",
+   "tipo": "lei",
+   "sigla": "Lei das Agências",
+   "titulo": "Lei nº 13.848/2019",
+   "sobre": "Gestão, decisão e controle das agências reguladoras",
+   "com_letra": [
+    "art-3-a",
+    "art-3-b",
+    "art-8-a",
+    "art-8-b"
+   ]
+  },
+  {
+   "id": "l9986",
+   "tipo": "lei",
+   "sigla": "Pessoal das agências",
+   "titulo": "Lei nº 9.986/2000",
+   "sobre": "Dirigentes e recursos humanos das agências",
+   "com_letra": [
+    "art-8-a",
+    "art-8-b"
+   ]
+  },
+  {
+   "id": "d10411",
+   "tipo": "lei",
+   "sigla": "Decreto da AIR",
+   "titulo": "Decreto nº 10.411/2020",
+   "sobre": "Análise de impacto regulatório e avaliação de resultado",
+   "com_letra": [
+    "art-9-a"
+   ]
+  },
+  {
+   "id": "lindb",
+   "tipo": "lei",
+   "sigla": "LINDB",
+   "titulo": "Decreto-Lei nº 4.657/1942",
+   "sobre": "Lei de Introdução às Normas do Direito Brasileiro",
+   "com_letra": []
+  },
+  {
+   "id": "l13874",
+   "tipo": "lei",
+   "sigla": "Liberdade Econômica",
+   "titulo": "Lei nº 13.874/2019",
+   "sobre": "Declaração de Direitos de Liberdade Econômica",
+   "com_letra": [
+    "art-4-a",
+    "art-49-a",
+    "art-421-a",
+    "art-980-a",
+    "art-2-a",
+    "art-18-a",
+    "art-19-a",
+    "art-19-b",
+    "art-19-c",
+    "art-19-d",
+    "art-65-a"
+   ]
+  },
+  {
+   "id": "ficha-portugues",
+   "tipo": "ficha",
+   "sigla": "Português",
+   "partes": {
+    "interpretacao": "Interpretação de textos",
+    "coesao": "Coesão, referência e conectores",
+    "classes-verbos": "Classes de palavras e tempos verbais",
+    "sintaxe": "Coordenação, subordinação e termos da oração",
+    "pontuacao": "Pontuação",
+    "concordancia-regencia": "Concordância e regência",
+    "crase-pronomes": "Crase e colocação pronominal",
+    "reescrita": "Reescrita e sentido das palavras",
+    "redacao-oficial": "Redação oficial"
+   }
+  },
+  {
+   "id": "ficha-ingles",
+   "tipo": "ficha",
+   "sigla": "Inglês",
+   "partes": {
+    "interpretacao-textos": "Interpretação de textos em inglês",
+    "vocabulario-gramatica": "Vocabulário e gramática no texto"
+   }
+  },
+  {
+   "id": "ficha-raciocinio-logico",
+   "tipo": "ficha",
+   "sigla": "Raciocínio lógico",
+   "partes": {
+    "proposicoes": "Proposições, equivalências e quantificadores",
+    "conjuntos-contagem": "Conjuntos, contagem e probabilidade básica",
+    "aritmetica": "Aritmética, proporção, porcentagem e juros",
+    "situacoes-logicas": "Relações arbitrárias, sequências e deduções",
+    "geometria-graficos": "Geometria, plano cartesiano, gráficos e tabelas"
+   }
+  },
+  {
+   "id": "ficha-estatistica",
+   "tipo": "ficha",
+   "sigla": "Estatística",
+   "partes": {
+    "descritiva": "Estatística descritiva",
+    "probabilidade": "Probabilidade e teorema de Bayes",
+    "distribuicoes": "Variáveis aleatórias e distribuições",
+    "estimacao": "Amostragem, estimação e intervalos de confiança",
+    "testes-hipoteses": "Testes de hipóteses",
+    "correlacao-regressao": "Correlação, regressão linear e ANOVA",
+    "modelos-glm": "Regressão logística, GLM e dados em painel",
+    "series-temporais": "Séries temporais e ARIMA",
+    "sobrevivencia": "Análise de sobrevivência",
+    "inferencia-causal": "Inferência causal e experimentos",
+    "reamostragem-extremos": "Reamostragem e valores extremos"
+   }
+  },
+  {
+   "id": "ficha-programacao",
+   "tipo": "ficha",
+   "sigla": "Programação",
+   "partes": {
+    "algoritmos": "Lógica, algoritmos e estruturas de dados",
+    "python": "Python: linguagem",
+    "python-dados": "Python para dados (NumPy, pandas, scikit-learn)",
+    "r-tidyverse": "R e tidyverse",
+    "r-modelagem": "R para modelagem (tidymodels, forecast, survival)",
+    "git-testes-entrega": "Git, testes, CI/CD, Docker e Kubernetes"
+   }
+  },
+  {
+   "id": "ficha-banco-dados",
+   "tipo": "ficha",
+   "sigla": "Bancos de dados e SQL",
+   "partes": {
+    "sql-consultas": "SQL: consultas, junções e agregação",
+    "sql-avancado": "SQL: janelas, CTEs e subconsultas",
+    "sql-ddl-dml": "SQL: criação, alteração e permissões",
+    "modelagem-relacional": "Modelagem relacional e normalização",
+    "transacoes-indices": "Transações, índices e planos de execução",
+    "nosql": "Bancos NoSQL",
+    "modelagem-dimensional": "Modelagem dimensional"
+   }
+  },
+  {
+   "id": "ficha-arquitetura-dados",
+   "tipo": "ficha",
+   "sigla": "Arquitetura e engenharia de dados",
+   "partes": {
+    "dw-datamart": "Data warehouse, data mart, OLTP e OLAP",
+    "lake-mesh": "Data lake, lakehouse e data mesh",
+    "big-data": "Big Data, Hadoop e Spark",
+    "integracao-etl": "ETL, ELT, CDC e orquestração (Airflow)",
+    "streaming": "Mensageria e streaming (Kafka)",
+    "nuvem": "Computação em nuvem"
+   }
+  },
+  {
+   "id": "ficha-bi-visualizacao",
+   "tipo": "ficha",
+   "sigla": "BI e visualização",
+   "partes": {
+    "analise-exploratoria": "Análise exploratória e preparação de dados",
+    "visualizacao": "Visualização de dados",
+    "indicadores-paineis": "BI, indicadores e painéis",
+    "power-bi": "Power BI e DAX"
+   }
+  },
+  {
+   "id": "ficha-ia-ml",
+   "tipo": "ficha",
+   "sigla": "Aprendizado de máquina e IA",
+   "partes": {
+    "fundamentos": "Tipos de aprendizado e preparação dos dados",
+    "supervisionado": "Modelos supervisionados",
+    "metricas-validacao": "Métricas, validação e sobreajuste",
+    "nao-supervisionado": "Agrupamento, associação, PCA e mineração",
+    "redes-neurais": "Redes neurais e aprendizado profundo",
+    "pln-llm": "Linguagem natural, embeddings e LLMs",
+    "rag-agentes": "RAG, prompts, agentes e segurança",
+    "mlops-explicabilidade": "MLOps, drift e explicabilidade"
+   }
+  },
+  {
+   "id": "ficha-governanca",
+   "tipo": "ficha",
+   "sigla": "Governança e segurança de dados",
+   "partes": {
+    "qualidade-metadados": "Qualidade de dados, metadados e linhagem",
+    "dama-papeis": "Governança, DAMA-DMBOK e papéis",
+    "seguranca-informacao": "Segurança da informação e controle de acesso",
+    "ia-responsavel": "Ética e IA responsável"
+   }
+  },
+  {
+   "id": "ficha-direito-administrativo",
+   "tipo": "ficha",
+   "sigla": "Direito Administrativo",
+   "partes": {
+    "principios-organizacao": "Princípios e organização administrativa",
+    "atos": "Atos administrativos",
+    "poderes": "Poderes administrativos",
+    "controle": "Controle da administração"
+   }
+  },
+  {
+   "id": "ficha-regulacao",
+   "tipo": "ficha",
+   "sigla": "Regulação",
+   "partes": {
+    "teorias": "Papel do Estado e teorias da regulação"
+   }
+  },
+  {
+   "id": "ficha-economia",
+   "tipo": "ficha",
+   "sigla": "Economia",
+   "partes": {
+    "microeconomia": "Fundamentos de microeconomia",
+    "mercados-falhas": "Estruturas e falhas de mercado",
+    "setor-publico": "Economia do setor público"
+   }
+  },
+  {
+   "id": "ficha-gestao-decisao",
+   "tipo": "ficha",
+   "sigla": "Decisão e gestão pública",
+   "partes": {
+    "decisao-analitica": "Decisão sob incerteza, otimização e simulação",
+    "politicas-publicas": "Políticas públicas, indicadores e valor público",
+    "projetos-processos": "Projetos, processos e planejamento"
+   }
+  }
+ ]
+}

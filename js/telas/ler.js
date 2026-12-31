@@ -1,0 +1,68 @@
+import { h, icone, vazio, plural, aviso } from '../ui.js';
+import { formulas } from '../texto.js';
+import { C, Q, documento } from '../dados/conteudo.js';
+import { htmlDocumento, irPara } from '../leitura.js';
+import { abrirSessao, E } from '../estado.js';
+import { embaralhar, agruparApoio } from '../regras/blocos.js';
+import { listarPdfs, guardarPdf, apagarPdf } from '../dados/pdfs.js';
+
+export const titulo = 'Ler';
+let docAtual = null;
+
+export async function render(el, { p1, p2 }) {
+  if (p1) return documentoInteiro(el, p1, p2);
+  docAtual = null;
+  const grupos = [['Leis, decretos e resoluções', C.catalogo.documentos.filter(d => d.tipo === 'lei')], ['Fichas por disciplina', C.catalogo.documentos.filter(d => d.tipo === 'ficha')]];
+  const pdfs = await listarPdfs();
+  el.innerHTML = h`<div class="cab"><h1>Ler</h1></div>
+    <form data-envia="ir-artigo" class="linha"><label class="cresce"><span class="so-leitor">Ir direto para um artigo</span><input class="solto" name="busca" placeholder="Ir direto: lgpd 11, 8112 117, agências 6" autocomplete="off" enterkeyhint="go"></label><button class="icone" aria-label="Ir">${icone('busca')}</button></form>
+    ${grupos.map(([nome, docs]) => h`<section><h2 style="margin-bottom:8px">${nome}</h2><div class="blocos estante">${docs.map(d => h`<a href="#/ler/${d.id}"><span class="cresce"><strong style="font-weight:500">${d.sigla}</strong><small>${d.tipo === 'lei' ? `${d.titulo} · ${d.sobre}` : plural(Object.keys(d.partes).length, 'tópico', 'tópicos')}</small></span>${icone('seguir')}</a>`)}</div></section>`)}
+    <section><div class="linha" style="margin-bottom:8px"><h2 class="cresce">Seus PDFs</h2><label class="bt pequeno">Adicionar PDF<input type="file" accept="application/pdf" multiple hidden data-muda="pdf"></label></div>
+      ${pdfs.length ? h`<div class="blocos estante">${pdfs.map(p => h`<div class="linha" style="border-top:1px solid var(--linha);padding-right:8px"><a class="cresce" style="border:0" href="#/pdf/${p.id}"><span class="cresce"><strong style="font-weight:500">${p.nome}</strong><small>${(p.tamanho / 1048576).toFixed(1).replace('.', ',')} MB${p.aqui ? '' : ' · na nuvem'}${p.pagina > 1 ? ` · página ${p.pagina}` : ''}</small></span></a><button type="button" class="icone" data-acao="apagar-pdf" data-id="${p.id}" aria-label="Apagar ${p.nome}">${icone('fechar')}</button></div>`)}</div>`
+        : h`<p class="fraco menor">Os PDFs ficam só com você: neste aparelho e, com login, no seu espaço privado.</p>`}</section>`.s;
+}
+
+async function documentoInteiro(el, id, ancora) {
+  let doc; try { doc = await documento(id); } catch { el.innerHTML = vazio('Texto indisponível', 'Ele ainda não foi baixado neste aparelho.', h`<a class="bt" href="#/ler">Ver a estante</a>`).s; return; }
+  if (docAtual === id && el.querySelector('#doc')) { irPara(el.querySelector('#doc'), ancora); return; }
+  docAtual = id;
+  const lei = !id.startsWith('ficha-');
+  el.innerHTML = h`<div class="cab"><div><p class="menor"><a href="#/ler">Ler</a></p><h1>${doc.sigla || doc.titulo}</h1><p class="fraco menor">${lei ? `${doc.titulo}. ${doc.sobre}.` : 'Ficha de leitura rápida'}</p></div></div>
+    ${lei ? h`<form data-envia="artigo" class="linha solta"><label class="linha cresce"><span class="menor fraco">Artigo</span><input class="solto" name="n" inputmode="numeric" style="max-width:110px" placeholder="nº" autocomplete="off"></label><label class="chute"><input type="checkbox" data-muda="notas" ${localStorage.getItem('notas') === '1' && 'checked'}>Mostrar notas de redação</label></form>`
+      : h`<div class="fichas">${doc.itens.map(i => h`<button type="button" data-acao="trecho" data-ancora="${i.ancora}">${i.rotulo}</button>`)}</div>`}
+    <div class="folha ${localStorage.getItem('notas') === '1' ? '' : 'sem-notas'}" id="doc">${htmlDocumento(doc, ancora)}</div>
+    <div class="acoes"><button type="button" class="bt" data-acao="treinar">Questões sobre este texto</button></div>`.s;
+  await formulas(el);
+  if (ancora) requestAnimationFrame(() => irPara(el.querySelector('#doc'), ancora)); else scrollTo(0, 0);
+}
+
+const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+export const envios = {
+  'ir-artigo'(f) {
+    const t = semAcento(f.busca.value.trim()); if (!t) return;
+    const m = t.match(/^(.*?)\s*(?:art\.?\s*)?(\d+(?:-[a-z])?)\s*$/), alvo = semAcento((m ? m[1] : t).replace(/\b(lei|decreto|art\.?|artigo|da|do)\b/g, '')).trim();
+    const acha = x => C.catalogo.documentos.find(d => [d.id, d.sigla, d.titulo, d.sobre, ...(d.apelidos || [])].some(n => semAcento(n || '').replace(/\./g, '').includes(x.replace(/\./g, ''))));
+    const doc = alvo ? acha(alvo) : null, direto = !doc && acha(t);
+    if (!doc && !direto) return aviso('Não achei esse texto. Tente a sigla ou o número da lei.');
+    location.hash = `#/ler/${(doc || direto).id}${doc && m && doc.tipo === 'lei' ? '/art-' + m[2] : ''}`;
+  },
+  artigo(f) { const n = f.n.value.trim().toLowerCase(); if (n && !irPara(document.getElementById('doc'), 'art-' + n)) aviso(`Não há art. ${n} neste texto.`); else f.n.blur(); },
+};
+export const mudancas = {
+  notas(i) { localStorage.setItem('notas', i.checked ? '1' : '0'); document.getElementById('doc').classList.toggle('sem-notas', !i.checked); },
+  async pdf(i) { for (const a of i.files) await guardarPdf(a).catch(e => aviso(e.message)); render(document.getElementById('tela'), {}); },
+};
+export const acoes = {
+  trecho: b => irPara(document.getElementById('doc'), b.dataset.ancora),
+  async treinar() {
+    const ficha = docAtual.startsWith('ficha-'), d = docAtual.slice(6);
+    const topicosLei = new Set([...C.topicos.values()].filter(t => t.leitura?.doc === docAtual).map(t => t.id));
+    const qs = Q.lista.filter(q => q.situacao === 'ok' && !q.reservada && (ficha ? q.topico.startsWith(d + '/') : q.refs.some(r => r.doc === docAtual) || topicosLei.has(q.topico)));
+    if (!qs.length) return aviso('Ainda não há questões ligadas a este texto.');
+    const novas = qs.filter(q => !E.ultima.has(q.id)), base = embaralhar(novas.length ? novas : qs, String(Date.now())).slice(0, 15);
+    const f = new Set(base.map(q => q.formato));
+    const s = await abrirSessao({ tipo: 'livre', concurso: 'comum', formato: f.size > 1 ? 'misto' : [...f][0], questoes: agruparApoio(base).map(q => q.id) });
+    location.hash = '#/sessao/' + s.id;
+  },
+  async 'apagar-pdf'(b) { if (!b.dataset.sim) { b.dataset.sim = 1; aviso('Toque de novo para apagar este PDF.'); setTimeout(() => delete b.dataset.sim, 4000); return; } await apagarPdf(b.dataset.id); render(document.getElementById('tela'), {}); },
+};

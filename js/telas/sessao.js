@@ -1,0 +1,194 @@
+// Resolver questões: bloco, treino livre, revisão e simulado.
+import { h, bruto, icone, selo, aviso, tempo, pct, num, plural, vazio } from '../ui.js';
+import { formatar, formulas } from '../texto.js';
+import { E, ajustes, responder, encerrarSessao, respostasDa, editarErro, mandarParaCaderno, entregarSimulado, guardarRascunho, lerRascunho } from '../estado.js';
+import { C, Q, concurso, nomeTopico, leituraDe, rotuloLeitura } from '../dados/conteudo.js';
+import { contar, pontuar, partesDaProva } from '../regras/pontuacao.js';
+import { abrirLeitura } from '../leitura.js';
+
+const PALAVRA = { C: 'Certo', E: 'Errado' };
+const dizer = (q, r) => r === null || r === undefined ? 'em branco' : q.formato === 'CE' ? PALAVRA[r] : r;
+let v = null; // o que está na tela: { id, i, escolha, chute, desde, resumo, rascunho, relogio }
+
+export const titulo = 'Questões';
+const sessao = () => E.sessoes.get(v.id);
+const questao = () => Q.mapa.get(sessao().questoes[v.i]);
+const eSimulado = s => s.tipo === 'simulado' && !s.encerrada_em;
+/** Minutos do simulado: os do cronograma ou, no montado na hora, o tempo por questão de cada banca. */
+const limiteDe = s => C.cronograma?.simulados.find(x => x.id === s.bloco_id)?.minutos || Math.round(s.questoes.reduce((t, id) => t + (Q.mapa.get(id)?.formato === 'CE' ? 1.9 : 3.3), 0));
+
+export async function render(el, { p1 }) {
+  const s = E.sessoes.get(p1);
+  if (!s) { el.innerHTML = vazio('Sessão não encontrada', 'Ela pode estar em outro aparelho que ainda não sincronizou.', h`<a class="bt" href="#/hoje">Voltar para hoje</a>`).s; return; }
+  if (!v || v.id !== p1) {
+    sair();
+    const r = respostasDa(s), primeira = r.findIndex(x => !x);
+    v = { id: p1, i: Math.max(0, primeira), escolha: null, chute: false, desde: Date.now(), resumo: !!s.encerrada_em || primeira < 0, rascunho: null };
+    if (eSimulado(s)) {
+      v.rascunho = (await lerRascunho(s.id)) || { respostas: {}, gasto: 0, i: 0, limite: limiteDe(s) };
+      v.i = v.rascunho.i; v.resumo = false; v.relogio = setInterval(tique, 1000);
+    }
+  }
+  desenhar(el);
+}
+export function sair() { if (v?.relogio) clearInterval(v.relogio); if (v?.rascunho && E.sessoes.get(v.id) && !sessao().encerrada_em) guardarRascunho(v.id, v.rascunho); v = null; }
+
+function desenhar(el = document.getElementById('tela')) {
+  const s = sessao();
+  if (v.resumo) return resumo(el, s);
+  const q = questao();
+  if (!q) { el.innerHTML = vazio('Questão fora do banco', 'Ela foi retirada ou ainda não baixou neste aparelho.', h`<button type="button" class="bt" data-acao="seguir">Pular</button>`).s; return; }
+  const sim = eSimulado(s), resp = respostasDa(s), dada = sim ? null : resp[v.i], escolhida = sim ? v.rascunho.respostas[q.id] : v.escolha;
+  const anterior = v.i > 0 && Q.mapa.get(s.questoes[v.i - 1]);
+  const apoio = q.apoio && Q.apoios.get(q.apoio);
+  el.innerHTML = h`
+    <div class="sessao-topo"><button type="button" class="icone" data-acao="fechar" aria-label="Sair" style="margin-left:-12px">${icone('fechar')}</button>
+      <h1>${s.tipo === 'revisao' ? 'Revisão de erros' : s.tipo === 'simulado' ? 'Simulado' : nomeTopico(q.topico)}</h1>
+      ${sim && h`<span class="relogio" id="relogio">${tempo(v.rascunho.limite * 60 - v.rascunho.gasto)}</span>`}<span class="n">${v.i + 1}/${s.questoes.length}</span></div>
+    ${s.questoes.length <= 60 && h`<div class="trilho" aria-hidden="true">${s.questoes.map((id, i) => { const r = resp[i]; return h`<i class="${sim ? (v.rascunho.respostas[id] ? 'dada' : '') : r ? r.correta === null ? 'vago' : r.correta ? 'sim' : 'nao' : ''} ${i === v.i ? 'aqui' : ''}"></i>`; })}</div>`}
+    <article class="questao" id="questao">
+      <p class="mini linha" style="gap:8px">${selo(q.formato)}<span>${q.prova ? `${q.prova.orgao} ${q.prova.ano}, ${q.formato === 'CE' ? 'item' : 'questão'} ${q.prova.numero}` : 'Questão inédita'}${s.tipo !== 'bloco' ? ' · ' + nomeTopico(q.topico) : ''}</span></p>
+      ${apoio && h`<details class="apoio" ${!(anterior && anterior.apoio === q.apoio) && 'open'}><summary>Texto de apoio</summary><div>${formatar(apoio)}</div></details>`}
+      ${q.comando && h`<p class="comando">${formatar(q.comando)}</p>`}
+      <div>${formatar(q.enunciado)}</div>
+      ${q.alternativas && h`<div class="opcoes" role="group" aria-label="Alternativas">${q.alternativas.map((a, i) => {
+        const L = 'ABCDE'[i], cls = dada ? (L === q.gabarito ? 'gabarito' : '') + (L === dada.resposta ? ' minha' : '') : '';
+        return h`<button type="button" class="opcao ${cls}" data-acao="escolher" data-letra="${L}" aria-pressed="${(dada ? dada.resposta : escolhida) === L}" ${dada && 'disabled'}><b>${L}</b><span>${formatar(a)}</span></button>`;
+      })}</div>`}
+    </article>
+    ${dada && retorno(q, dada, s)}
+    <div class="acoes">${dada ? depois(q, dada, s) : sim ? controlesSimulado(q, s, escolhida) : controles(q)}</div>`.s;
+  formulas(el);
+}
+
+function controles(q) {
+  const chute = h`<label class="chute"><input type="checkbox" data-muda="chute" ${v.chute && 'checked'}>Estou chutando</label>`;
+  if (q.formato === 'CE') return h`${chute}<div class="trio">
+    <button type="button" class="bt" data-acao="responder" data-letra="C">Certo <span class="tecla">C</span></button>
+    <button type="button" class="bt" data-acao="responder" data-letra="E">Errado <span class="tecla">E</span></button>
+    <button type="button" class="bt fraco" data-acao="responder" data-letra="">Em branco <span class="tecla">B</span></button></div>`;
+  return h`${chute}<div class="dupla"><button type="button" class="bt cheio" data-acao="responder" data-letra="${v.escolha || ''}" ${!v.escolha && 'disabled'}>Responder <span class="tecla">Enter</span></button></div>`;
+}
+function controlesSimulado(q, s, escolhida) {
+  return h`${q.formato === 'CE' && h`<div class="trio" style="margin-bottom:8px">${[['C', 'Certo'], ['E', 'Errado'], ['', 'Em branco']].map(([l, t]) => h`<button type="button" class="bt ${(escolhida || '') === l && (l || v.rascunho.vistas?.[q.id]) ? 'cheio' : ''}" data-acao="marcar" data-letra="${l}">${t}</button>`)}</div>`}
+    <div class="dupla"><button type="button" class="bt" data-acao="anterior" ${v.i === 0 && 'disabled'}>Anterior</button><button type="button" class="bt" data-acao="mapa">${plural(Object.values(v.rascunho.respostas).filter(Boolean).length, 'marcada', 'marcadas')}</button>
+    ${v.i < s.questoes.length - 1 ? h`<button type="button" class="bt cheio" data-acao="proxima">Próxima</button>` : h`<button type="button" class="bt cheio" data-acao="entregar">Entregar</button>`}</div>`;
+}
+
+function retorno(q, t, s) {
+  const ok = t.correta === true, erro = E.erros.get(q.id), mostrar = erro && !erro.excluido && !ok;
+  return h`<section class="retorno ${ok ? 'sim' : t.correta === null ? '' : 'nao'}" aria-live="polite">
+    <p class="veredito">${icone(ok ? 'certo' : t.correta === null ? 'branco' : 'fechar')}${ok ? (t.chute ? 'Acertou no chute' : 'Acertou') : t.correta === null ? 'Em branco' : 'Errou'}<span class="fraco" style="font-weight:400">Gabarito: ${dizer(q, q.gabarito)}</span></p>
+    <div class="texto">${formatar(q.comentario)}</div>
+    ${mostrar && h`<div class="pilha"><p class="menor fraco" id="porque">Por que ${t.correta === null ? 'deixou em branco' : 'errou'}?</p><div class="fichas" role="group" aria-labelledby="porque">${ajustes().motivos.map(m => h`<button type="button" data-acao="motivo" data-m="${m}" aria-pressed="${erro.motivo === m}">${m}</button>`)}</div>
+      <details ${erro.regra && 'open'}><summary class="menor fraco" style="cursor:pointer">Anotar a regra certa</summary><textarea class="solto" style="margin-top:8px;min-height:72px" data-muda="regra" placeholder="Com as suas palavras">${erro.regra || ''}</textarea></details></div>`}
+    ${ok && t.chute && !(erro && !erro.excluido) && h`<button type="button" class="bt pequeno" data-acao="guardar">Mandar para a revisão</button>`}
+    ${s.tipo === 'revisao' && h`<p class="menor fraco">${ok ? 'Revisão registrada.' : 'Volta para a fila: nova revisão no próximo ciclo.'}</p>`}
+  </section>`;
+}
+function depois(q, t, s) {
+  const refs = leituraDe(q), ultima = v.i === s.questoes.length - 1;
+  const nome = refs.length ? rotuloLeitura(refs[0]) : '';
+  return h`<div class="dupla">${refs.length > 0 && h`<button type="button" class="bt ${t.correta === true ? '' : 'ler'}" data-acao="ler" title="${nome}">${icone('ler')}${t.correta === true ? 'Referência' : 'Ler agora'} <span class="tecla">L</span></button>`}
+    <button type="button" class="bt cheio" data-acao="seguir">${ultima ? 'Ver resultado' : 'Próxima'} <span class="tecla">Enter</span></button></div>`;
+}
+
+// ---------- resultado ----------
+function resumo(el, s) {
+  const r = respostasDa(s), pares = s.questoes.map((id, i) => ({ q: Q.mapa.get(id), t: r[i] })).filter(p => p.q && p.t);
+  const c = contar(pares.map(p => p.t)), ruins = pares.filter(p => p.t.correta !== true), ce = pares.some(p => p.q.formato === 'CE');
+  const conc = concurso(s.concurso), partes = conc && partesDaProva(conc, pares.map(p => p.q)), nota = s.tipo === 'simulado' && conc ? pontuar(conc, pares.map((p, i) => ({ correta: p.t.correta, parte: partes[i] }))) : null;
+  const refs = new Map(); ruins.forEach(p => leituraDe(p.q).slice(0, 1).forEach(x => { const k = x.doc + '#' + x.ancora; refs.set(k, { ...x, n: (refs.get(k)?.n || 0) + 1 }); }));
+  const ler = [...refs.values()].sort((a, b) => b.n - a.n).slice(0, 5);
+  const segs = pares.reduce((x, p) => x + (p.t.tempo_seg || 0), 0);
+  el.innerHTML = h`
+    <div class="cab"><div><h1>${s.tipo === 'simulado' ? 'Resultado do simulado' : s.tipo === 'revisao' ? 'Revisão concluída' : 'Bloco concluído'}</h1><p class="fraco menor">${plural(c.itens, 'questão', 'questões')} em ${tempo(segs)}</p></div></div>
+    <section class="folha"><div class="placar">
+      <div><b class="n">${pct(c.taxa)}</b><span>de acerto</span></div><div><b class="n">${c.certos}</b><span>certas</span></div><div><b class="n">${c.errados}</b><span>erradas</span></div>
+      ${ce && h`<div><b class="n">${c.brancos}</b><span>em branco (${pct(c.taxaBranco)})</span></div><div><b class="n">${c.liquido > 0 ? '+' : ''}${c.liquido}</b><span>nota líquida</span></div>`}</div>
+      <div class="trilho" aria-hidden="true">${pares.map(p => h`<i class="${p.t.correta === null ? 'vago' : p.t.correta ? 'sim' : 'nao'}"></i>`)}</div></section>
+    ${nota && h`<section class="folha"><h2>${conc.nome}: mínimos do edital</h2><table><thead><tr><th>Parte</th><th class="n">Nota</th><th class="n">Mínimo</th><th></th></tr></thead><tbody>
+      ${nota.partes.filter(p => p.itens).map(p => h`<tr><td>${p.nome}</td><td class="n">${num(p.nota)} de ${p.itens}</td><td class="n">${num(p.minimo)}</td><td>${p.passou ? 'passou' : 'não passou'}</td></tr>`)}
+      ${nota.minimoTotal > 0 && h`<tr><td><strong>Total</strong></td><td class="n">${num(nota.total)}</td><td class="n">${num(nota.minimoTotal)}</td><td>${nota.total >= nota.minimoTotal ? 'passou' : 'não passou'}</td></tr>`}</tbody></table>
+      ${nota.itens < conc.partes.reduce((x, p) => x + p.itens, 0) && h`<p class="mini">Simulado menor que a prova: os mínimos foram reduzidos na mesma proporção.</p>`}</section>`}
+    ${ler.length > 0 && h`<section class="folha"><h2>${c.taxa < .7 ? 'Leia antes de seguir' : 'Para tirar a dúvida'}</h2>${c.taxa < .7 && h`<p class="fraco menor">Você ficou abaixo de 70%. Estes são os pontos que mais pesaram.</p>`}
+      <div class="pilha">${ler.map(x => h`<button type="button" class="bt ${c.taxa < .7 ? 'ler' : ''}" style="width:100%;justify-content:flex-start" data-acao="ler-ref" data-doc="${x.doc}" data-ancora="${x.ancora}">${icone('ler')}<span class="cresce" style="text-align:left">${c.taxa < .7 ? 'Ler agora: ' : ''}${rotuloLeitura(x)}</span>${x.n > 1 && h`<span class="mini">${x.n} questões</span>`}</button>`)}</div></section>`}
+    ${ruins.length > 0 && h`<section class="folha"><h2>Erradas e em branco</h2><div class="mapa">${pares.map((p, i) => p.t.correta === true ? '' : h`<button type="button" class="nao" data-acao="rever" data-i="${s.questoes.indexOf(p.q.id)}" aria-label="Rever questão ${i + 1}">${i + 1}</button>`)}</div></section>`}
+    <div class="acoes"><div class="dupla"><a class="bt cheio" href="#/hoje">Voltar para hoje</a></div></div>`.s;
+  if (!s.encerrada_em && s.tipo !== 'simulado' && r.every(Boolean)) encerrarSessao(s);
+}
+
+// ---------- ações ----------
+async function dar(letra) {
+  const s = sessao(), q = questao();
+  if (respostasDa(s)[v.i] || v.gravando) return;
+  v.gravando = true;
+  await responder({ sessao: s, questao: q, resposta: letra || null, chute: v.chute && !!letra, tempo_seg: Math.min(1800, Math.round((Date.now() - v.desde) / 1000)) });
+  v.gravando = false;
+  desenhar();
+  document.querySelector('.retorno')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function ir(i) { Object.assign(v, { i, escolha: null, chute: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); document.getElementById('tela').focus({ preventScroll: true }); }
+function seguir() {
+  const s = sessao(), r = respostasDa(s);
+  if (v.revendo) { v.revendo = false; v.resumo = true; desenhar(); scrollTo(0, 0); return; }
+  let i = s.questoes.findIndex((_, k) => k > v.i && !r[k]); if (i < 0) i = s.questoes.findIndex((id, k) => !r[k] && Q.mapa.has(id) && k !== v.i);
+  if (i < 0) { v.resumo = true; desenhar(); scrollTo(0, 0); } else ir(i);
+}
+function tique() {
+  if (!v?.rascunho || document.hidden) return;
+  v.rascunho.gasto++;
+  const falta = v.rascunho.limite * 60 - v.rascunho.gasto, el = document.getElementById('relogio');
+  if (el) { el.textContent = tempo(Math.abs(falta)); el.classList.toggle('fim', falta <= 0); }
+  if (falta === 0) aviso('O tempo da prova acabou. Entregue quando quiser: o app marca o tempo extra.', { tempo: 8000 });
+  if (v.rascunho.gasto % 10 === 0) guardarRascunho(v.id, v.rascunho);
+}
+
+export const acoes = {
+  escolher(b) {
+    const q = questao();
+    if (eSimulado(sessao())) { v.rascunho.respostas[q.id] = v.rascunho.respostas[q.id] === b.dataset.letra ? null : b.dataset.letra; guardarRascunho(v.id, v.rascunho); }
+    else v.escolha = b.dataset.letra;
+    const y = scrollY; desenhar(); scrollTo(0, y);
+  },
+  marcar(b) { const q = questao(); v.rascunho.respostas[q.id] = b.dataset.letra || null; (v.rascunho.vistas ||= {})[q.id] = 1; guardarRascunho(v.id, v.rascunho); v.i < sessao().questoes.length - 1 ? ir(v.i + 1) : desenhar(); },
+  responder: b => dar(b.dataset.letra),
+  seguir, proxima: () => ir(v.i + 1), anterior: () => ir(v.i - 1),
+  ler() { const [r] = leituraDe(questao()); abrirLeitura(r.doc, r.ancora); },
+  'ler-ref': b => abrirLeitura(b.dataset.doc, b.dataset.ancora),
+  motivo(b) { const e = E.erros.get(questao().id); editarErro(e.id, { motivo: e.motivo === b.dataset.m ? null : b.dataset.m }); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && e.motivo !== b.dataset.m)); },
+  async guardar(b) { await mandarParaCaderno(questao()); b.replaceWith(Object.assign(document.createElement('p'), { className: 'menor fraco', textContent: 'Está no caderno de erros.' })); },
+  rever(b) { v.revendo = true; ir(+b.dataset.i); },
+  mapa() {
+    const s = sessao(), d = document.getElementById('menu');
+    d.firstElementChild.innerHTML = h`<div class="linha" style="padding:4px 8px 12px"><h2 class="cresce">Questões</h2><button type="button" class="icone" data-acao="fecha-menu" aria-label="Fechar">${icone('fechar')}</button></div>
+      <div class="mapa" style="padding:0 8px">${s.questoes.map((id, i) => h`<button type="button" class="${v.rascunho.respostas[id] ? 'dada' : ''} ${i === v.i ? 'aqui' : ''}" data-acao="pular" data-i="${i}">${i + 1}</button>`)}</div>
+      <div style="padding:16px 8px"><button type="button" class="bt cheio" style="width:100%" data-acao="entregar">Entregar simulado</button></div>`.s;
+    d.showModal();
+  },
+  pular(b) { document.getElementById('menu').close(); ir(+b.dataset.i); },
+  async entregar(b) {
+    const s = sessao(), falta = s.questoes.filter(id => !v.rascunho.respostas[id]).length;
+    if (!b.dataset.sim) { b.dataset.sim = 1; b.textContent = falta ? `Confirmar: ${falta} em branco` : 'Confirmar entrega'; return; }
+    document.getElementById('menu').close(); clearInterval(v.relogio);
+    await entregarSimulado(s, v.rascunho, Q.mapa); v.rascunho = null; v.resumo = true; desenhar(); scrollTo(0, 0);
+  },
+  fechar() { location.hash = eSimulado(sessao()) ? '#/simulados' : '#/hoje'; },
+};
+export const mudancas = {
+  chute(el) { v.chute = el.checked; },
+  regra(el) { editarErro(questao().id, { regra: el.value.trim() || null }); },
+};
+export function tecla(ev) {
+  if (!v || v.resumo) return;
+  const s = sessao(), q = questao(); if (!q) return;
+  const k = ev.key.toLowerCase(), dada = respostasDa(s)[v.i], sim = eSimulado(s);
+  if (k === 'enter') { ev.preventDefault(); if (sim) return v.i < s.questoes.length - 1 ? ir(v.i + 1) : null; return dada ? seguir() : q.formato === 'AE' && v.escolha ? dar(v.escolha) : null; }
+  if (k === 'l' && dada) return acoes.ler();
+  if (sim && k === 'arrowleft' && v.i) return ir(v.i - 1);
+  if (sim && k === 'arrowright' && v.i < s.questoes.length - 1) return ir(v.i + 1);
+  if (dada) return;
+  if (q.formato === 'CE') { const m = { c: 'C', e: 'E', b: '' }[k]; if (m !== undefined) { ev.preventDefault(); sim ? acoes.marcar({ dataset: { letra: m } }) : dar(m); } return; }
+  const L = '12345'.includes(k) && k ? 'ABCDE'[+k - 1] : 'abcde'.includes(k) && k.length === 1 ? k.toUpperCase() : null;
+  if (L) { ev.preventDefault(); acoes.escolher({ dataset: { letra: L } }); }
+}

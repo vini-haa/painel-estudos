@@ -1,0 +1,29 @@
+{
+  "id": "bacen-2027",
+  "nome": "BACEN",
+  "cargo": "Auditor, Perfil 3: Inteligência de Dados",
+  "banca": "fgv",
+  "formato": "AE",
+  "data": "2027-04-11",
+  "edital": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-auditor_bcn-2026.pdf",
+  "pontos": { "certo": 1, "errado": 0, "branco": 0 },
+  "partes": [
+    { "id": "gerais", "nome": "Conhecimentos gerais", "itens": 30, "minimo": 15, "grupos": [
+      { "nome": "Língua Portuguesa", "itens": 10, "topicos": ["portugues/*"] },
+      { "nome": "Língua Inglesa", "itens": 8, "topicos": ["ingles/*"] },
+      { "nome": "Raciocínio Lógico Matemático", "itens": 6, "topicos": ["raciocinio-logico/*"] },
+      { "nome": "Legislação e Ética", "itens": 6, "topicos": ["etica-servidor/lei-8112-regime", "etica-servidor/lei-8112-disciplina", "etica-servidor/improbidade", "etica-servidor/anticorrupcao", "etica-servidor/conflito-interesses", "direito-administrativo/principios-organizacao"] }
+    ] },
+    { "id": "especificos", "nome": "Conhecimentos específicos", "itens": 60, "minimo": 30, "grupos": [
+      { "nome": "Fundamentos, arquitetura, modelagem e bancos de dados", "itens": 10, "topicos": ["banco-dados/*", "arquitetura-dados/dw-datamart", "arquitetura-dados/lake-mesh"] },
+      { "nome": "Programação e engenharia de software", "itens": 6, "topicos": ["programacao/*"] },
+      { "nome": "Engenharia e processamento de dados", "itens": 8, "topicos": ["arquitetura-dados/integracao-etl", "arquitetura-dados/streaming", "arquitetura-dados/big-data", "arquitetura-dados/nuvem"] },
+      { "nome": "Probabilidade, estatística e econometria", "itens": 10, "topicos": ["estatistica/*"] },
+      { "nome": "Análise, BI e visualização", "itens": 6, "topicos": ["bi-visualizacao/*"] },
+      { "nome": "Aprendizado de máquina e IA", "itens": 8, "topicos": ["ia-ml/*"] },
+      { "nome": "Qualidade, governança, privacidade e segurança", "itens": 6, "topicos": ["governanca/*", "protecao-de-dados/lgpd-conceitos", "protecao-de-dados/lgpd-bases-legais", "protecao-de-dados/lgpd-sensiveis-criancas", "protecao-de-dados/lgpd-direitos", "protecao-de-dados/lgpd-poder-publico", "protecao-de-dados/lgpd-agentes", "protecao-de-dados/lgpd-seguranca-sancoes"] },
+      { "nome": "Decisão, setor público e contexto institucional", "itens": 6, "topicos": ["gestao-decisao/*"] }
+    ] }
+  ],
+  "discursiva": { "textos": 2, "linhas": 30, "minutos": 60, "valor": 20, "minimo_por_texto": 10, "peso": 1, "aviso": "Mínimo de 10 pontos em cada questão." }
+}

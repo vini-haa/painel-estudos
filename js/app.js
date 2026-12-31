@@ -1,0 +1,128 @@
+// Entrada do app: rotas, navegação, atalhos e ligação com o service worker.
+import { h, icone, aviso } from './ui.js';
+import { E, carregar, aoMudar, avisar, sincronizar, agendarSync, configurarNuvem } from './estado.js';
+import { carregarConteudo, carregarQuestoes, atualizarQuestoes, enviarSeMudou, Q } from './dados/conteudo.js';
+import { fecharLeitura } from './leitura.js';
+import { fila } from './plano.js';
+import { CONFIG } from '../config.js';
+import * as hoje from './telas/hoje.js';
+import * as questoes from './telas/questoes.js';
+import * as sessao from './telas/sessao.js';
+import * as erros from './telas/erros.js';
+import * as ler from './telas/ler.js';
+import * as pdf from './telas/pdf.js';
+import * as discursivas from './telas/discursivas.js';
+import * as simulados from './telas/simulados.js';
+import * as desempenho from './telas/desempenho.js';
+import * as cronograma from './telas/cronograma.js';
+import * as ajustes from './telas/ajustes.js';
+
+const TELAS = { hoje, questoes, sessao, erros, ler, pdf, discursivas, simulados, desempenho, cronograma, ajustes };
+const PRINCIPAIS = ['hoje', 'questoes', 'erros', 'ler'], OUTRAS = ['discursivas', 'simulados', 'desempenho', 'cronograma', 'ajustes'];
+const DONA = { sessao: 'questoes', pdf: 'ler' };
+const $ = id => document.getElementById(id);
+let atual = null, pronto = false;   // antes de carregar os dados, trocar de tela não faz nada
+
+function rota() { const [nome, p1, p2] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { nome: TELAS[nome] ? nome : 'hoje', p1, p2 }; }
+
+async function mostrar() {
+  const r = rota(), tela = TELAS[r.nome], mudou = atual?.nome !== r.nome;
+  if (atual && (mudou || (r.nome === 'sessao' && atual.p1 !== r.p1))) TELAS[atual.nome].sair?.();
+  atual = r; fecharLeitura(); $('menu').open && $('menu').close();
+  document.body.classList.toggle('focado', ['sessao', 'pdf'].includes(r.nome));
+  navegacao();
+  await tela.render($('tela'), r);
+  document.title = `${tela.titulo} · Painel de Estudos`; $('titulo').textContent = tela.titulo;
+  const h1 = $('tela').querySelector('.cab h1'); h1?.classList.toggle('repete', h1.textContent.trim() === tela.titulo);   // no celular o título já está no topo
+  if (!(r.nome === 'ler' && r.p2) && !(r.nome === 'cronograma')) scrollTo(0, 0);
+  if (mudou) $('tela').focus({ preventScroll: true });
+}
+
+function navegacao() {
+  const dona = DONA[atual.nome] || atual.nome, vencidas = E.erros.size ? fila().hoje.length : 0;
+  const item = n => h`<a href="#/${n}" ${dona === n && h`aria-current="page"`}>${icone(n)}<span>${TELAS[n].titulo}</span>${n === 'erros' && vencidas > 0 && h`<span class="conta" aria-label="${vencidas} para revisar">${vencidas}</span>`}</a>`;
+  $('barra').innerHTML = PRINCIPAIS.map(item).join('');
+  $('lateral').innerHTML = h`<p class="marca">Painel de Estudos</p>${PRINCIPAIS.map(item)}<hr>${OUTRAS.map(item)}<footer>${estadoNuvem(true)}</footer>`.s;
+  $('nuvem-topo').innerHTML = estadoNuvem(false).s;
+}
+function estadoNuvem(comTexto) {
+  const n = E.nuvem, [ic, t] = !n.email ? ['aparelho', 'Só neste aparelho'] : n.estado === 'offline' ? ['nuvem', E.pendentes ? `Offline, ${E.pendentes} para enviar` : 'Offline'] : n.estado === 'erro' ? ['alerta', 'Falha no envio'] : n.estado === 'enviando' ? ['nuvem', 'Sincronizando…'] : E.pendentes ? ['nuvem', `${E.pendentes} para enviar`] : ['nuvem', 'Sincronizado'];
+  return h`<a href="#/ajustes" class="${comTexto ? 'menor' : 'icone'}" style="${comTexto ? 'font-weight:400' : ''}" title="${t}" ${!comTexto && h`aria-label="${t}"`}>${icone(ic)}${comTexto && h`<span>${t}</span>`}</a>`;
+}
+function abrirMenu() {
+  $('menu').firstElementChild.innerHTML = h`<div class="linha" style="padding:0 4px 8px 12px"><strong class="cresce">Mais</strong><button type="button" class="icone" data-acao="fecha-menu" aria-label="Fechar">${icone('fechar')}</button></div>${OUTRAS.map(n => h`<a href="#/${n}">${icone(n)}${TELAS[n].titulo}</a>`)}<div class="conta-nuvem">${estadoNuvem(true)}</div>`.s;
+  $('menu').showModal();
+}
+
+// ---------- eventos: cada tela declara o que faz ----------
+const GERAIS = { 'fecha-menu': () => $('menu').close(), 'fecha-leitura': fecharLeitura, 'leitura-inteira': null };
+document.addEventListener('click', ev => {
+  if (ev.target === $('menu')) return $('menu').close();
+  const b = ev.target.closest('[data-acao]'); if (!b || b.disabled) return;
+  const fn = GERAIS[b.dataset.acao] ?? TELAS[atual.nome].acoes?.[b.dataset.acao];
+  if (fn) Promise.resolve(fn(b, ev)).catch(falhou);
+});
+document.addEventListener('change', ev => { const el = ev.target.closest('[data-muda]'); if (el) Promise.resolve(TELAS[atual.nome].mudancas?.[el.dataset.muda]?.(el)).catch(falhou); });
+document.addEventListener('input', ev => { const el = ev.target.closest('[data-digita]'); if (el) TELAS[atual.nome].digitacao?.[el.dataset.digita]?.(el); });
+document.addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target.closest('[data-envia]'); if (f) Promise.resolve(TELAS[atual.nome].envios?.[f.dataset.envia]?.(f)).catch(falhou); });
+document.addEventListener('keydown', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === 'Escape' && fecharLeitura()) return ev.preventDefault();
+  if (ev.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable]') || $('menu').open) return;
+  if (ev.key === 'Enter' && ev.target.closest('a, summary, .fichas button, header button, [data-acao="ler"], [data-acao="ler-ref"], [data-acao="fechar"]')) return;
+  TELAS[atual.nome].tecla?.(ev);
+});
+$('abre-menu').innerHTML = icone('mais').s; $('abre-menu').onclick = abrirMenu;
+function falhou(e) { console.error(e); aviso(e?.name === 'QuotaExceededError' ? 'O aparelho está sem espaço para guardar.' : 'Algo deu errado. Tente de novo.'); }
+
+aoMudar(oque => {
+  if (!atual) return;
+  navegacao();
+  // chegou coisa do outro aparelho: atualiza a tela, menos no meio de uma questão ou de um texto
+  if (oque === 'remoto' && !['sessao', 'pdf', 'ajustes'].includes(atual.nome) && !(atual.nome === 'discursivas' && atual.p1)) mostrar();
+});
+addEventListener('hashchange', () => { if (pronto) mostrar().catch(falhou); });
+addEventListener('online', () => { sincronizar(); questoesEmDia(); });
+addEventListener('offline', () => { if (E.nuvem.email) { E.nuvem.estado = 'offline'; navegacao(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) agendarSync(200); });
+
+/** Traz questões novas e, neste computador com login, manda as da pasta acervo para a conta. */
+async function questoesEmDia() {
+  try { if (await atualizarQuestoes()) avisar('remoto'); await enviarSeMudou(); }
+  catch (e) { if (!(e instanceof self.Nuvem.SemRede || e instanceof self.Nuvem.SemLogin)) console.warn('questões:', e.message); }
+}
+
+async function serviceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+  const oferecer = w => aviso('Há uma versão nova do app.', { acao: 'Atualizar', aoAcao: () => w.postMessage('assumir'), tempo: 0 });
+  if (reg.waiting && navigator.serviceWorker.controller) oferecer(reg.waiting);
+  reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) oferecer(w); }); });
+  let trocou = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (trocou) { trocou = false; return; } location.reload(); });
+  navigator.serviceWorker.addEventListener('message', ev => { if (ev.data === 'fila-enviada') sincronizar(); });
+  // no celular o app instalado fica dias aberto: ao voltar para a tela, procura novidades no máximo uma vez por hora
+  let visto = Date.now();
+  document.addEventListener('visibilitychange', () => { if (document.hidden || Date.now() - visto < 3600000) return; visto = Date.now(); reg.update().catch(() => {}); questoesEmDia(); });
+}
+
+(async () => {
+  try {
+    await carregar();
+    if (CONFIG.url && CONFIG.chave) await configurarNuvem(CONFIG.url, CONFIG.chave, false);
+    await Promise.all([carregarConteudo(), carregarQuestoes()]);
+    if (!Q.lista.length) {   // primeira vez neste aparelho: espera as questões, mas não trava se a rede estiver ruim
+      $('tela').innerHTML = '<p class="fraco">Guardando as questões neste aparelho…</p>';
+      await Promise.race([atualizarQuestoes().catch(() => {}), new Promise(ok => setTimeout(ok, 12000))]);
+    }
+    pronto = true;
+    await mostrar();
+  } catch (e) {
+    console.error(e);
+    $('tela').innerHTML = h`<div class="vazio"><strong>O app não conseguiu abrir</strong><p>${navigator.onLine ? 'Recarregue a página. Se continuar, exporte um backup em Ajustes antes de limpar os dados.' : 'Na primeira vez é preciso ter internet.'}</p></div>`.s;
+    return;
+  }
+  serviceWorker().catch(e => console.warn('sem modo offline:', e.message));
+  sincronizar();
+  questoesEmDia();
+})();

@@ -1,0 +1,6 @@
+acervo/
+node_modules/
+postgrest/
+dados-pg/
+.env*
+*.log

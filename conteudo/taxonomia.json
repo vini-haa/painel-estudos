@@ -1,0 +1,138 @@
+{
+  "reforcos": {
+    "r": "R, tidyverse e tidymodels",
+    "estatistica-avancada": "Estatística avançada",
+    "regulacao": "Regulação",
+    "economia": "Economia",
+    "normas-anpd": "Resoluções e decretos da ANPD"
+  },
+  "disciplinas": [
+    { "id": "portugues", "nome": "Português", "topicos": [
+      { "id": "interpretacao", "nome": "Interpretação de textos" },
+      { "id": "coesao", "nome": "Coesão, referência e conectores" },
+      { "id": "classes-verbos", "nome": "Classes de palavras e tempos verbais" },
+      { "id": "sintaxe", "nome": "Coordenação, subordinação e termos da oração" },
+      { "id": "pontuacao", "nome": "Pontuação" },
+      { "id": "concordancia-regencia", "nome": "Concordância e regência" },
+      { "id": "crase-pronomes", "nome": "Crase e colocação pronominal" },
+      { "id": "reescrita", "nome": "Reescrita e sentido das palavras" },
+      { "id": "redacao-oficial", "nome": "Redação oficial" }
+    ] },
+    { "id": "ingles", "nome": "Inglês", "topicos": [
+      { "id": "interpretacao-textos", "nome": "Interpretação de textos em inglês" },
+      { "id": "vocabulario-gramatica", "nome": "Vocabulário e gramática no texto" }
+    ] },
+    { "id": "raciocinio-logico", "nome": "Raciocínio lógico", "topicos": [
+      { "id": "proposicoes", "nome": "Proposições, equivalências e quantificadores" },
+      { "id": "conjuntos-contagem", "nome": "Conjuntos, contagem e probabilidade básica" },
+      { "id": "aritmetica", "nome": "Aritmética, proporção, porcentagem e juros" },
+      { "id": "situacoes-logicas", "nome": "Relações arbitrárias, sequências e deduções" },
+      { "id": "geometria-graficos", "nome": "Geometria, plano cartesiano, gráficos e tabelas" }
+    ] },
+    { "id": "estatistica", "nome": "Estatística", "topicos": [
+      { "id": "descritiva", "nome": "Estatística descritiva" },
+      { "id": "probabilidade", "nome": "Probabilidade e teorema de Bayes" },
+      { "id": "distribuicoes", "nome": "Variáveis aleatórias e distribuições" },
+      { "id": "estimacao", "nome": "Amostragem, estimação e intervalos de confiança" },
+      { "id": "testes-hipoteses", "nome": "Testes de hipóteses" },
+      { "id": "correlacao-regressao", "nome": "Correlação, regressão linear e ANOVA" },
+      { "id": "modelos-glm", "nome": "Regressão logística, GLM e dados em painel", "reforco": ["estatistica-avancada"] },
+      { "id": "series-temporais", "nome": "Séries temporais e ARIMA", "reforco": ["estatistica-avancada"] },
+      { "id": "sobrevivencia", "nome": "Análise de sobrevivência", "reforco": ["estatistica-avancada"] },
+      { "id": "inferencia-causal", "nome": "Inferência causal e experimentos", "reforco": ["estatistica-avancada"] },
+      { "id": "reamostragem-extremos", "nome": "Reamostragem e valores extremos", "reforco": ["estatistica-avancada"] }
+    ] },
+    { "id": "programacao", "nome": "Programação", "topicos": [
+      { "id": "algoritmos", "nome": "Lógica, algoritmos e estruturas de dados" },
+      { "id": "python", "nome": "Python: linguagem" },
+      { "id": "python-dados", "nome": "Python para dados (NumPy, pandas, scikit-learn)" },
+      { "id": "r-tidyverse", "nome": "R e tidyverse", "reforco": ["r"] },
+      { "id": "r-modelagem", "nome": "R para modelagem (tidymodels, forecast, survival)", "reforco": ["r"] },
+      { "id": "git-testes-entrega", "nome": "Git, testes, CI/CD, Docker e Kubernetes" }
+    ] },
+    { "id": "banco-dados", "nome": "Bancos de dados e SQL", "topicos": [
+      { "id": "sql-consultas", "nome": "SQL: consultas, junções e agregação" },
+      { "id": "sql-avancado", "nome": "SQL: janelas, CTEs e subconsultas" },
+      { "id": "sql-ddl-dml", "nome": "SQL: criação, alteração e permissões" },
+      { "id": "modelagem-relacional", "nome": "Modelagem relacional e normalização" },
+      { "id": "transacoes-indices", "nome": "Transações, índices e planos de execução" },
+      { "id": "nosql", "nome": "Bancos NoSQL" },
+      { "id": "modelagem-dimensional", "nome": "Modelagem dimensional" }
+    ] },
+    { "id": "arquitetura-dados", "nome": "Arquitetura e engenharia de dados", "topicos": [
+      { "id": "dw-datamart", "nome": "Data warehouse, data mart, OLTP e OLAP" },
+      { "id": "lake-mesh", "nome": "Data lake, lakehouse e data mesh" },
+      { "id": "big-data", "nome": "Big Data, Hadoop e Spark" },
+      { "id": "integracao-etl", "nome": "ETL, ELT, CDC e orquestração (Airflow)" },
+      { "id": "streaming", "nome": "Mensageria e streaming (Kafka)" },
+      { "id": "nuvem", "nome": "Computação em nuvem" }
+    ] },
+    { "id": "bi-visualizacao", "nome": "BI e visualização", "topicos": [
+      { "id": "analise-exploratoria", "nome": "Análise exploratória e preparação de dados" },
+      { "id": "visualizacao", "nome": "Visualização de dados" },
+      { "id": "indicadores-paineis", "nome": "BI, indicadores e painéis" },
+      { "id": "power-bi", "nome": "Power BI e DAX" }
+    ] },
+    { "id": "ia-ml", "nome": "Aprendizado de máquina e IA", "topicos": [
+      { "id": "fundamentos", "nome": "Tipos de aprendizado e preparação dos dados" },
+      { "id": "supervisionado", "nome": "Modelos supervisionados" },
+      { "id": "metricas-validacao", "nome": "Métricas, validação e sobreajuste" },
+      { "id": "nao-supervisionado", "nome": "Agrupamento, associação, PCA e mineração" },
+      { "id": "redes-neurais", "nome": "Redes neurais e aprendizado profundo" },
+      { "id": "pln-llm", "nome": "Linguagem natural, embeddings e LLMs" },
+      { "id": "rag-agentes", "nome": "RAG, prompts, agentes e segurança" },
+      { "id": "mlops-explicabilidade", "nome": "MLOps, drift e explicabilidade" }
+    ] },
+    { "id": "governanca", "nome": "Governança e segurança de dados", "topicos": [
+      { "id": "qualidade-metadados", "nome": "Qualidade de dados, metadados e linhagem" },
+      { "id": "dama-papeis", "nome": "Governança, DAMA-DMBOK e papéis" },
+      { "id": "seguranca-informacao", "nome": "Segurança da informação e controle de acesso" },
+      { "id": "ia-responsavel", "nome": "Ética e IA responsável" }
+    ] },
+    { "id": "protecao-de-dados", "nome": "Proteção de dados e ambiente digital", "topicos": [
+      { "id": "lgpd-conceitos", "nome": "LGPD: âmbito, conceitos e princípios (arts. 1º a 6º)", "leitura": { "doc": "lgpd", "ancora": "art-1" } },
+      { "id": "lgpd-bases-legais", "nome": "LGPD: bases legais e consentimento (arts. 7º a 10)", "leitura": { "doc": "lgpd", "ancora": "art-7" } },
+      { "id": "lgpd-sensiveis-criancas", "nome": "LGPD: dados sensíveis, crianças e término (arts. 11 a 16)", "leitura": { "doc": "lgpd", "ancora": "art-11" } },
+      { "id": "lgpd-direitos", "nome": "LGPD: direitos do titular (arts. 17 a 22)", "leitura": { "doc": "lgpd", "ancora": "art-17" } },
+      { "id": "lgpd-poder-publico", "nome": "LGPD: poder público (arts. 23 a 32)", "leitura": { "doc": "lgpd", "ancora": "art-23" } },
+      { "id": "lgpd-transferencia", "nome": "LGPD: transferência internacional (arts. 33 a 36)", "leitura": { "doc": "lgpd", "ancora": "art-33" } },
+      { "id": "lgpd-agentes", "nome": "LGPD: agentes, encarregado e responsabilidade (arts. 37 a 45)", "leitura": { "doc": "lgpd", "ancora": "art-37" } },
+      { "id": "lgpd-seguranca-sancoes", "nome": "LGPD: segurança, boas práticas e sanções (arts. 46 a 54)", "leitura": { "doc": "lgpd", "ancora": "art-46" } },
+      { "id": "anpd", "nome": "ANPD: estrutura, competências e Regimento", "leitura": { "doc": "lgpd", "ancora": "art-55-a" }, "reforco": ["normas-anpd"] },
+      { "id": "eca-digital", "nome": "ECA Digital e Decreto 12.880/2026", "leitura": { "doc": "l15211", "ancora": "art-1" }, "reforco": ["normas-anpd"] },
+      { "id": "marco-civil", "nome": "Marco Civil da Internet e decretos de 2026", "leitura": { "doc": "l12965", "ancora": "art-1" }, "reforco": ["normas-anpd"] }
+    ] },
+    { "id": "etica-servidor", "nome": "Ética, Lei 8.112 e improbidade", "topicos": [
+      { "id": "lei-8112-regime", "nome": "Lei 8.112: provimento, vacância e direitos", "leitura": { "doc": "l8112", "ancora": "art-5" } },
+      { "id": "lei-8112-disciplina", "nome": "Lei 8.112: deveres, proibições, penalidades e PAD", "leitura": { "doc": "l8112", "ancora": "art-116" } },
+      { "id": "codigo-etica", "nome": "Código de Ética (Decreto 1.171/1994)", "leitura": { "doc": "d1171", "ancora": "anexo-i" } },
+      { "id": "conflito-interesses", "nome": "Conflito de interesses (Lei 12.813/2013)", "leitura": { "doc": "l12813", "ancora": "art-3" } },
+      { "id": "improbidade", "nome": "Improbidade administrativa (Lei 8.429/1992)", "leitura": { "doc": "l8429", "ancora": "art-1" } },
+      { "id": "anticorrupcao", "nome": "Lei Anticorrupção (Lei 12.846/2013)", "leitura": { "doc": "l12846", "ancora": "art-1" } }
+    ] },
+    { "id": "direito-administrativo", "nome": "Direito Administrativo", "topicos": [
+      { "id": "principios-organizacao", "nome": "Princípios e organização administrativa" },
+      { "id": "atos", "nome": "Atos administrativos" },
+      { "id": "poderes", "nome": "Poderes administrativos" },
+      { "id": "controle", "nome": "Controle da administração" },
+      { "id": "processo-9784", "nome": "Processo administrativo (Lei 9.784/1999)", "leitura": { "doc": "l9784", "ancora": "art-1" } },
+      { "id": "lai", "nome": "Lei de Acesso à Informação", "leitura": { "doc": "l12527", "ancora": "art-1" } }
+    ] },
+    { "id": "regulacao", "nome": "Regulação", "topicos": [
+      { "id": "teorias", "nome": "Papel do Estado e teorias da regulação", "reforco": ["regulacao"] },
+      { "id": "agencias", "nome": "Agências reguladoras (Leis 13.848/2019 e 9.986/2000)", "leitura": { "doc": "l13848", "ancora": "art-1" }, "reforco": ["regulacao"] },
+      { "id": "impacto-regulatorio", "nome": "Impacto regulatório, agenda e estratégias", "leitura": { "doc": "d10411", "ancora": "art-1" }, "reforco": ["regulacao"] },
+      { "id": "lindb-liberdade", "nome": "LINDB e Lei da Liberdade Econômica", "leitura": { "doc": "lindb", "ancora": "art-20" }, "reforco": ["regulacao"] }
+    ] },
+    { "id": "economia", "nome": "Economia", "topicos": [
+      { "id": "microeconomia", "nome": "Fundamentos de microeconomia", "reforco": ["economia"] },
+      { "id": "mercados-falhas", "nome": "Estruturas e falhas de mercado", "reforco": ["economia"] },
+      { "id": "setor-publico", "nome": "Economia do setor público", "reforco": ["economia"] }
+    ] },
+    { "id": "gestao-decisao", "nome": "Decisão e gestão pública", "topicos": [
+      { "id": "decisao-analitica", "nome": "Decisão sob incerteza, otimização e simulação" },
+      { "id": "politicas-publicas", "nome": "Políticas públicas, indicadores e valor público" },
+      { "id": "projetos-processos", "nome": "Projetos, processos e planejamento" }
+    ] }
+  ]
+}
