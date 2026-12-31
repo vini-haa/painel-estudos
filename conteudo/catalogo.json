@@ -321,7 +321,9 @@
     "inferencia-causal": "Inferência causal e experimentos",
     "reamostragem-extremos": "Reamostragem e valores extremos"
    },
-   "explicadas": []
+   "explicadas": [
+    "descritiva"
+   ]
   },
   {
    "id": "ficha-programacao",

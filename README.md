@@ -37,23 +37,46 @@ O plano grátis pausa o projeto depois de cerca de uma semana sem uso. Os dados 
 4. Inéditas vão em `acervo/ineditas/fonte/*.txt`; rode `node ferramentas/montar-ineditas.mjs`.
 5. Segundo par de olhos: outra pessoa (ou agente) responde às cegas e depois confere os comentários, seguindo `ferramentas/guia-auditoria.md`.
 6. `node ferramentas/reservar-simulados.mjs --gravar` tranca questões novas para os simulados do cronograma e mantém as que já estavam. Rode antes de começar a usar o lote: escolher de novo (`--refazer=<simulado>`) pode trancar questão já respondida.
-7. `node ferramentas/montar-banco.mjs` monta tudo e falha se houver referência quebrada. Na abertura seguinte, o painel deste computador manda para a conta só o que mudou. Sem conta, o arquivo `acervo/lotes/questoes.json` pode ser importado em Ajustes, em qualquer aparelho.
+7. `node ferramentas/montar-banco.mjs` monta tudo e não grava nada se o validador achar erro (veja abaixo). Na abertura seguinte, o painel deste computador manda para a conta só o que mudou. Sem conta, o arquivo `acervo/lotes/questoes.json` pode ser importado em Ajustes, em qualquer aparelho.
 
 Questão com dúvida no gabarito fica com `situacao: "conferir"` e não entra em sorteio. Correções feitas à mão, por questão, ficam em `acervo/bruto/ajustes.json`.
 
 ## Mudar textos
 
-- Fichas: o resumo de cada assunto fica em `ferramentas/fichas/*.md` e a explicação passo a passo, em `ferramentas/explicacoes/*.md`, com o mesmo `## assunto`. Rode `node ferramentas/montar-fichas.mjs`. Na explicação, `?> pergunta :: resposta` vira um "Teste-se" com a resposta escondida.
+- Fichas: o resumo de cada assunto fica em `ferramentas/fichas/<disciplina>.md`.
+- Explicações passo a passo: um arquivo por assunto, `ferramentas/explicacoes/<disciplina>.<assunto>.md`, seguindo `ferramentas/guia-explicacoes.md`. Na explicação, `?> pergunta :: resposta` vira um "Teste-se" com a resposta escondida. Rode `node ferramentas/montar-fichas.mjs`, que também não grava nada se houver erro.
 - Leis: `python -I ferramentas/importar-lei.py <pasta com os originais>`. A data da conferência fica em `ferramentas/leis.json`.
 - Cronograma: edite o plano em `ferramentas/gerar-cronograma.mjs` e rode o arquivo. Ele avisa se algum tópico do edital ficar sem dia.
 - Outro concurso: um arquivo novo em `conteudo/concursos/`, com formato, pesos e mínimos, e as disciplinas que faltarem na taxonomia.
 
 **Depois de qualquer mudança no app**, rode `node ferramentas/indexar.mjs` antes do commit: é ele que faz os aparelhos receberem a versão nova. O GitHub Pages publica a cada push na `main`; alguns minutos depois, `node testes/navegador/publicado.mjs` confere o que está no ar.
 
+## Validação automática
+
+`node ferramentas/validar.mjs` confere todos os comentários e explicações e sai com erro se achar:
+
+- texto cortado ou sem pontuação final;
+- comentário curto, genérico ou repetido;
+- comentário que contradiz o gabarito;
+- artigo, parágrafo, inciso ou link que não existe no texto da lei;
+- explicação fora do formato, densa demais ou com trecho copiado de prova.
+
+A contradição é achada por uma **leitura independente**: outra pessoa ou IA lê a questão e o comentário sem ver o gabarito e diz que resposta o comentário defende (`ferramentas/leitura-independente.mjs` e `ferramentas/guia-leitura.md`). O validador compara com o gabarito oficial. Comentário mudou, a leitura vence. Falso alarme conferido vai em `acervo/validacao/conferidos.json`.
+
+Tudo isso roda sozinho antes de cada `git push` (`ferramentas/ganchos/pre-push`), e o push é barrado se algo falhar. Numa cópia nova do projeto, ligue com `git config core.hooksPath ferramentas/ganchos`.
+
+## Explicações escritas pelo Antigravity
+
+1. `node ferramentas/preparar-explicacoes.mjs` monta em `acervo/explicacoes/` a fila (assuntos com mais erro, lacunas do edital, depois a ordem do cronograma) e uma oficina com guia, modelos, leis e o material de cada assunto.
+2. `node ferramentas/delegar-explicacoes.mjs --quantos=6 --revisor=<modelo>` passa a fila ao `agy`: um escreve, o validador devolve os erros, outra conversa revisa. Só o que passa vai para `ferramentas/explicacoes/`. Se a cota acabar, rode de novo: continua de onde parou. `--mostrar` só mostra os pedidos.
+3. Conferência final por pessoa ou por outro modelo, `montar-fichas`, `indexar` e publicação.
+
+O plano para a IA responder dentro do app está em `supabase/plano-ia-no-app.md`.
+
 ## Testes
 
 ```
-node --test testes/*.test.mjs        regras de nota, revisão e sorteio
+node --test testes/*.test.mjs        regras de nota, revisão, sorteio e do validador
 python -I acervo/ineditas/conferir.py  questões inéditas de SQL e de conta, por execução
 node testes/cobertura.mjs            em que blocos do cronograma faltam questões
 node testes/navegador/fluxos.mjs     uso real no Chrome (precisa de: npm i --no-save playwright-core)

@@ -31,5 +31,9 @@ await errar(p, 'banco-dados/modelagem-dimensional'); await p.waitForTimeout(300)
 await p.click('[data-acao=ler]'); await p.waitForSelector('#leitura .alvo details.explica[open]'); await p.waitForTimeout(400); await p.screenshot({ path: TELAS + 'cel-explica-1.png' }); const corpo = p.locator('#leitura .corpo'); t('a leitura não estoura a largura', await corpo.evaluate(e => e.scrollWidth <= e.clientWidth + 1), await corpo.evaluate(e => [e.scrollWidth, e.clientWidth]));
 for (const n of [2, 3, 4]) { await corpo.evaluate(e => { e.scrollTop += e.clientHeight - 60; }); await p.waitForTimeout(150); await p.screenshot({ path: TELAS + `cel-explica-${n}.png` }); } await p.click('[data-acao=fecha-leitura]');
 await p.goto(URL_ + '#/ler/ficha-banco-dados/sql-consultas'); await p.waitForSelector('#doc details.explica[open]'); t('página inteira cabe em 360 px', await larguraOk(p)); await p.waitForTimeout(300); await p.screenshot({ path: TELAS + 'cel-ficha.png' });
+// tabela que pede rolagem lateral esconde coluna: nas explicações, todas têm de caber
+const explicadas = await est(p, `({C})=>C.catalogo.documentos.filter(d=>d.tipo==='ficha').flatMap(d=>(d.explicadas||[]).map(a=>[d.id,a]))`), largas = [];
+for (const [d, a] of explicadas) { await p.goto(`${URL_}#/ler/${d}/${a}`); await p.waitForSelector(`#d-${a} details.explica[open]`); await p.waitForTimeout(120); largas.push(...(await p.evaluate(id => [...document.querySelectorAll(`#d-${id} details.explica .rola, #d-${id} details.explica pre`)].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => `${x.innerText.trim().slice(0, 45).replace(/\s+/g, ' ')} (${x.scrollWidth - x.clientWidth} px)`), a)).map(x => `${a}: ${x}`)); }
+t(`tabelas e códigos das ${explicadas.length} explicações cabem em 360 px`, !largas.length, largas);
 t('nenhum erro no console no celular', !erros.length, erros); await b.close();
 console.log(`\n${ok} ok, ${falhas} falha(s). Telas em ${TELAS}`); process.exit(falhas ? 1 : 0);

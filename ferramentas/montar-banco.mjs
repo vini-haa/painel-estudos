@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { carregar } from './conferir-bruto.mjs';
 import { carregarLote, lotes, refsDe } from './conferir-avulsas.mjs';
+import { carregarContexto, marcaDaQuestao, validarComentario } from './validar.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const json = p => JSON.parse(readFileSync(join(RAIZ, p), 'utf8'));
@@ -119,6 +120,10 @@ for (const [simulado, itens] of Object.entries(reservas)) itens.forEach(({ id, p
   else Object.assign(q, { reservada: simulado, parte, ordem: ordem ?? i + 1 });
 });
 
+// nenhum comentário cortado, genérico, contraditório ou com artigo inexistente chega aos aparelhos
+const ctx = carregarContexto(), todas = [...saida.values()].flatMap(s => s.questoes); for (const q of todas) for (const e of validarComentario(q, ctx)) erros.push(`${q.id}: ${e.regra}: ${e.msg}`);
+const semLeitura = todas.filter(q => ctx.vereditos[q.id]?.marca !== marcaDaQuestao(q)).length;
+
 if (erros.length) { console.log(erros.slice(0, 60).map(e => 'ERRO  ' + e).join('\n')); console.log(`${erros.length} erro(s): nada foi gravado`); process.exit(1); }
 
 const destino = join(RAIZ, 'acervo/banco');
@@ -138,6 +143,7 @@ mkdirSync(join(RAIZ, 'acervo/lotes'), { recursive: true });
 writeFileSync(join(RAIZ, 'acervo/lotes/questoes.json'), JSON.stringify({ tipo: 'lote-questoes', indice, arquivos }));
 
 console.log(`${total} questões em ${lista.length} arquivos (versão ${indice.versao})`);
+if (semLeitura) console.log(`  ATENÇÃO: ${semLeitura} comentários novos ou mudados sem leitura independente. Rode ferramentas/leitura-independente.mjs antes de abrir o painel com login.`);
 for (const [k, v] of Object.entries(por)) console.log(`  ${k}: ` + Object.entries(v).sort((a, b) => b[1] - a[1]).map(([n, q]) => `${n} ${q}`).join(', '));
 if (process.argv.includes('--avisos')) avisos.forEach(a => console.log('  aviso ' + a)); else console.log(`  ${avisos.length} avisos (use --avisos para ver)`);
 const semQuestao = [...topicos.keys()].filter(t => ![...saida.values()].some(s => s.questoes.some(q => q.topico === t && q.situacao === 'ok')));
