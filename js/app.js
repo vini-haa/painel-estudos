@@ -1,8 +1,8 @@
 // Entrada do app: rotas, navegação, atalhos e ligação com o service worker.
 import { h, icone, aviso } from './ui.js';
 import { E, carregar, aoMudar, avisar, sincronizar, agendarSync, configurarNuvem } from './estado.js';
-import { carregarConteudo, carregarQuestoes, atualizarQuestoes, enviarSeMudou, Q } from './dados/conteudo.js';
-import { fecharLeitura } from './leitura.js';
+import { carregarConteudo, carregarQuestoes, atualizarQuestoes, enviarSeMudou, explicacaoDe, Q } from './dados/conteudo.js';
+import { abrirLeitura, fecharLeitura } from './leitura.js';
 import { fila } from './plano.js';
 import { CONFIG } from '../config.js';
 import * as hoje from './telas/hoje.js';
@@ -55,7 +55,11 @@ function abrirMenu() {
 }
 
 // ---------- eventos: cada tela declara o que faz ----------
-const GERAIS = { 'fecha-menu': () => $('menu').close(), 'fecha-leitura': fecharLeitura, 'leitura-inteira': null };
+const GERAIS = {
+  'fecha-menu': () => $('menu').close(), 'fecha-leitura': fecharLeitura, 'leitura-inteira': null,
+  // com o painel de leitura aberto, a explicação troca o conteúdo dele; na página inteira, o link segue normal
+  explicacao(b, ev) { if ($('leitura').hidden) return; ev.preventDefault(); const e = explicacaoDe(b.dataset.topico); return abrirLeitura(e.doc, e.ancora); },
+};
 document.addEventListener('click', ev => {
   if (ev.target === $('menu')) return $('menu').close();
   const b = ev.target.closest('[data-acao]'); if (!b || b.disabled) return;

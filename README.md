@@ -24,7 +24,7 @@ Respostas, erros e textos ficam no aparelho e, com login, nas tabelas do Supabas
 ## Supabase
 
 1. No SQL Editor, rode `supabase/1-tabelas.sql` e depois `supabase/2-arquivos.sql`.
-2. Em Authentication, crie o seu usuário (e-mail e senha) e desligue "Allow new users to sign up".
+2. Em Authentication, crie o seu usuário (e-mail e senha) e desligue "Allow new users to sign up". Para outra pessoa, crie outro usuário: cada conta tem o próprio histórico. As questões também são por conta: entre uma vez com a dela numa janela anônima do computador que tem a pasta `acervo/`, e elas sobem.
 3. Ponha a Project URL e a Publishable key em `config.js`. As duas são públicas por natureza; a senha do banco e a chave `sb_secret_` nunca entram aqui.
 
 O plano grátis pausa o projeto depois de cerca de uma semana sem uso. Os dados continuam lá, e dá para reativá-lo no site do Supabase por até 1 ano; o que for feito nesse meio-tempo fica guardado no aparelho e sobe depois.
@@ -43,7 +43,7 @@ Questão com dúvida no gabarito fica com `situacao: "conferir"` e não entra em
 
 ## Mudar textos
 
-- Fichas: edite `ferramentas/fichas/*.md` e rode `node ferramentas/montar-fichas.mjs`.
+- Fichas: o resumo de cada assunto fica em `ferramentas/fichas/*.md` e a explicação passo a passo, em `ferramentas/explicacoes/*.md`, com o mesmo `## assunto`. Rode `node ferramentas/montar-fichas.mjs`. Na explicação, `?> pergunta :: resposta` vira um "Teste-se" com a resposta escondida.
 - Leis: `python -I ferramentas/importar-lei.py <pasta com os originais>`. A data da conferência fica em `ferramentas/leis.json`.
 - Cronograma: edite o plano em `ferramentas/gerar-cronograma.mjs` e rode o arquivo. Ele avisa se algum tópico do edital ficar sem dia.
 - Outro concurso: um arquivo novo em `conteudo/concursos/`, com formato, pesos e mínimos, e as disciplinas que faltarem na taxonomia.
@@ -58,6 +58,7 @@ python -I acervo/ineditas/conferir.py  questões inéditas de SQL e de conta, po
 node testes/cobertura.mjs            em que blocos do cronograma faltam questões
 node testes/navegador/fluxos.mjs     uso real no Chrome (precisa de: npm i --no-save playwright-core)
 node testes/navegador/varredura.mjs  todas as questões, fichas e simulados em tela de celular
+node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na lei
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)
 node testes/navegador/publicado.mjs  o site no ar, visto por um celular novo
 ```

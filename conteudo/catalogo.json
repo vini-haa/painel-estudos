@@ -278,7 +278,8 @@
     "crase-pronomes": "Crase e colocação pronominal",
     "reescrita": "Reescrita e sentido das palavras",
     "redacao-oficial": "Redação oficial"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-ingles",
@@ -287,7 +288,8 @@
    "partes": {
     "interpretacao-textos": "Interpretação de textos em inglês",
     "vocabulario-gramatica": "Vocabulário e gramática no texto"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-raciocinio-logico",
@@ -299,7 +301,8 @@
     "aritmetica": "Aritmética, proporção, porcentagem e juros",
     "situacoes-logicas": "Relações arbitrárias, sequências e deduções",
     "geometria-graficos": "Geometria, plano cartesiano, gráficos e tabelas"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-estatistica",
@@ -317,7 +320,8 @@
     "sobrevivencia": "Análise de sobrevivência",
     "inferencia-causal": "Inferência causal e experimentos",
     "reamostragem-extremos": "Reamostragem e valores extremos"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-programacao",
@@ -330,7 +334,8 @@
     "r-tidyverse": "R e tidyverse",
     "r-modelagem": "R para modelagem (tidymodels, forecast, survival)",
     "git-testes-entrega": "Git, testes, CI/CD, Docker e Kubernetes"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-banco-dados",
@@ -344,7 +349,11 @@
     "transacoes-indices": "Transações, índices e planos de execução",
     "nosql": "Bancos NoSQL",
     "modelagem-dimensional": "Modelagem dimensional"
-   }
+   },
+   "explicadas": [
+    "sql-consultas",
+    "modelagem-dimensional"
+   ]
   },
   {
    "id": "ficha-arquitetura-dados",
@@ -357,7 +366,8 @@
     "integracao-etl": "ETL, ELT, CDC e orquestração (Airflow)",
     "streaming": "Mensageria e streaming (Kafka)",
     "nuvem": "Computação em nuvem"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-bi-visualizacao",
@@ -368,7 +378,8 @@
     "visualizacao": "Visualização de dados",
     "indicadores-paineis": "BI, indicadores e painéis",
     "power-bi": "Power BI e DAX"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-ia-ml",
@@ -383,7 +394,8 @@
     "pln-llm": "Linguagem natural, embeddings e LLMs",
     "rag-agentes": "RAG, prompts, agentes e segurança",
     "mlops-explicabilidade": "MLOps, drift e explicabilidade"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-governanca",
@@ -394,7 +406,19 @@
     "dama-papeis": "Governança, DAMA-DMBOK e papéis",
     "seguranca-informacao": "Segurança da informação e controle de acesso",
     "ia-responsavel": "Ética e IA responsável"
-   }
+   },
+   "explicadas": []
+  },
+  {
+   "id": "ficha-protecao-de-dados",
+   "tipo": "ficha",
+   "sigla": "Proteção de dados e ambiente digital",
+   "partes": {
+    "lgpd-bases-legais": "LGPD: bases legais e consentimento (arts. 7º a 10)"
+   },
+   "explicadas": [
+    "lgpd-bases-legais"
+   ]
   },
   {
    "id": "ficha-direito-administrativo",
@@ -405,7 +429,8 @@
     "atos": "Atos administrativos",
     "poderes": "Poderes administrativos",
     "controle": "Controle da administração"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-regulacao",
@@ -413,7 +438,8 @@
    "sigla": "Regulação",
    "partes": {
     "teorias": "Papel do Estado e teorias da regulação"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-economia",
@@ -423,7 +449,8 @@
     "microeconomia": "Fundamentos de microeconomia",
     "mercados-falhas": "Estruturas e falhas de mercado",
     "setor-publico": "Economia do setor público"
-   }
+   },
+   "explicadas": []
   },
   {
    "id": "ficha-gestao-decisao",
@@ -433,7 +460,8 @@
     "decisao-analitica": "Decisão sob incerteza, otimização e simulação",
     "politicas-publicas": "Políticas públicas, indicadores e valor público",
     "projetos-processos": "Projetos, processos e planejamento"
-   }
+   },
+   "explicadas": []
   }
  ]
 }

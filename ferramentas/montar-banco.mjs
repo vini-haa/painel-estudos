@@ -40,8 +40,9 @@ function leituraPadrao(q) {
   if (!q.refs.length && !ancoras.get(l.doc)?.has(l.ancora)) erros.push(`${q.id}: sem leitura (${l.doc}#${l.ancora} não existe)`);
 }
 
-// o app já mostra o gabarito: tira o "item certo" do fim; aspas no padrão daqui
-const arrumar = t => t.replace(/«\s*/g, "“").replace(/\s*»/g, "”").replace(/[\s.;,]*\b(?:item|o item está|por isso o item está) (?:certo|errado)\.?\s*$/i, ".");
+// o app já mostra o gabarito: tira o "Item certo." do fim, mas só quando é uma frase inteira ("… é o que torna o item errado" fica); aspas no padrão daqui
+const arrumar = t => t.replace(/«\s*/g, "“").replace(/\s*»/g, "”").replace(/(?<=[.!?”")])\s+(?:por isso,? |logo,? |portanto,? )?(?:o )?item (?:está |é )?(?:certo|errado)\.?\s*$/i, "")
+  .replace(/\s*[;,]\s*(?:por isso,? |logo,? |portanto,? |então,? )?o item (?:está|é) (?:certo|errado)\.?\s*$/i, ".");
 
 const saida = new Map(); // 'disciplina/arquivo' -> { apoios, questoes }
 const por = { banca: {}, disciplina: {}, formato: {}, fora: {}, situacao: {} };

@@ -35,8 +35,8 @@ t(`${apoios.n} textos de apoio existem e abrem`, !apoios.ruins.length, apoios.ru
 // fichas: todas as seções, com tabela rolando dentro da caixa
 const fichas = await p.evaluate(async () => {
   const cat = await (await fetch('conteudo/catalogo.json')).json(), { formatar, formulas } = await import('./js/texto.js'), ruins = []; let n = 0; const caixa = document.createElement('div'); caixa.style.width = '328px'; document.body.append(caixa);
-  for (const f of ['arquitetura-dados', 'banco-dados', 'bi-visualizacao', 'direito-administrativo', 'economia', 'estatistica', 'gestao-decisao', 'governanca', 'ia-ml', 'ingles', 'portugues', 'programacao', 'raciocinio-logico', 'regulacao']) {
-    const d = await (await fetch(`conteudo/fichas/${f}.json`)).json(); for (const i of d.itens) { n++; caixa.innerHTML = formatar(i.texto).s ?? formatar(i.texto); await formulas(caixa); const so = caixa.cloneNode(true); so.querySelectorAll('.tex,.katex,pre,code').forEach(x => x.remove()); if (caixa.querySelector('.katex-error')) ruins.push(f + '/' + i.ancora + ' fórmula'); if (/\*\*|\*\S[^*]*\S\*|```/.test(so.textContent)) ruins.push(f + '/' + i.ancora + ' marcação: ' + so.textContent.match(/.{0,30}\*.{0,40}/)?.[0]); }
+  for (const f of cat.documentos.filter(d => d.tipo === 'ficha').map(d => d.id.slice(6))) {
+    const d = await (await fetch(`conteudo/fichas/${f}.json`)).json(); for (const i of d.itens.flatMap(i => i.explica ? [i, { ancora: i.ancora + ' (explicação)', texto: i.explica }] : [i])) { n++; caixa.innerHTML = formatar(i.texto).s ?? formatar(i.texto); await formulas(caixa); const so = caixa.cloneNode(true); so.querySelectorAll('.tex,.katex,pre,code').forEach(x => x.remove()); if (caixa.querySelector('.katex-error')) ruins.push(f + '/' + i.ancora + ' fórmula'); if (/\*\*|\*\S[^*]*\S\*|```/.test(so.textContent)) ruins.push(f + '/' + i.ancora + ' marcação: ' + so.textContent.match(/.{0,30}\*.{0,40}/)?.[0]); }
   }
   caixa.remove(); return { n, ruins, cat: Object.keys(cat).length };
 });

@@ -28,6 +28,11 @@ export function leituraDe(q) {
   const t = C.topicos.get(q.topico);
   return t ? [t.leitura || { doc: 'ficha-' + t.disciplina.id, ancora: t.id.split('/')[1] }] : [];
 }
+/** Onde está a explicação passo a passo do tópico, se já foi escrita. */
+export function explicacaoDe(topico) {
+  const [d, t] = topico.split('/');
+  return C.catalogo.documentos.find(x => x.id === 'ficha-' + d)?.explicadas?.includes(t) ? { doc: 'ficha-' + d, ancora: t } : null;
+}
 /** 'art-3-par-1' -> 'art. 3º, § 1º'. Art. 55-A e inciso X do art. 5º têm a mesma cara: quem desempata é o catálogo. */
 export function rotuloAncora(doc, ancora) {
   const anexo = ancora.startsWith('anexo-'), m = ancora.match(/^art-(\d+)/), partes = [];

@@ -37,6 +37,13 @@ function tabela(linhas) {
   return `<div class="rola" tabindex="0"><table><thead><tr>${cel(cab).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${corpo.map(l => `<tr>${cel(l).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
+/** Linhas seguidas: as que começam com "- " viram lista, as outras viram parágrafo, mesmo sem linha em branco entre elas. */
+function corrido(ls) {
+  const item = l => /^\s*[-•] /.test(l), partes = [];
+  for (const l of ls) { const g = partes.at(-1); g && item(g[0]) === item(l) ? g.push(l) : partes.push([l]); }
+  return partes.map(g => item(g[0]) ? `<ul>${g.map(l => `<li>${linha(l.replace(/^\s*[-•] /, ''))}</li>`).join('')}</ul>` : `<p>${g.map(linha).join('<br>')}</p>`).join('');
+}
+
 export function formatar(txt) {
   if (!txt) return bruto('');
   const saida = [];
@@ -48,12 +55,12 @@ export function formatar(txt) {
       const it = ls.findIndex((l, k) => /^\s*\|/.test(l) && /^\s*\|?\s*:?-{2,}/.test(ls[k + 1] || ''));
       if (it >= 0) {
         let f = it; while (f < ls.length && /^\s*\|/.test(ls[f])) f++;
-        if (it) saida.push(`<p>${ls.slice(0, it).map(linha).join('<br>')}</p>`);
+        if (it) saida.push(corrido(ls.slice(0, it)));
         saida.push(tabela(ls.slice(it, f)));
-        if (f < ls.length) saida.push(`<p>${ls.slice(f).map(linha).join('<br>')}</p>`);
-      } else if (ls.every(l => /^\s*[-•] /.test(l))) saida.push(`<ul>${ls.map(l => `<li>${linha(l.replace(/^\s*[-•] /, ''))}</li>`).join('')}</ul>`);
-      else if (/^#{2,4} /.test(ls[0])) { saida.push(`<h4>${linha(ls[0].replace(/^#+ /, ''))}</h4>`); if (ls.length > 1) saida.push(`<p>${ls.slice(1).map(linha).join('<br>')}</p>`); }
-      else saida.push(`<p>${ls.map(linha).join('<br>')}</p>`);
+        if (f < ls.length) saida.push(corrido(ls.slice(f)));
+      } else if (ls.every(l => /^\?> /.test(l))) saida.push(ls.map(l => { const [p, r = ''] = l.slice(3).split(' :: '); return `<details class="pergunta"><summary>${linha(p)}</summary><p>${linha(r)}</p></details>`; }).join(''));
+      else if (/^#{2,4} /.test(ls[0])) saida.push(`<h4>${linha(ls[0].replace(/^#+ /, ''))}</h4>`, corrido(ls.slice(1)));
+      else saida.push(corrido(ls));
     }
   }
   return bruto(saida.join(''));

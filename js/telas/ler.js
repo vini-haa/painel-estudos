@@ -27,10 +27,10 @@ async function documentoInteiro(el, id, ancora) {
   if (docAtual === id && el.querySelector('#doc')) { irPara(el.querySelector('#doc'), ancora); return; }
   docAtual = id;
   const lei = !id.startsWith('ficha-');
-  el.innerHTML = h`<div class="cab"><div><p class="menor"><a href="#/ler">Ler</a></p><h1>${doc.sigla || doc.titulo}</h1><p class="fraco menor">${lei ? `${doc.titulo}. ${doc.sobre}.` : 'Ficha de leitura rápida'}</p></div></div>
+  el.innerHTML = h`<div class="cab"><div><p class="menor"><a href="#/ler">Ler</a></p><h1>${doc.sigla || doc.titulo}</h1><p class="fraco menor">${lei ? `${doc.titulo}. ${doc.sobre}.` : doc.itens.some(i => i.explica) ? 'Resumo de cada assunto e, onde já houver, a explicação passo a passo' : 'Ficha de leitura rápida'}</p></div></div>
     ${lei ? h`<form data-envia="artigo" class="linha solta"><label class="linha cresce"><span class="menor fraco">Artigo</span><input class="solto" name="n" inputmode="numeric" style="max-width:110px" placeholder="nº" autocomplete="off"></label><label class="chute"><input type="checkbox" data-muda="notas" ${localStorage.getItem('notas') === '1' && 'checked'}>Mostrar notas de redação</label></form>`
       : h`<div class="fichas">${doc.itens.map(i => h`<button type="button" data-acao="trecho" data-ancora="${i.ancora}">${i.rotulo}</button>`)}</div>`}
-    <div class="folha ${localStorage.getItem('notas') === '1' ? '' : 'sem-notas'}" id="doc">${htmlDocumento(doc, ancora)}</div>
+    <div class="folha ${localStorage.getItem('notas') === '1' ? '' : 'sem-notas'}" id="doc">${htmlDocumento(doc, ancora, { treinar: true })}</div>
     <div class="acoes"><button type="button" class="bt" data-acao="treinar">Questões sobre este texto</button></div>`.s;
   await formulas(el);
   if (ancora) requestAnimationFrame(() => irPara(el.querySelector('#doc'), ancora)); else scrollTo(0, 0);
@@ -54,10 +54,10 @@ export const mudancas = {
 };
 export const acoes = {
   trecho: b => irPara(document.getElementById('doc'), b.dataset.ancora),
-  async treinar() {
-    const ficha = docAtual.startsWith('ficha-'), d = docAtual.slice(6);
+  async treinar(b) {
+    const ficha = docAtual.startsWith('ficha-'), d = docAtual.slice(6), so = b.dataset.topico;
     const topicosLei = new Set([...C.topicos.values()].filter(t => t.leitura?.doc === docAtual).map(t => t.id));
-    const qs = Q.lista.filter(q => q.situacao === 'ok' && !q.reservada && (ficha ? q.topico.startsWith(d + '/') : q.refs.some(r => r.doc === docAtual) || topicosLei.has(q.topico)));
+    const qs = Q.lista.filter(q => q.situacao === 'ok' && !q.reservada && (so ? q.topico === so : ficha ? q.topico.startsWith(d + '/') : q.refs.some(r => r.doc === docAtual) || topicosLei.has(q.topico)));
     if (!qs.length) return aviso('Ainda não há questões ligadas a este texto.');
     const novas = qs.filter(q => !E.ultima.has(q.id)), base = embaralhar(novas.length ? novas : qs, String(Date.now())).slice(0, 15);
     const f = new Set(base.map(q => q.formato));

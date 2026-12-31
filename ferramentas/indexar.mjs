@@ -14,7 +14,7 @@ const documentos = Object.keys(leis).filter(id => existsSync(join(RAIZ, `conteud
 const ordem = json('conteudo/taxonomia.json').disciplinas.map(d => d.id);
 for (const id of ordem) {
   const p = `conteudo/fichas/${id}.json`; if (!existsSync(join(RAIZ, p))) continue;
-  const f = json(p); documentos.push({ id: 'ficha-' + id, tipo: 'ficha', sigla: f.titulo, partes: Object.fromEntries(f.itens.map(i => [i.ancora, i.rotulo])) });
+  const f = json(p); documentos.push({ id: 'ficha-' + id, tipo: 'ficha', sigla: f.titulo, partes: Object.fromEntries(f.itens.map(i => [i.ancora, i.rotulo])), explicadas: f.itens.filter(i => i.explica).map(i => i.ancora) });
 }
 const catalogo = JSON.stringify({ documentos }, null, 1);
 

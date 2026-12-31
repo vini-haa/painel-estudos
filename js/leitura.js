@@ -1,14 +1,19 @@
 // Leitura sob demanda: abre lei ou ficha no trecho certo. Painel ao lado no computador, folha inteira no celular.
 import { h, icone, aviso } from './ui.js';
 import { formatar, formulas } from './texto.js';
-import { documento, C } from './dados/conteudo.js';
+import { documento, C, explicacaoDe, nomeTopico } from './dados/conteudo.js';
 
-/** HTML de um documento, com o trecho pedido destacado. */
-export function htmlDocumento(doc, ancora) {
-  if (doc.id.startsWith('ficha-')) return h`<div class="ficha">${doc.itens.map(i => h`<section id="d-${i.ancora}" class="${i.ancora === ancora ? 'alvo' : ''}"><h3>${i.rotulo}</h3>${formatar(i.texto)}</section>`)}</div>`;
+/** HTML de um documento, com o trecho pedido destacado. Na ficha, a explicação do trecho pedido já vem aberta. */
+export function htmlDocumento(doc, ancora, { treinar = false } = {}) {
+  if (doc.id.startsWith('ficha-')) return h`<div class="ficha">${doc.itens.map(i => h`<section id="d-${i.ancora}" class="${i.ancora === ancora ? 'alvo' : ''}"><h3>${i.rotulo}</h3>
+    ${i.explica && h`<details class="explica" ${i.ancora === ancora && 'open'}><summary>Explicação passo a passo</summary><div>${formatar(i.explica)}</div></details><h4 class="resumo">Resumo para revisar</h4>`}
+    ${formatar(i.texto)}
+    ${treinar && h`<p><button type="button" class="bt pequeno" data-acao="treinar" data-topico="${doc.id.slice(6)}/${i.ancora}">Questões deste assunto</button></p>`}</section>`)}</div>`;
+  // na lei, o artigo que abre um assunto já explicado ganha um atalho para a explicação
+  const atalhos = new Map([...C.topicos.values()].filter(t => t.leitura?.doc === doc.id).map(t => [t.leitura.ancora, explicacaoDe(t.id) && t]).filter(x => x[1]));
   return h`<div class="norma">${doc.aviso && h`<p class="nota-aviso" style="margin-bottom:16px;font-family:var(--texto)">${icone('alerta')}<span>${doc.aviso}</span></p>`}${doc.itens.map(i => i.tipo === 'titulo'
     ? h`<h3 class="t" id="d-${i.ancora}">${i.rotulo}<span>${i.texto}</span></h3>`
-    : h`<p id="d-${i.ancora}" class="d n${i.nivel} ${i.tipo} ${i.revogado ? 'revogado' : ''} ${i.citado ? 'citado' : ''} ${i.ancora === ancora ? 'alvo' : ''}"><b>${i.rotulo}</b> ${i.revogado && !i.texto ? '(revogado)' : i.texto}${i.nota && h`<span class="nota">${i.nota}</span>`}</p>`)}
+    : h`${atalhos.has(i.ancora) && h`<p class="atalho"><a href="#/ler/ficha-${atalhos.get(i.ancora).disciplina.id}/${atalhos.get(i.ancora).id.split('/')[1]}" data-acao="explicacao" data-topico="${atalhos.get(i.ancora).id}">${icone('ler')}<span>Explicação passo a passo: ${nomeTopico(atalhos.get(i.ancora).id)}</span></a></p>`}<p id="d-${i.ancora}" class="d n${i.nivel} ${i.tipo} ${i.revogado ? 'revogado' : ''} ${i.citado ? 'citado' : ''} ${i.ancora === ancora ? 'alvo' : ''}"><b>${i.rotulo}</b> ${i.revogado && !i.texto ? '(revogado)' : i.texto}${i.nota && h`<span class="nota">${i.nota}</span>`}</p>`)}
     <p class="mini" style="margin-top:28px;font-family:var(--texto)">Texto conferido em ${doc.conferida_em.split('-').reverse().join('/')}. <a href="${doc.fonte}" target="_blank" rel="noopener">Fonte oficial</a></p></div>`;
 }
 
@@ -17,6 +22,7 @@ export function irPara(raiz, ancora, topo = 12) {
   while (a && !(el = raiz.querySelector('#d-' + CSS.escape(a)))) a = a.includes('-') ? a.slice(0, a.lastIndexOf('-')) : '';
   if (!el) return false;
   raiz.querySelectorAll('.alvo').forEach(x => x.classList.remove('alvo')); el.classList.add('alvo');
+  const explica = el.querySelector(':scope > details.explica'); if (explica) explica.open = true;
   const rolagem = raiz.classList.contains('corpo') ? raiz : null;
   if (rolagem) rolagem.scrollTop = el.getBoundingClientRect().top - rolagem.getBoundingClientRect().top + rolagem.scrollTop - topo;
   else scrollTo(0, el.getBoundingClientRect().top + scrollY - 76);

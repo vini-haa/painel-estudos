@@ -2,7 +2,7 @@
 import { h, bruto, icone, selo, aviso, tempo, pct, num, plural, vazio } from '../ui.js';
 import { formatar, formulas } from '../texto.js';
 import { E, ajustes, responder, encerrarSessao, respostasDa, editarErro, mandarParaCaderno, entregarSimulado, guardarRascunho, lerRascunho } from '../estado.js';
-import { C, Q, concurso, nomeTopico, leituraDe, rotuloLeitura } from '../dados/conteudo.js';
+import { C, Q, concurso, nomeTopico, nomeDisciplina, leituraDe, rotuloLeitura, explicacaoDe } from '../dados/conteudo.js';
 import { contar, pontuar, partesDaProva } from '../regras/pontuacao.js';
 import { abrirLeitura } from '../leitura.js';
 
@@ -80,12 +80,30 @@ function retorno(q, t, s) {
   return h`<section class="retorno ${ok ? 'sim' : t.correta === null ? '' : 'nao'}" aria-live="polite">
     <p class="veredito">${icone(ok ? 'certo' : t.correta === null ? 'branco' : 'fechar')}${ok ? (t.chute ? 'Acertou no chute' : 'Acertou') : t.correta === null ? 'Em branco' : 'Errou'}<span class="fraco" style="font-weight:400">Gabarito: ${dizer(q, q.gabarito)}</span></p>
     <div class="texto">${formatar(q.comentario)}</div>
+    <div class="linha solta">${temMais(q) && h`<button type="button" class="bt pequeno" data-acao="explicar">${icone('ler')}Entender o assunto</button>`}<button type="button" class="bt pequeno" data-acao="perguntar">${icone('conversa')}Perguntar a uma IA</button></div>
     ${mostrar && h`<div class="pilha"><p class="menor fraco" id="porque">Por que ${t.correta === null ? 'deixou em branco' : 'errou'}?</p><div class="fichas" role="group" aria-labelledby="porque">${ajustes().motivos.map(m => h`<button type="button" data-acao="motivo" data-m="${m}" aria-pressed="${erro.motivo === m}">${m}</button>`)}</div>
       <details ${erro.regra && 'open'}><summary class="menor fraco" style="cursor:pointer">Anotar a regra certa</summary><textarea class="solto" style="margin-top:8px;min-height:72px" data-muda="regra" placeholder="Com as suas palavras">${erro.regra || ''}</textarea></details></div>`}
     ${ok && t.chute && !(erro && !erro.excluido) && h`<button type="button" class="bt pequeno" data-acao="guardar">Mandar para a revisão</button>`}
     ${s.tipo === 'revisao' && h`<p class="menor fraco">${ok ? 'Revisão registrada.' : 'Volta para a fila: nova revisão no próximo ciclo.'}</p>`}
   </section>`;
 }
+/** O botão "Ler" já abre a explicação quando a leitura da questão é a própria ficha; só vale mostrar outro quando ele abre a lei. */
+const temMais = q => { const e = explicacaoDe(q.topico), [r] = leituraDe(q); return e && !(r?.doc === e.doc && r?.ancora === e.ancora); };
+
+/** Texto pronto para colar (ou compartilhar) em qualquer IA: questão, resposta, gabarito e o que pedir. */
+function perguntaPronta(q, t) {
+  const certa = t.correta === true, semMarca = x => String(x || '').replace(/\*\*|__/g, '').trim(), apoio = q.apoio && Q.apoios.get(q.apoio);
+  return [
+    `Estou estudando para concurso e ${certa ? 'acertei' : t.correta === null ? 'deixei em branco' : 'errei'} esta questão da banca ${q.formato === 'CE' ? 'Cebraspe (Certo ou Errado)' : 'FGV (alternativas de A a E)'}. Explique o assunto do zero, em linguagem simples e passo a passo, com um exemplo do dia a dia.${q.formato === 'AE' ? ' Diga por que cada alternativa errada está errada.' : ' Mostre que palavra ou trecho decide o item.'} No fim, diga como a banca costuma cobrar isso e o que não confundir.`,
+    `Assunto: ${nomeDisciplina(q.topico.split('/')[0])}, ${nomeTopico(q.topico)}`,
+    apoio && `Texto de apoio:\n${semMarca(apoio)}`,
+    `Questão${q.prova ? ` (${q.prova.orgao} ${q.prova.ano})` : ''}:\n${[q.comando, q.enunciado].filter(Boolean).map(semMarca).join('\n\n')}`,
+    q.alternativas && q.alternativas.map((a, i) => `${'ABCDE'[i]}) ${semMarca(a)}`).join('\n'),
+    `Gabarito oficial: ${dizer(q, q.gabarito)}. ${t.correta === null ? 'Deixei em branco.' : `Minha resposta: ${dizer(q, t.resposta)}.`}`,
+    `Comentário que já tenho: ${semMarca(q.comentario)}`,
+  ].filter(Boolean).join('\n\n');
+}
+
 function depois(q, t, s) {
   const refs = leituraDe(q), ultima = v.i === s.questoes.length - 1;
   const nome = refs.length ? rotuloLeitura(refs[0]) : '';
@@ -156,6 +174,13 @@ export const acoes = {
   seguir, proxima: () => ir(v.i + 1), anterior: () => ir(v.i - 1),
   ler() { const [r] = leituraDe(questao()); abrirLeitura(r.doc, r.ancora); },
   'ler-ref': b => abrirLeitura(b.dataset.doc, b.dataset.ancora),
+  explicar() { const e = explicacaoDe(questao().topico); abrirLeitura(e.doc, e.ancora); },
+  async perguntar() {
+    const text = perguntaPronta(questao(), respostasDa(sessao())[v.i]);
+    // no celular abre a lista de apps (Claude, ChatGPT, Gemini…); no computador copia
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ text }).catch(e => { if (e.name !== 'AbortError') aviso('O navegador não abriu a lista de apps.'); });
+    await navigator.clipboard.writeText(text).then(() => aviso('Copiado. Cole no Claude, no ChatGPT ou no Gemini.', { tempo: 5000 }), () => aviso('O navegador não deixou copiar.'));
+  },
   motivo(b) { const e = E.erros.get(questao().id); editarErro(e.id, { motivo: e.motivo === b.dataset.m ? null : b.dataset.m }); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && e.motivo !== b.dataset.m)); },
   async guardar(b) { await mandarParaCaderno(questao()); b.replaceWith(Object.assign(document.createElement('p'), { className: 'menor fraco', textContent: 'Está no caderno de erros.' })); },
   rever(b) { v.revendo = true; ir(+b.dataset.i); },
