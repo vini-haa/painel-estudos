@@ -14,7 +14,7 @@ export async function render(el, { p1, p2 }) {
   docAtual = null;
   const grupos = [['Leis, decretos e resoluções', C.catalogo.documentos.filter(d => d.tipo === 'lei')], ['Fichas por disciplina', C.catalogo.documentos.filter(d => d.tipo === 'ficha')]];
   const pdfs = await listarPdfs();
-  el.innerHTML = h`<div class="cab"><h1>Ler</h1></div>
+  el.innerHTML = h`<div class="cab"><h1 class="repete">Ler</h1></div>
     <form data-envia="ir-artigo" class="linha"><label class="cresce"><span class="so-leitor">Ir direto para um artigo</span><input class="solto" name="busca" placeholder="Ir direto: lgpd 11, 8112 117, agências 6" autocomplete="off" enterkeyhint="go"></label><button class="icone" aria-label="Ir">${icone('busca')}</button></form>
     ${grupos.map(([nome, docs]) => h`<section><h2 style="margin-bottom:8px">${nome}</h2><div class="blocos estante">${docs.map(d => h`<a href="#/ler/${d.id}"><span class="cresce"><strong style="font-weight:500">${d.sigla}</strong><small>${d.tipo === 'lei' ? `${d.titulo} · ${d.sobre}` : plural(Object.keys(d.partes).length, 'tópico', 'tópicos')}</small></span>${icone('seguir')}</a>`)}</div></section>`)}
     <section><div class="linha" style="margin-bottom:8px"><h2 class="cresce">Seus PDFs</h2><label class="bt pequeno">Adicionar PDF<input type="file" accept="application/pdf" multiple hidden data-muda="pdf"></label></div>

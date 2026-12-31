@@ -10,14 +10,14 @@ export const titulo = 'Desempenho';
 export function render(el) {
   // para medir vale a primeira vez que a pessoa viu a questão: refazer sempre sai melhor
   const prim = [...E.primeira.values()].map(t => ({ ...t, topico: Q.mapa.get(t.questao_id)?.topico })).filter(t => t.topico);
-  if (prim.length < 5) { el.innerHTML = h`<div class="cab"><h1>Desempenho</h1></div>${vazio('Ainda é cedo para medir', 'Responda algumas questões e volte aqui: aparecem a estimativa de nota, a evolução por semana e os pontos fracos.', h`<a class="bt" href="#/hoje">Ir para hoje</a>`)}`.s; return; }
+  if (prim.length < 5) { el.innerHTML = h`<div class="cab"><h1 class="repete">Desempenho</h1></div>${vazio('Ainda é cedo para medir', 'Responda algumas questões e volte aqui: aparecem a estimativa de nota, a evolução por semana e os pontos fracos.', h`<a class="bt" href="#/hoje">Ir para hoje</a>`)}`.s; return; }
   const metas = ajustes().metas, semanas = porSemana(prim);
   const disc = C.disciplinas.map(d => { const ts = prim.filter(t => t.topico.startsWith(d.id + '/')); return { d, ...contar(ts), ce: contar(ts.filter(t => t.formato === 'CE')) }; }).filter(x => x.itens);
   const top = new Map(); prim.forEach(t => { if (!top.has(t.topico)) top.set(t.topico, []); top.get(t.topico).push(t); });
   const fracos = [...top].map(([id, ts]) => ({ id, ...contar(ts) })).filter(x => x.itens >= 5 && x.taxa < .75).sort((a, b) => a.taxa - b.taxa).slice(0, 6);
   const ce = contar(prim.filter(t => t.formato === 'CE')), chutes = contar([...E.tentativas.values()].filter(t => t.chute && t.formato === 'CE'));
 
-  el.innerHTML = h`<div class="cab"><div><h1>Desempenho</h1><p class="fraco menor">Conta só a primeira resposta de cada questão.</p></div></div>
+  el.innerHTML = h`<div class="cab"><div><h1 class="repete">Desempenho</h1><p class="fraco menor">Conta só a primeira resposta de cada questão.</p></div></div>
     ${C.concursos.map(c => { const p = projetar(c, prim), cor = c.id.split('-')[0], meta = metas[c.id];
       return h`<section class="folha"><div class="linha solta"><h2 class="cresce">${c.nome}: estimativa de nota</h2><p class="n">${p.total === null ? h`<span class="fraco menor">faltam dados</span>` : h`<strong style="font-size:1.5rem;letter-spacing:-.02em">${num(p.total)}</strong> <span class="fraco">de ${c.partes.reduce((s, x) => s + x.itens, 0)}</span>`}</p></div>
         ${p.total !== null && h`${medidor({ valor: p.total, maximo: c.partes.reduce((s, x) => s + x.itens, 0), minimo: c.minimo_total || c.partes.reduce((s, x) => s + x.minimo, 0), meta, cor })}`}

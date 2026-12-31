@@ -25,7 +25,7 @@ const opcoes = (lista, atual) => lista.map(([v, t]) => h`<option value="${v}" ${
 export function render(el) {
   const d = C.disciplinas.find(x => x.id === F.disciplina), qs = filtrar();
   const recentes = [...E.sessoes.values()].filter(s => s.tipo !== 'simulado').sort((a, b) => b.iniciada_em.localeCompare(a.iniciada_em)).slice(0, 6);
-  el.innerHTML = h`<div class="cab"><h1>Questões</h1></div>
+  el.innerHTML = h`<div class="cab"><h1 class="repete">Questões</h1></div>
     <form class="folha" data-envia="treinar">
       <div class="fichas" role="group" aria-label="Formato">${[['', 'Todas'], ['CE', 'Certo ou Errado (ANPD)'], ['AE', 'A a E (BACEN)']].map(([v, t]) => h`<button type="button" data-acao="filtro" data-campo="formato" data-valor="${v}" aria-pressed="${F.formato === v}">${t}</button>`)}</div>
       <div class="grade">

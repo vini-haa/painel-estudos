@@ -19,7 +19,7 @@ export function render(el, { p1 }) { return p1 ? tema(el, p1) : lista(el); }
 function lista(el) {
   sair();
   const notas = C.concursos.map(c => { const ds = [...E.discursivas.values()].filter(d => d.concurso === c.id && d.encerrada_em && !d.excluido && d.nota_conteudo != null).map(d => notaDiscursiva(c, d)); return { c, n: ds.length, media: ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null }; });
-  el.innerHTML = h`<div class="cab"><div><h1>Discursivas</h1><p class="fraco menor">Uma por semana, com tempo e limite de linhas da prova.</p></div></div>
+  el.innerHTML = h`<div class="cab"><div><h1 class="repete">Discursivas</h1><p class="fraco menor">Uma por semana, com tempo e limite de linhas da prova.</p></div></div>
     <section class="folha"><div class="placar">${notas.map(({ c, n, media }) => h`<div><b class="n">${media === null ? '–' : num(media)}</b><span>média ${c.nome} (${n} ${n === 1 ? 'texto' : 'textos'}), de 20</span></div>`)}</div><p class="mini">Na ANPD a discursiva entra com peso 3: os dois textos valem até 120 pontos, o mesmo que a prova objetiva inteira.</p></section>
     ${C.concursos.map(c => h`<section><h2 style="margin-bottom:8px">${c.nome}: ${c.discursiva.linhas} linhas, ${c.discursiva.minutos} minutos</h2><div class="blocos">${C.temas.filter(t => t.concurso === c.id).map(t => {
       const d = doTema(t.id).at(-1), nota = d?.encerrada_em ? notaDiscursiva(c, d) : null;

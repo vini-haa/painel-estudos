@@ -12,7 +12,7 @@ const quando = iso => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digi
 export function render(el) {
   const a = ajustes(), n = E.nuvem, total = a.horas.reduce((s, x) => s + x, 0), tema = localStorage.getItem('tema') || 'auto', conf = JSON.parse(sessionStorage.getItem('conf') || 'null');
   const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  el.innerHTML = h`<div class="cab"><h1>Ajustes</h1></div>
+  el.innerHTML = h`<div class="cab"><h1 class="repete">Ajustes</h1></div>
     <section class="folha"><h2>Conta e sincronização</h2>
       ${n.email ? h`<p>Entrou como <strong>${n.email}</strong>.</p><p class="fraco menor">${n.estado === 'offline' ? 'Sem internet agora.' : n.estado === 'erro' ? `Problema no envio: ${n.erro}` : `Última sincronização: ${quando(n.quando)}.`} ${E.pendentes ? `${plural(E.pendentes, 'registro', 'registros')} para enviar.` : 'Nada pendente.'}${E.recusados ? ` ${plural(E.recusados, 'registro foi recusado', 'registros foram recusados')} pelo servidor.` : ''}</p>
           <div class="linha solta"><button type="button" class="bt" data-acao="sincronizar">Sincronizar agora</button><button type="button" class="bt" data-acao="sair">Sair</button></div>`

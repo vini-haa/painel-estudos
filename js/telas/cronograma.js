@@ -7,7 +7,7 @@ export const titulo = 'Cronograma';
 
 export function render(el) {
   const agora = hoje();
-  el.innerHTML = h`<div class="cab"><div><h1>Cronograma</h1><p class="fraco menor">Primeiro o que cai nas duas provas, depois o que é só de cada uma, e no fim simulados e segunda passada.</p></div></div>
+  el.innerHTML = h`<div class="cab"><div><h1 class="repete">Cronograma</h1><p class="fraco menor">Primeiro o que cai nas duas provas, depois o que é só de cada uma, e no fim simulados e segunda passada.</p></div></div>
     ${C.cronograma.semanas.map(s => {
       const dias = []; for (let d = s.de; d <= s.ate; d = somaDias(d, 1)) dias.push(d);
       const bs = dias.flatMap(blocosDe), prontos = bs.filter(b => situacaoDoBloco(b).estado === 'pronto').length, atual = agora >= s.de && agora <= s.ate;

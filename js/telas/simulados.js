@@ -38,7 +38,7 @@ export function montar(conc, total, semente) {
 export function render(el, { p1 }) {
   const feitos = [...E.sessoes.values()].filter(s => s.tipo === 'simulado').sort((a, b) => b.iniciada_em.localeCompare(a.iniciada_em)), conc = concurso(F.concurso);
   const montado = montar(conc, +F.itens, 'previa'), vistas = montado.questoes.filter(id => E.ultima.has(id)).length;
-  el.innerHTML = h`<div class="cab"><div><h1>Simulados</h1><p class="fraco menor">Sem correção no meio. O resultado mostra os mínimos do edital.</p></div></div>
+  el.innerHTML = h`<div class="cab"><div><h1 class="repete">Simulados</h1><p class="fraco menor">Sem correção no meio. O resultado mostra os mínimos do edital.</p></div></div>
     <section class="folha"><h2>Montar um agora</h2>
       <div class="fichas" role="group" aria-label="Prova">${C.concursos.map(c => h`<button type="button" data-acao="opcao" data-campo="concurso" data-valor="${c.id}" aria-pressed="${F.concurso === c.id}">${c.nome} (${c.formato === 'CE' ? 'C/E' : 'A–E'})</button>`)}</div>
       <div class="fichas" role="group" aria-label="Tamanho">${TAMANHOS[F.concurso].map(n => h`<button type="button" data-acao="opcao" data-campo="itens" data-valor="${n}" aria-pressed="${+F.itens === n}">${n} ${conc.formato === 'CE' ? 'itens' : 'questões'}</button>`)}</div>
