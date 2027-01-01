@@ -25,10 +25,11 @@ Na raiz do projeto, com o painel aberto em `http://localhost:8321`. As do navega
 | `node testes/navegador/varredura.mjs` | fórmulas, fichas e simulados trancados | 0 falha |
 | `node testes/navegador/leituras.mjs` | do erro até a explicação, na ficha e na lei | 0 falha |
 | `node testes/navegador/sincronia.mjs` | dois aparelhos trocando dados, com a nuvem de teste | 0 falha |
+| `node testes/navegador/atualizacao.mjs <cópia do banco antigo>` | ensaio da publicação: aparelhos na versão do ar recebem a nova e as questões corrigidas, sem perder resposta | 0 falha |
 
 As três primeiras também rodam sozinhas antes de cada `git push` (`ferramentas/ganchos/pre-push`).
 
-A de sincronia precisa da nuvem de teste ligada (instruções no topo de `testes/navegador/nuvem-de-teste.mjs`). Ela não usa o Supabase de verdade. Teste nenhum pode depender do dia em que roda: em feriado ou folga a tela Hoje não tem bloco, então o sinal de app pronto é a faixa da semana (`.semana`).
+As duas últimas precisam da nuvem de teste recém-ligada (instruções no topo de `testes/navegador/nuvem-de-teste.mjs`). Antes de mexer no banco, guarde uma cópia da pasta `acervo/banco`: é ela que o ensaio compara. Nenhuma delas usa o Supabase de verdade. Teste nenhum pode depender do dia em que roda: em feriado ou folga a tela Hoje não tem bloco, então o sinal de app pronto é a faixa da semana (`.semana`).
 
 ## 2. Lote de questões
 
@@ -66,6 +67,7 @@ Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado
 - [ ] Ficha no mínimo (260 px) e no máximo (55%), com o menu aberto e recolhido: nada coberto.
 - [ ] No celular, a área fixa de baixo não esconde os motivos do erro nem o botão Próxima.
 - [ ] Nada cortado, sobreposto ou pulando ao responder, riscar ou abrir a ficha.
+- [ ] Texto de apoio longo: o título fica preso no topo, e fechar dali mostra a pergunta. Depois do erro em A–E, a alternativa certa aparece inteira junto do gabarito.
 
 ## 5. QA de uso (à mão ou por script)
 
@@ -75,7 +77,7 @@ Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado
 - [ ] Questão mais longa do banco, maior texto de apoio, tabela, código e fórmula largos.
 - [ ] Abrir e fechar ficha e menu em sequência, girar o celular, redimensionar a janela.
 - [ ] **Sem internet**: recarregar, responder, errar, abrir ficha e lei, fechar e reabrir. Nada se perde, e a fila sobe quando a rede volta.
-- [ ] Atualização: aparelho com a versão anterior recebe o aviso e abre a nova sem perder resposta.
+- [ ] Atualização: o `atualizacao.mjs` cobre o Chrome. No iPhone, o dono do projeto confirma depois de publicar: aviso "Há uma versão nova do app", Atualizar, e as respostas continuam lá.
 
 ## 6. Publicar
 
@@ -88,4 +90,4 @@ Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado
 
 | Data | Lote | Achados → confirmados | Corrigidos | Pendentes |
 |---|---|---|---|---|
-| 01/01/2027 | 18 explicações, telas de questão, banco e fichas | 153 → 86, mais 2 achados no QA: 0 crítico, 17 médios, 71 estéticos | 84, todos retestados (os 17 médios entre eles) | 4 estéticos, para o dono do projeto decidir: largura máxima da ficha com o menu aberto, texto de apoio longo, rolagem depois do erro e estrangeirismos em itálico |
+| 01/01/2027 | 18 explicações, telas de questão, banco e fichas | 153 → 86, mais 2 achados no QA: 0 crítico, 17 médios, 71 estéticos | 87, todos retestados. Os três últimos (largura máxima da ficha, título do texto de apoio preso e alternativa certa junto do gabarito) entraram depois do sim do dono do projeto | 1, mantido como está por decisão dele: estrangeirismos da prova em letra comum |

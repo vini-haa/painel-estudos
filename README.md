@@ -87,6 +87,7 @@ node testes/navegador/varredura.mjs  todas as questões, fichas e simulados em t
 node testes/navegador/todas.mjs      cada questão do banco na tela de verdade, em celular e computador (uns 3 minutos)
 node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na lei
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)
+node testes/navegador/atualizacao.mjs ensaio da publicação: aparelhos na versão do ar recebem a desta pasta (precisa da nuvem de teste)
 node testes/navegador/publicado.mjs  o site no ar, visto por um celular novo
 ```
 

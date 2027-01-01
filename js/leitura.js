@@ -29,12 +29,13 @@ export function irPara(raiz, ancora, topo = 12) {
   return true;
 }
 
-/** Computador: a borda esquerda do painel muda a largura (arrastar, ou setas com ela em foco); dois cliques voltam ao padrão. Fica guardada neste navegador. Os limites se repetem no CSS. */
+/** Computador: a borda esquerda do painel muda a largura (arrastar, ou setas com ela em foco); dois cliques voltam ao padrão. Fica guardada neste navegador. Os limites se repetem no CSS (--teto). */
 function ligarBorda(borda) {
-  const painel = borda.parentElement, estilo = document.documentElement.style, largura = () => Math.round(painel.getBoundingClientRect().width), maxima = () => Math.round(innerWidth * .55);
+  const painel = borda.parentElement, estilo = document.documentElement.style, largura = () => Math.round(painel.getBoundingClientRect().width), maxima = () => Math.round(Math.min(innerWidth * .55, innerWidth - document.getElementById('lateral').offsetWidth - 360));
   const dizer = () => { borda.setAttribute('aria-valuenow', largura()); borda.setAttribute('aria-valuemax', maxima()); };
   const mudar = px => { estilo.setProperty('--larg-leitura', Math.round(Math.min(maxima(), Math.max(260, px))) + 'px'); dizer(); };
   const guardar = () => localStorage.setItem('larg-leitura', largura());
+  borda.onfocus = dizer;   // a janela ou o menu podem ter mudado o máximo
   let x0 = null, soma = 0, mexeu = false;   // soma = largura + posição do ponteiro ao pegar: a borda não pula no começo
   borda.onmousedown = ev => ev.preventDefault();   // não seleciona texto nem tira o foco da leitura
   borda.onpointerdown = ev => { if (ev.button) return; borda.setPointerCapture(ev.pointerId); x0 = ev.clientX; soma = largura() + x0; borda.classList.add('puxando'); };

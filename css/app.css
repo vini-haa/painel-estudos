@@ -119,6 +119,8 @@ table { border-collapse: collapse; font-size: .9375rem; } th, td { padding: 7px 
 .comando { color: var(--tinta-2); font-size: 1rem; }
 .citacao { margin: 0; } .citacao, .apoio { padding: 14px 18px; border-left: 3px solid var(--citacao-fio); border-radius: 8px; background: var(--citacao); color: var(--citacao-tinta); } .citacao, .apoio > div { font-family: var(--leitura); font-size: 1rem; line-height: 1.7; } .citacao * + p, .citacao * + ul, .apoio p + p { margin-top: .8em; } .questao * + .citacao, .citacao + * { margin-top: 16px; } .citacao .fonte { font: 400 .8125rem/1.45 var(--texto); color: var(--tinta-3); }
 .apoio summary { cursor: pointer; font-size: .9375rem; font-weight: 500; color: var(--tinta-2); } .apoio > div { margin-top: 10px; }
+/* aberto, o título do texto de apoio fica preso no topo enquanto se lê: dá para fechar de qualquer ponto */
+.apoio[open] > summary { position: sticky; top: env(safe-area-inset-top); z-index: 5; margin: -14px -18px 0; padding: 14px 18px 10px; border-radius: 5px 8px 0 0; background: linear-gradient(var(--citacao), var(--citacao)) var(--fundo); } .apoio[open] > div { margin-top: 0; }
 .questao strong { margin: 0 .13em; border-radius: 2px; background: var(--termo); box-shadow: 0 0 0 .16em var(--termo); font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; } .apoio strong { margin: 0; background: none; box-shadow: none; } .questao u { text-decoration-color: var(--citacao-fio); text-decoration-thickness: 2px; }
 .codigo { margin: 0; padding: 13px 15px; overflow-x: auto; border-radius: 10px; background: var(--folha-2); font: 400 .875rem/1.6 var(--mono); tab-size: 2; } .codigo b { font-weight: 500; color: var(--bacen); } .codigo em { font-style: normal; color: var(--anpd-texto); } code { font-family: var(--mono); font-size: .92em; } :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--folha-2); }
 :root[data-tema="escuro"] .codigo b { color: #9dc0fa; }
@@ -138,6 +140,7 @@ table { border-collapse: collapse; font-size: .9375rem; } th, td { padding: 7px 
 .chute { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font-size: .9375rem; color: var(--tinta-2); cursor: pointer; } .chute input { width: 18px; height: 18px; accent-color: var(--tinta); }
 .opcao[disabled][aria-pressed="true"] { box-shadow: none; }
 .retorno { scroll-margin-bottom: calc(var(--barra) + env(safe-area-inset-bottom) + 92px); border-radius: 14px; padding: 15px 16px; background: var(--folha); border: 1px solid var(--linha); } .retorno > * + * { margin-top: 12px; } .retorno .veredito { display: flex; align-items: center; gap: 8px; font-weight: 600; } .retorno.sim .veredito { color: var(--certo); } .retorno.nao .veredito { color: var(--errado); } .retorno .texto { line-height: 1.6; } .retorno .texto p + p { margin-top: .6em; }
+.certa { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--certo-claro); line-height: 1.5; overflow-wrap: anywhere; } .certa > b { flex: none; color: var(--certo); font-weight: 600; } .certa > div { flex: 1; min-width: 0; } .certa p + p { margin-top: .5em; }
 .retorno .fichas button { min-height: 44px; } .retorno summary { padding: 12px 0; }
 .acoes [data-acao="mapa"] { white-space: nowrap; }
 .placar { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 14px 10px; } .placar div { display: grid; gap: 1px; } .placar b { font-size: 1.625rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; } .placar span { font-size: .8125rem; color: var(--tinta-2); }
@@ -185,13 +188,13 @@ dialog { border: 0; padding: 0; background: none; color: inherit; max-width: non
   #avisos { inset: auto 24px 24px var(--lado); }
   /* menu recolhido: só ícones; o nome continua lá para o leitor de tela e aparece ao parar o mouse */
   .menu-curto { --lado: 61px; } .menu-curto .lateral .marca { padding: 0; justify-content: center; } .menu-curto .lateral a { position: relative; justify-content: center; padding: 0; } .menu-curto .lateral a > span:not(.conta), .menu-curto .marca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .menu-curto .lateral .conta { position: absolute; top: 2px; right: 1px; } .menu-curto .lateral hr { width: auto; margin: 8px; } .menu-curto .lateral footer { padding: 0; }
-  /* leitura ao lado: a largura escolhida (--larg-leitura) fica entre 260px e 55% da janela */
-  :root { --larg: clamp(260px, var(--larg-leitura, min(480px, 46vw)), 55vw); }
+  /* leitura ao lado: a largura escolhida (--larg-leitura) fica entre 260px e o teto: 55% da janela, ou menos se for preciso para sobrarem 360px para a questão */
+  :root { --teto: min(55vw, 100vw - var(--lado) - 360px); --larg: clamp(260px, var(--larg-leitura, min(480px, 46vw)), var(--teto)); }
   .leitura { inset: 0 0 0 auto; width: var(--larg); border-left: 1px solid var(--linha); box-shadow: -12px 0 32px rgb(0 0 0 / .08); }
   .borda { display: block; position: absolute; inset: 0 auto 0 -6px; width: 11px; cursor: col-resize; touch-action: none; } .borda::after { content: ""; position: absolute; inset: 0 4px; background: var(--bacen); opacity: 0; transition: opacity .12s; } .borda:hover::after, .borda.puxando::after, .borda:focus-visible::after { opacity: 1; } .borda:focus-visible { outline: 0; }
   .menu-curto body.lendo { padding-right: var(--larg); } .menu-curto .leitura { box-shadow: none; }
 }
-@media (min-width: 1100px) { :root { --larg: clamp(260px, var(--larg-leitura, min(480px, 40vw)), 55vw); } body.lendo { padding-right: var(--larg); } .leitura { box-shadow: none; } }
+@media (min-width: 1100px) { :root { --larg: clamp(260px, var(--larg-leitura, min(480px, 40vw)), var(--teto)); } body.lendo { padding-right: var(--larg); } .leitura { box-shadow: none; } }
 @media (max-width: 380px) { .prazo b { font-size: 1.5rem; } #tela { padding-inline: 12px; } .acoes { margin-inline: -12px; padding-inline: 12px; } }
 @media (prefers-reduced-motion: no-preference) { .retorno, .aviso { animation: surge .16s ease-out; } @keyframes surge { from { opacity: 0; transform: translateY(6px); } } }
 @media (max-width: 480px) { .linha.solta > p.cresce { flex-basis: 100%; } .explica > div { padding-inline: 10px; } }   /* 8px a mais: é o que falta para as tabelas da explicação caberem em 360px */

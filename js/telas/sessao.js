@@ -50,7 +50,7 @@ function desenhar(el = document.getElementById('tela')) {
     ${s.questoes.length <= 60 && h`<div class="trilho" aria-hidden="true">${s.questoes.map((id, i) => { const r = resp[i]; return h`<i class="${sim ? (v.rascunho.respostas[id] ? 'dada' : '') : r ? r.correta === null ? 'vago' : r.correta ? 'sim' : 'nao' : ''} ${i === v.i ? 'aqui' : ''}"></i>`; })}</div>`}
     <article class="questao" id="questao" data-id="${q.id}">
       <p class="mini linha" style="gap:8px">${selo(q.formato)}<span>${q.prova ? `${q.prova.orgao} ${q.prova.ano}, ${q.formato === 'CE' ? 'item' : 'questão'} ${q.prova.numero}` : 'Questão inédita'}${s.tipo !== 'bloco' ? ' · ' + nomeTopico(q.topico) : ''}</span></p>
-      ${apoio && h`<details class="apoio" ${aberto && 'open'}><summary>Texto de apoio</summary><div>${formatar(apoio)}</div></details>`}
+      ${apoio && h`<details class="apoio" ${aberto && 'open'}><summary data-acao="apoio">Texto de apoio</summary><div>${formatar(apoio)}</div></details>`}
       ${q.comando && h`<div class="comando">${formatar(q.comando)}</div>`}
       <div>${formatar(q.enunciado, { citar: true })}</div>
       ${q.alternativas && h`<div class="opcoes" role="group" aria-label="Alternativas">${q.alternativas.map((a, i) => {
@@ -93,9 +93,10 @@ function controlesSimulado(q, s, escolhida) {
 }
 
 function retorno(q, t, s) {
-  const ok = t.correta === true, erro = E.erros.get(q.id), mostrar = erro && !erro.excluido && !ok;
+  const ok = t.correta === true, erro = E.erros.get(q.id), mostrar = erro && !erro.excluido && !ok, certa = !ok && q.alternativas?.['ABCDE'.indexOf(q.gabarito)];   // errou: a alternativa certa aparece aqui, sem precisar subir a tela
   return h`<section class="retorno ${ok ? 'sim' : t.correta === null ? '' : 'nao'}" aria-live="polite">
     <p class="veredito">${icone(ok ? 'certo' : t.correta === null ? 'branco' : 'fechar')}${ok ? (t.chute ? 'Acertou no chute' : 'Acertou') : t.correta === null ? 'Em branco' : 'Errou'}<span class="fraco" style="font-weight:400">Gabarito: ${dizer(q, q.gabarito)}</span></p>
+    ${certa && h`<div class="certa"><b>${q.gabarito}</b><div>${formatar(certa)}</div></div>`}
     <div class="texto">${formatar(q.comentario)}</div>
     <div class="linha solta">${temMais(q) && h`<button type="button" class="bt pequeno" data-acao="explicar">${icone('ler')}Entender o assunto</button>`}<button type="button" class="bt pequeno" data-acao="perguntar">${icone('conversa')}Perguntar a uma IA</button></div>
     ${mostrar && h`<div class="pilha"><p class="menor fraco" id="porque">Por que ${t.correta === null ? 'deixou em branco' : 'errou'}?</p><div class="fichas" role="group" aria-labelledby="porque">${ajustes().motivos.map(m => h`<button type="button" data-acao="motivo" data-m="${m}" aria-pressed="${erro.motivo === m}">${m}</button>`)}</div>
@@ -186,6 +187,12 @@ export const acoes = {
     if (v.rascunho) { v.rascunho.respostas[q.id] = v.rascunho.respostas[q.id] === L ? null : L; guardarRascunho(v.id, v.rascunho); }
     else v.escolha = L;
     pintar();
+  },
+  /** Fechado no meio da leitura, o texto de apoio volta para o título, com a pergunta logo abaixo. */
+  apoio(b, ev) {
+    const d = b.parentElement;
+    if (d.open && d.getBoundingClientRect().top < 0) { ev.preventDefault(); d.open = false; d.scrollIntoView({ block: 'start' }); }
+    if (ev.detail) b.blur();   // com o mouse, o foco não fica no título: o Enter seguinte responde
   },
   riscar(b, ev) {
     if (ev) v.xMouse = ev.detail > 0;   // clique ou toque (detail > 0) ou Enter/Espaço no × (0)

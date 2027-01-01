@@ -102,8 +102,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) agen
 
 /** Traz questões novas e, neste computador com login, manda as da pasta acervo para a conta. */
 async function questoesEmDia() {
-  try { if (await atualizarQuestoes()) avisar('remoto'); await enviarSeMudou(); }
+  try { if (await atualizarQuestoes()) avisar('remoto'); await enviarSeMudou(); await contarEnvio(); }
   catch (e) { if (!(e instanceof self.Nuvem.SemRede || e instanceof self.Nuvem.SemLogin)) console.warn('questões:', e.message); }
+}
+
+/** O envio das questões é automático: aqui a pessoa fica sabendo, uma vez por versão. Se já houver um aviso na tela (app novo, por exemplo), fica para a próxima abertura. */
+async function contarEnvio() {
+  const versao = (await self.Base.ler('meta', 'banco_enviado'))?.split(':')[1];
+  if (!versao || versao !== Q.versao || Q.origem !== 'computador' || localStorage.getItem('envio-avisado') === versao || $('avisos').childElementCount) return;
+  localStorage.setItem('envio-avisado', versao); aviso('As questões deste computador já estão na sua conta. No celular, elas chegam quando o app abrir com internet.', { tempo: 9000 });
 }
 
 async function serviceWorker() {
