@@ -11,7 +11,7 @@ Leia primeiro o comando e as alternativas; depois procure no texto. A ordem das 
 
 **Falsos cognatos comuns**: *actually* (na verdade), *eventually* (por fim), *currently* (atualmente), *assume* (supor), *pretend* (fingir), *support* (apoiar), *policy* (política pública ou norma), *issue* (questão, problema), *resume* (retomar), *comprehensive* (abrangente), *notice* (perceber).
 
-## vocabulario-gramatica | Vocabulário e gramática no texto
+## vocabulario-gramatica | Vocabulário e gramática em inglês
 **Conectores**
 
 | Ideia | Palavras |

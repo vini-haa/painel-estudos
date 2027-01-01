@@ -56,6 +56,9 @@ export function pesoDoTopico(concurso, topico) {
   return peso;
 }
 
+/** Itens que um tópico deve ter na prova: os do grupo, divididos por todos os tópicos que o grupo cobre. todos: ids de todos os tópicos. */
+export const itensDoTopico = (concurso, topico, todos) => concurso.partes.flatMap(p => p.grupos).filter(g => combina(topico, g.topicos)).reduce((s, g) => s + g.itens / todos.filter(t => combina(t, g.topicos)).length, 0);
+
 /** Discursiva. ANPD: NC − 4 × erros ÷ linhas (edital, itens 9.7.4 e 9.7.5). BACEN: só a nota de conteúdo. */
 export function notaDiscursiva(concurso, { nota_conteudo, erros_lingua, linhas }) {
   if (nota_conteudo == null) return null;

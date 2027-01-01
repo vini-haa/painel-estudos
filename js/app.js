@@ -98,6 +98,7 @@ function falhou(e) { console.error(e); aviso(e?.name === 'QuotaExceededError' ? 
 aoMudar(oque => {
   if (!atual) return;
   navegacao();
+  if (oque === 'remoto' && atual.nome === 'discursivas' && atual.p1) return discursivas.chegou();
   // chegou coisa do outro aparelho: atualiza a tela, menos no meio de uma questão ou de um texto
   if (oque === 'remoto' && !['sessao', 'pdf', 'ajustes'].includes(atual.nome) && !(['discursivas', 'ler'].includes(atual.nome) && atual.p1)) $('leitura').hidden ? mostrar(true) : atrasada = true;
 });

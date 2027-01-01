@@ -1,12 +1,36 @@
-### A ideia
+### Ideia central
 
-Probabilidade mede a chance de um evento, de 0 (impossível) a 1 (certo). Essa chance muda com informação nova, porque o grupo de casos possíveis encolhe.
+A chance muda quando você sabe algo. Pergunte: qual é o **universo** agora? Ele é o evento que vem depois da barra.
 
-A confusão clássica é inverter a condição. A chance de o teste rejeitar uma peça com defeito difere da chance de uma peça rejeitada ter defeito. O teorema de Bayes faz essa inversão.
+### Pegadinhas
 
-### Um exemplo para acompanhar
+#### Cebraspe
 
-Uma fábrica testa 1.000 garrafas térmicas contra vazamento. Só 40 têm defeito (4%), e 960 estão boas (96%). A máquina rejeita 80% das defeituosas e, por engano, 5% das boas:
+- Esperança e variância saem das **marginais**.
+- Condicional divide pela **marginal** da condição.
+- Covariância: E(XY) **menos** E(X)E(Y).
+
+#### FGV
+
+- Bayes divide pelo **total** dos caminhos.
+- Taxa total: **pondere** cada grupo.
+- **Chance** (odds): casos sobre **não** casos.
+
+### Fórmulas
+
+| Medida | Conta |
+|---|---|
+| **União** | $P(A\cup B)=P(A)+P(B)-P(A\cap B)$ |
+| **Condicional** | ${P(A\mid B)}=\dfrac{P(A\cap B)}{P(B)}$ |
+| **Bayes** | ${P(A\mid B)}=\dfrac{P(B\mid A)\,P(A)}{P(B)}$ |
+
+- [Regra] **Independentes**: $P(A\cap B)=P(A)\,P(B)$. Exclusivos com chance positiva **nunca** são.
+
+### Entenda do zero
+
+#### Exemplo {exemplo}
+
+Uma fábrica testa 1.000 garrafas térmicas. Só 40 têm defeito, e 960 estão boas. A máquina rejeita 80% das defeituosas e, por engano, 5% das boas:
 
 | Garrafa | Rejeitada | Aprovada | Total |
 |---|---|---|---|
@@ -14,71 +38,91 @@ Uma fábrica testa 1.000 garrafas térmicas contra vazamento. Só 40 têm defeit
 | Boa | 48 | 912 | 960 |
 | Total | 80 | 920 | 1.000 |
 
-Guarde duas letras: D é defeito, e R é rejeição. Ao acaso, a chance de defeito é 4%, e a de rejeição é 8%.
+Chame o defeito de D e a rejeição de R. Ao acaso, $P(D)=0{,}04$ e $P(R)=0{,}08$.
 
-### 1. Como somar chances sem contar duas vezes?
+#### União: somar sem contar duas vezes {uniao}
 
-Qual a chance de a garrafa ter defeito **ou** ser rejeitada? Somar 40 com 80 dá 120 e conta duas vezes as 32 garrafas que têm os dois.
+Qual a chance de defeito **ou** rejeição? Somar 40 e 80 conta duas vezes as 32 garrafas que têm os dois. Subtraia a **interseção**: $0{,}04+0{,}08-0{,}032=0{,}088$.
 
-Subtraia a **interseção** (os dois juntos): sobram 88 garrafas (8,8%). A fórmula da **união** é $P(D \cup R) = P(D) + P(R) - P(D \cap R)$. No exemplo, $0{,}04 + 0{,}08 - 0{,}032 = 0{,}088$.
+Some direto só eventos **mutuamente exclusivos**, que não ocorrem juntos. Nenhuma garrafa é boa e defeituosa ao mesmo tempo.
 
-Só some direto em eventos **mutuamente exclusivos**, impossíveis juntos. Nenhuma garrafa é boa e defeituosa ao mesmo tempo: $P(D \cap \bar{D}) = 0$.
+O **complementar** é o que sobra: $P(\bar R)=1-0{,}08=0{,}92$. Em "pelo menos um", calcule o contrário e tire de 1. Com duas garrafas sorteadas com reposição, nenhuma rejeitada dá $0{,}92\times0{,}92=0{,}8464$. Pelo menos uma rejeitada dá $0{,}1536$.
 
-O **complementar** é o que sobra de um evento, marcado com barra: $P(\bar{R}) = 1 - P(R) = 0{,}92$. Quando a prova pede "pelo menos um", calcule o contrário e tire de 1.
+#### Condicional: quando você já sabe algo {condicional}
 
-Em dois sorteios com reposição, a chance de nenhuma rejeição é $0{,}92 \times 0{,}92 = 0{,}8464$. A de **pelo menos uma** é $1 - 0{,}8464 = 0{,}1536$ (15,36%).
+**Condicional** é a chance de um evento sabendo que outro ocorreu. Na tabela, você corta e fica só com o grupo conhecido:
 
-### 2. O que muda quando você já sabe algo?
+- Dado defeito (linha de 40): ${P(R\mid D)}=\frac{32}{40}=0{,}80$.
+- Dado rejeitada (coluna de 80): ${P(D\mid R)}=\frac{32}{80}=0{,}40$.
 
-**Probabilidade condicional** é a chance de um evento sabendo que outro já ocorreu. Escrevemos $P(A \mid B)$ e lemos "probabilidade de A dado B".
+[Pegadinha] As duas diferem. O evento depois da barra é o denominador e define o universo.
 
-Na prática, você **corta a tabela** e fica só com o grupo conhecido:
+#### Independentes ou exclusivos? {independencia}
 
-- **Dado que tem defeito**, qual a chance de rejeição? Na linha de defeito (40): $P(R \mid D) = \frac{32}{40} = 0{,}80$ (80%).
-- **Dado que foi rejeitada**, qual a chance de defeito? Na coluna de rejeitadas (80): $P(D \mid R) = \frac{32}{80} = 0{,}40$ (40%).
+**Independentes**: um não muda a chance do outro, ${P(A\mid B)}=P(A)$. Isso equivale a $P(A\cap B)=P(A)\,P(B)$.
 
-Com probabilidades, divida a interseção pelo evento dado: $P(D \mid R) = \frac{P(D \cap R)}{P(R)} = \frac{0{,}032}{0{,}08} = 0{,}40$.
+Defeito e rejeição não são. Multiplicando, $0{,}04\times0{,}08=0{,}0032$, mas a interseção é 0,032. Saber da rejeição eleva o defeito de 4% para 40%.
 
-Note o contraste: $P(R \mid D)$ deu 80%, mas $P(D \mid R)$ deu 40%. O evento após a barra define o denominador e muda o universo.
+Se A e B são independentes, os complementares também. Observações de uma amostra aleatória simples são independentes, e a correlação entre elas é zero.
 
-### 3. Independentes ou mutuamente exclusivos?
+[Pegadinha] Exclusivos com chance positiva **nunca** são independentes. Se a garrafa está boa, a chance de defeito zera: $0\neq P(A)\,P(B)$.
 
-Dois eventos são **independentes** quando um não altera a chance do outro: $P(A \mid B) = P(A)$. Isso equivale a multiplicar: $P(A \cap B) = P(A) \cdot P(B)$.
+Com reposição, os sorteios são independentes. Sem reposição, cada retirada muda a seguinte.
 
-Na fábrica, defeito e rejeição **não** são independentes. A rejeição eleva a chance de defeito de 4% para 40%. Na conta, $P(D) \cdot P(R) = 0{,}0032$ difere de $P(D \cap R) = 0{,}032$.
+#### Bayes: inverter a pergunta {bayes}
 
-Se dois eventos são independentes, seus complementares também são. Quando a cor da tampa não afeta o defeito, não afeta a chance de a garrafa estar boa.
+Na prova, você só recebe taxas: 4% de defeito, 80% de rejeição nas defeituosas e 5% nas boas.
 
-Já eventos mutuamente exclusivos com chance positiva **nunca** são independentes. Se a garrafa está boa, a chance de defeito zera. Como um impede o outro, $P(A \cap B) = 0$ nunca iguala $P(A) \cdot P(B) > 0$.
+Primeiro some os dois caminhos da rejeição, cada um **ponderado** pelo seu grupo. É a **probabilidade total**: $P(R)=0{,}80\times0{,}04+0{,}05\times0{,}96=0{,}08$.
 
-Em sorteios, **com reposição** mantém o lote igual e gera eventos independentes. **Sem reposição**, cada retirada muda as chances da próxima.
+Depois o **Bayes** divide o caminho desejado pelo total: $\frac{0{,}032}{0{,}08}=0{,}40$. Um atalho seguro é imaginar 1.000 itens e montar a tabela.
 
-### 4. Como inverter a pergunta com o teorema de Bayes?
+Aqui, 60% das rejeitadas estão boas (48 de 80): em evento raro, falsos alertas pesam.
 
-Na prova, você recebe só as taxas: 4% de defeito, 80% de rejeição nas defeituosas e 5% nas boas.
+**Duas etapas**: uma urna tem 20% de bolas vermelhas, e outra tem 80%. Você escolhe uma urna ao acaso e tira uma vermelha. A chance de ser a segunda urna sobe de 50% para $\frac{0{,}5\times0{,}8}{0{,}5\times0{,}2+0{,}5\times0{,}8}=0{,}8$.
 
-Primeiro some os dois caminhos de rejeição, **ponderados** pelo peso de cada grupo. Essa é a **lei da probabilidade total**: $P(R) = 0{,}80 \times 0{,}04 + 0{,}05 \times 0{,}96 = 0{,}08$.
+Só então pondere a próxima retirada. Se a bola voltou para a urna, outra vermelha tem chance de $0{,}2\times0{,}2+0{,}8\times0{,}8=0{,}68$.
 
-Depois, o **teorema de Bayes** divide o caminho desejado pelo total: $P(D \mid R) = \frac{P(R \mid D)P(D)}{P(R)} = \frac{0{,}032}{0{,}08} = 0{,}40$. Um atalho seguro é imaginar 1.000 itens e montar a tabela.
+Para achar a taxa inicial p, monte a mesma fração. Se metade das rejeitadas tem defeito, $0{,}80p=0{,}05(1-p)$, e p fica perto de 5,9%.
 
-Repare: 60% das rejeitadas estão **boas** (48 de 80). Em evento raro, um erro pequeno no grupo grande gera mais falsos alertas do que acertos.
+#### Tabela conjunta: média, variância e covariância {conjunta}
 
-Se a banca pedir a taxa inicial p a partir do resultado final, monte a mesma fração. Para metade das rejeitadas ter defeito, os grupos empatam: $0{,}80p = 0{,}05(1 - p)$, cerca de 5,9%.
+Seja X igual a 1 se há defeito, e Y igual a 1 se há rejeição. A tabela **conjunta** dá cada par:
 
-### O que a banca troca
+| | Y=0 | Y=1 | Total |
+|---|---|---|---|
+| X=0 | 0,912 | 0,048 | 0,96 |
+| X=1 | 0,008 | 0,032 | 0,04 |
+| Total | 0,92 | 0,08 | 1 |
 
-| É errado dizer que… | Na verdade |
-|---|---|
-| eventos mutuamente exclusivos são independentes | com chance positiva, nunca são: um impede o outro |
-| $P(A \mid B)$ é sempre igual a $P(B \mid A)$ | em geral diferem, porque muda o universo |
-| $P(A \cup B)$ é sempre $P(A) + P(B)$ | se podem ocorrer juntos, subtraia $P(A \cap B)$ |
-| na fórmula de $P(A \mid B)$, o denominador é $P(A)$ | o denominador é $P(B)$, o evento dado |
-| a taxa total é sempre a média simples dos grupos | pondere cada taxa pela fatia do grupo |
-| positivo em teste de 90% quase garante o defeito | em evento raro, falsos alertas podem ser maioria |
-| chance (*odds*) e probabilidade são iguais | probabilidade divide pelo total, e chance pelos desfavoráveis |
+Os totais são as **marginais**. Delas saem a esperança, que soma valor vezes chance, e a variância. Aqui $E[X]=0{,}04$. Como X só vale 0 ou 1, $E[X^2]=0{,}04$. Logo a variância é $0{,}04-0{,}0016=0{,}0384$.
+
+Só o par (1, 1) pesa em $E[XY]=0{,}032$. A covariância é $0{,}032-0{,}04\times0{,}08=0{,}0288$, positiva: defeito e rejeição andam juntos.
+
+#### Contagem, odds e repetição {contagem}
+
+Probabilidade é casos favoráveis sobre possíveis. Em 5 garrafas, os pares distintos são $\binom{5}{2}=10$. Um par específico tem chance de 1 em 10.
+
+Se a pergunta é sobre a soma, **liste** os favoráveis. Com dois números diferentes de 1 a 6, só 4 e 6 ou 5 e 6 somam mais de 9: são 2 de $\binom{6}{2}=15$ pares.
+
+**Chance** também tem um sentido técnico, a *odds*: casos divididos pelos **não** casos. A rejeição tem odds de $\frac{80}{920}\approx0{,}087$ e probabilidade de $\frac{80}{1.000}=0{,}08$.
+
+Em 4 sorteios com reposição, cada garrafa tem chance 0,08 de ser rejeitada. Para ter menos de duas rejeitadas, some "nenhuma" e "exatamente uma". Esta pode sair em qualquer um dos 4 sorteios, e daí vem o fator 4: $0{,}92^4+4\times0{,}08\times0{,}92^3\approx0{,}7164+0{,}2492\approx0{,}966$.
+
+### Comparativo rápido
+
+| | Exclusivos | Independentes |
+|---|---|---|
+| Se um ocorre | o outro **não** pode | a chance do outro **não muda** |
+| Interseção | 0 | $P(A)\,P(B)$ |
+
+| | ${P(R\mid D)}$ | ${P(D\mid R)}$ |
+|---|---|---|
+| Universo | 40 defeituosas | 80 rejeitadas |
+| Valor | 80% | 40% |
 
 ### Teste-se
 
-?> Se $P(A) = 0{,}6$, $P(B) = 0{,}5$ e $P(A \cup B) = 0{,}8$, A e B são independentes? :: Sim. Pela união, $P(A \cap B) = 0{,}6 + 0{,}5 - 0{,}8 = 0{,}3$, igual a $P(A) \cdot P(B) = 0{,}3$.
-?> Uma loja vende 70% online (10% atrasam) e 30% por telefone (20% atrasam). A taxa total de atraso é 15%? :: Não, é 13%. Os grupos têm pesos diferentes, então ponderamos: $0{,}70 \times 0{,}10 + 0{,}30 \times 0{,}20 = 0{,}13$.
-?> Em 1.000 exames, 2% têm um problema raro. O teste detecta todos os doentes e dá 5% de falso positivo nos saudáveis. Quem testa positivo provavelmente tem o problema? :: Não, a chance fica perto de 29%. São 20 positivos verdadeiros contra 49 falsos (5% de 980), dando $\frac{20}{69} \approx 29\%$.
+?> Se $P(A)=0{,}6$, $P(B)=0{,}5$ e $P(A\cup B)=0{,}8$, A e B são independentes? :: Sim. Pela união, $P(A\cap B)=0{,}6+0{,}5-0{,}8=0{,}3$, igual a $P(A)\,P(B)=0{,}3$.
+?> Uma loja vende 70% online (10% atrasam) e 30% por telefone (20% atrasam). A taxa total de atraso é 15%? :: Não, é 13%. Os grupos pesam diferente, então pondera-se: $0{,}70\times0{,}10+0{,}30\times0{,}20=0{,}13$.
+?> Em 1.000 exames, 2% têm um problema raro. O teste detecta todos os doentes e dá 5% de falso positivo nos saudáveis. Quem testa positivo provavelmente tem o problema? :: Não, a chance fica perto de 29%. São 20 positivos verdadeiros contra 49 falsos (5% de 980), dando $\frac{20}{69}\approx29\%$.

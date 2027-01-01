@@ -33,6 +33,13 @@ export function explicacaoDe(topico) {
   const [d, t] = topico.split('/');
   return C.catalogo.documentos.find(x => x.id === 'ficha-' + d)?.explicadas?.includes(t) ? { doc: 'ficha-' + d, ancora: t } : null;
 }
+/** A ficha em dois níveis do tópico, se já foi escrita. */
+export function fichaDe(topico) { const [d, t] = topico.split('/'), x = C.catalogo.documentos.find(x => x.id === 'ficha-' + d); return x?.novas?.[t] ? { doc: x.id, ancora: t } : null; }
+/** O que abrir por causa de uma questão: a ficha, no trecho que a questão cobra e com os artigos dela; sem ficha nova, a referência da questão ou a leitura padrão do tópico. */
+export function leituraDaQuestao(q) {
+  const f = fichaDe(q.topico); if (!f) return leituraDe(q)[0];
+  return { ...f, trecho: C.catalogo.documentos.find(x => x.id === f.doc).novas[f.ancora][q.trecho] ? q.trecho : null, refs: q.refs || [] };
+}
 /** 'art-3-par-1' -> 'art. 3º, § 1º'. Art. 55-A e inciso X do art. 5º têm a mesma cara: quem desempata é o catálogo. */
 export function rotuloAncora(doc, ancora) {
   const anexo = ancora.startsWith('anexo-'), m = ancora.match(/^art-(\d+)/), partes = [];
@@ -52,7 +59,7 @@ export function rotuloAncora(doc, ancora) {
 }
 export const rotuloLeitura = r => {
   const doc = C.catalogo.documentos.find(d => d.id === r.doc), nome = doc?.sigla || r.doc;
-  return r.doc.startsWith('ficha-') ? `Ficha: ${doc?.partes?.[r.ancora] || nome}` : [nome, rotuloAncora(doc, r.ancora || '')].filter(Boolean).join(', ');
+  return r.trecho ? doc.novas[r.ancora][r.trecho] : r.doc.startsWith('ficha-') ? `Ficha: ${doc?.partes?.[r.ancora] || nome}` : [nome, rotuloAncora(doc, r.ancora || '')].filter(Boolean).join(', ');
 };
 
 // ---------- questões ----------

@@ -1,7 +1,8 @@
 import { h, icone, vazio, plural, aviso } from '../ui.js';
 import { formulas } from '../texto.js';
 import { C, Q, documento } from '../dados/conteudo.js';
-import { htmlDocumento, irPara } from '../leitura.js';
+import { htmlDaFicha, htmlDocumento, irPara, separarArtigos } from '../leitura.js';
+import { ligarFicha } from '../ficha.js';
 import { treinar } from '../plano.js';
 import { listarPdfs, guardarPdf, apagarPdf } from '../dados/pdfs.js';
 
@@ -23,17 +24,25 @@ export async function render(el, { p1, p2 }) {
 
 async function documentoInteiro(el, id, ancora) {
   let doc; try { doc = await documento(id); } catch { el.innerHTML = vazio('Texto indisponível', 'Ele ainda não foi baixado neste aparelho.', h`<a class="bt" href="#/ler">Ver a estante</a>`).s; return; }
+  if (id.startsWith('ficha-')) return fichas(el, doc, doc.itens.find(i => i.ancora === ancora));
   if (docAtual === id && el.querySelector('#doc')) { irPara(el.querySelector('#doc'), ancora); return; }
   docAtual = id;
-  const lei = !id.startsWith('ficha-');
-  el.innerHTML = h`<div class="cab"><div><p class="menor"><a href="#/ler">Ler</a></p><h1>${doc.sigla || doc.titulo}</h1><p class="fraco menor">${lei ? `${doc.titulo}. ${doc.sobre}.` : doc.itens.some(i => i.explica) ? 'Resumo de cada assunto e, onde já houver, a explicação passo a passo' : 'Ficha de leitura rápida'}</p></div></div>
-    ${lei ? h`<form data-envia="artigo" class="linha solta"><div class="linha" style="flex:1 0 auto;gap:4px"><label class="linha" style="gap:10px"><span class="menor fraco">Artigo</span><input class="solto" name="n" inputmode="numeric" data-muda="artigo" data-digita="artigo" style="width:84px" placeholder="nº" autocomplete="off"></label><button class="icone" aria-label="Ir para o artigo">${icone('busca')}</button></div><label class="chute"><input type="checkbox" data-muda="notas" ${localStorage.getItem('notas') === '1' && 'checked'}>Notas de redação</label><div class="fichas" id="letras" role="group" aria-label="Artigos com letra"></div></form>`
-      : h`<div class="fichas">${doc.itens.map(i => h`<button type="button" data-acao="trecho" data-ancora="${i.ancora}">${i.rotulo}</button>`)}</div>`}
-    <div class="folha ${localStorage.getItem('notas') === '1' ? '' : 'sem-notas'}" id="doc">${htmlDocumento(doc, ancora, { treinar: true })}</div>
+  el.innerHTML = h`<div class="cab"><div><p class="menor"><a href="#/ler">Ler</a></p><h1>${doc.sigla || doc.titulo}</h1><p class="fraco menor">${doc.titulo}. ${doc.sobre}.</p></div></div>
+    <form data-envia="artigo" class="linha solta"><div class="linha" style="flex:1 0 auto;gap:4px"><label class="linha" style="gap:10px"><span class="menor fraco">Artigo</span><input class="solto" name="n" inputmode="numeric" data-muda="artigo" data-digita="artigo" style="width:84px" placeholder="nº" autocomplete="off"></label><button class="icone" aria-label="Ir para o artigo">${icone('busca')}</button></div><label class="chute"><input type="checkbox" data-muda="notas" ${localStorage.getItem('notas') === '1' && 'checked'}>Notas de redação</label><div class="fichas" id="letras" role="group" aria-label="Artigos com letra"></div></form>
+    <div class="folha ${localStorage.getItem('notas') === '1' ? '' : 'sem-notas'}" id="doc">${htmlDocumento(doc, ancora)}</div>
     <div class="acoes"><button type="button" class="bt" data-acao="treinar">Questões sobre este texto</button></div>`.s;
-  el.querySelector('#letras')?.addEventListener('mousedown', ev => ev.preventDefault());   // o toque em 55-J não tira o foco do campo: sairia dele com "55" e iria para o art. 55
-  await formulas(el);
+  el.querySelector('#letras').addEventListener('mousedown', ev => ev.preventDefault());   // o toque em 55-J não tira o foco do campo: sairia dele com "55" e iria para o art. 55
   if (ancora) requestAnimationFrame(() => irPara(el.querySelector('#doc'), ancora)); else scrollTo(0, 0);
+}
+/** Fichas de uma disciplina: a lista de assuntos ou, com o assunto escolhido, uma ficha por vez. */
+async function fichas(el, doc, i) {
+  const d = doc.id.slice(6), trilha = h`<p class="menor"><a href="#/ler">Ler</a>${i && h` · <a href="#/ler/${doc.id}">${doc.titulo}</a>`}</p>`; docAtual = doc.id;
+  if (!i) { el.innerHTML = h`<div class="cab"><div>${trilha}<h1>${doc.titulo}</h1></div></div><div class="blocos estante">${doc.itens.map(x => h`<a href="#/ler/${doc.id}/${x.ancora}"><span class="cresce"><strong style="font-weight:500">${x.rotulo}</strong><small>${C.topicos.get(d + '/' + x.ancora).foco}</small></span>${icone('seguir')}</a>`)}</div>`.s; scrollTo(0, 0); return; }
+  const [nome, artigos] = separarArtigos(i.rotulo);
+  el.innerHTML = h`<div class="cab"><div>${trilha}<h1>${nome}</h1>${artigos && h`<p class="fraco menor">${artigos.replace('art', 'Art')}</p>`}</div></div>
+    <div class="folha" id="doc">${htmlDaFicha(i)}</div>
+    <div class="acoes"><button type="button" class="bt" data-acao="treinar" data-topico="${d}/${i.ancora}">Questões deste assunto</button></div>`.s;
+  await formulas(el); ligarFicha(el.querySelector('#doc'), document.scrollingElement); scrollTo(0, 0);
 }
 /** Vai ao artigo e limpa o campo, pronto para o próximo número. */
 function irAoArtigo(texto) {
@@ -64,11 +73,11 @@ export const mudancas = {
   async pdf(i) { for (const a of i.files) await guardarPdf(a).catch(e => aviso(e.message)); render(document.getElementById('tela'), {}); },
 };
 export const acoes = {
-  trecho: b => irPara(document.getElementById('doc'), b.dataset.ancora), letra: b => irAoArtigo(b.dataset.n),
+  letra: b => irAoArtigo(b.dataset.n),
   async treinar(b) {
-    const ficha = docAtual.startsWith('ficha-'), d = docAtual.slice(6), so = b.dataset.topico;
+    const so = b.dataset.topico;
     const topicosLei = new Set([...C.topicos.values()].filter(t => t.leitura?.doc === docAtual).map(t => t.id));
-    const qs = Q.lista.filter(q => q.situacao === 'ok' && !q.reservada && (so ? q.topico === so : ficha ? q.topico.startsWith(d + '/') : q.refs.some(r => r.doc === docAtual) || topicosLei.has(q.topico)));
+    const qs = Q.lista.filter(q => q.situacao === 'ok' && !q.reservada && (so ? q.topico === so : q.refs.some(r => r.doc === docAtual) || topicosLei.has(q.topico)));
     const url = await treinar(qs, 'Ainda não há questões ligadas a este texto.'); if (url) location.hash = url;
   },
   async 'apagar-pdf'(b) { if (!b.dataset.sim) { b.dataset.sim = 1; aviso('Toque de novo para apagar este PDF.'); setTimeout(() => delete b.dataset.sim, 4000); return; } await apagarPdf(b.dataset.id); render(document.getElementById('tela'), {}); },

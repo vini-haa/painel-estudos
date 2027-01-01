@@ -1,90 +1,148 @@
-### A ideia
+### Ideia central
 
-A Lei Geral de Proteção de Dados Pessoais (LGPD) regula o uso de dados da **pessoa natural** (pessoa física), em papel ou digital (art. 1º). Vale para empresas e para o poder público (art. 1º). Não serve só para proibir: equilibra privacidade e inovação.
+Quem usa dado de **pessoa natural** segue, em regra, a LGPD. Pergunte: a lei vale aqui? Quem decide? O dado ainda leva a alguém?
 
-### Um exemplo para acompanhar
+### Pegadinhas
 
-Clara faz cadastro na Clínica Sol com nome, telefone e exame de sangue. A clínica decide como usar os dados e contrata a NuvemDoc para hospedá-los. Também indica Paulo para falar com pacientes e com a Agência Nacional de Proteção de Dados (ANPD).
+#### Cebraspe
 
-### 1. Quando a LGPD vale e quando não vale?
+- Investigação penal e jornalismo ficam **fora**.
+- Inovação é **fundamento**, não princípio.
+- Anonimizado reversível **é** dado pessoal.
 
-A lei alcança qualquer tratamento de dado pessoal, sem importar meio, sede ou servidor (art. 3º). Basta um elo com o Brasil: operação aqui, oferta a quem está aqui ou coleta com a pessoa no país (art. 3º, I a III e § 1º). Dados abertos que identifiquem alguém seguem a lei.
+#### FGV
 
-O art. 4º tira quatro casos:
+- Encarregado **não** decide. Só o controlador.
+- Pseudonimizado **continua** pessoal.
+- Vigilância privada **segue** a LGPD.
 
-- **Particular**: pessoa natural para fim particular e não econômico, como a agenda de Clara (I).
-- **Jornalístico e artístico** (II, "a"). No **acadêmico**, valem arts. 7º e 11 (II, "b").
-- **Segurança e repressão penal**: segurança pública, defesa nacional, segurança do Estado ou investigação de infrações penais (III).
-- **Trânsito**: dados vindos de fora, sem uso por agente brasileiro, de país com proteção adequada (IV).
+### Regra de bolso
 
-Vigilância privada em prédio segue a LGPD, pois não é segurança do Estado. O inciso III segue lei específica (§ 1º).
+- [Regra] **Dado pessoal**: de pessoa natural identificada **ou identificável** (art. 5º, I).
+- [Regra] **Controlador** decide. **Operador** executa em nome dele (art. 5º, VI e VII).
+- [Exceção] Fora da lei: uso particular sem fim econômico, jornalismo, arte, segurança pública e do Estado, defesa e investigação penal (art. 4º).
 
-Ente privado só atua no inciso III sob tutela pública, com informe à ANPD (§ 2º), e só trata o banco inteiro com capital integralmente público (§ 4º).
+### Entenda do zero
 
-### 2. Quem é quem no tratamento?
+#### Exemplo {exemplo}
 
-**Tratamento** é toda operação com dado pessoal: coletar, acessar, guardar, transmitir ou apagar (art. 5º, X). Abrir a ficha de Clara já conta.
+Clara se cadastra na **Clínica Sol** com nome, telefone e exame de sangue. A clínica decide como usar os dados. Contrata a **NuvemDoc** para guardá-los e indica **Paulo** para atender os pacientes e a ANPD.
 
-| Papel (art. 5º) | Exemplo | Função |
+Pense numa mudança de casa. Você decide o que vai e para onde; a transportadora só carrega. Aqui, quem decide é a clínica, e a NuvemDoc é a transportadora.
+
+#### A lei vale aqui? {vale}
+
+Vale para **qualquer** tratamento de dado pessoal, feito por pessoa natural ou jurídica, pública ou privada (arts. 1º e 3º). Não importa o meio, o país da sede nem onde fica o servidor.
+
+Basta **um** elo com o Brasil (art. 3º):
+
+- a operação acontece aqui (I);
+- o serviço é oferecido a quem está aqui (II);
+- a pessoa estava aqui quando o dado foi coletado (III e § 1º).
+
+#### O que fica de fora {fora}
+
+[Exceção] A lei não se aplica a quatro casos (art. 4º):
+
+- **Particular**: pessoa natural, sem fim econômico, como a agenda de Clara (I).
+- **Jornalismo e arte** (II, "a").
+- **Segurança pública, defesa nacional, segurança do Estado e investigação penal** (III). Seguem lei específica (§ 1º).
+- **Dado vindo de fora**, sem uso por agente brasileiro, quando o país de origem protege de forma adequada (IV).
+
+[Pegadinha] O fim **acadêmico** só sai em parte: os arts. 7º e 11 continuam valendo (II, "b").
+
+[Pegadinha] Empresa privada só trata dado de segurança pública sob tutela do poder público, com informe à ANPD (§ 2º). O banco inteiro, só se o capital dela for todo público (§ 4º).
+
+#### Quem é quem {papeis}
+
+| Papel | No exemplo | O que faz |
 |---|---|---|
-| **Titular** (V) | Clara | **pessoa natural** dona do dado |
-| **Controlador** (VI) | Clínica Sol | **decide** o tratamento |
+| **Titular** (V) | Clara | é a dona do dado |
+| **Controlador** (VI) | Clínica Sol | **decide** |
 | **Operador** (VII) | NuvemDoc | trata **em nome** do controlador |
-| **Encarregado** (VIII) | Paulo | canal com titulares e ANPD |
+| **Encarregado** (VIII) | Paulo | fala com titulares e ANPD |
 
-**Agentes de tratamento** são só controlador e operador (art. 5º, IX). Paulo é canal de comunicação, não agente. Pessoa jurídica nunca é titular.
+[Regra] **Tratamento** é toda operação com o dado: coletar, guardar, acessar, transmitir, apagar (art. 5º, X). Só abrir a ficha de Clara já conta.
 
-### 3. Tipos de dados e anonimização
+[Pegadinha] **Agentes de tratamento** são só o controlador e o operador (IX). O encarregado fica de fora, e pessoa jurídica nunca é titular.
 
-**Dado pessoal** liga-se a pessoa natural identificada ou identificável, como o telefone de Clara (art. 5º, I).
+#### Dado pessoal e dado sensível {tipos}
 
-**Dado sensível** cobre origem racial ou étnica, religião, opinião política e filiação sindical, religiosa, filosófica ou política (art. 5º, II). Inclui saúde, vida sexual e dado genético ou biométrico, como o exame de Clara.
+**Pessoal** é o que leva a uma pessoa natural, mesmo que seja preciso cruzar informações (art. 5º, I).
 
-**Anonimização** usa meios técnicos razoáveis para o dado perder ligação, direta ou indireta, com Clara (art. 5º, XI). O dado anonimizado sai da lei, **salvo** se revertido com meios próprios ou reversível com esforço razoável (art. 12).
+**Sensível** é o que está na lista do art. 5º, II:
 
-**Pseudonimização** mantém chave à parte em ambiente seguro para religar o dado a Clara (art. 13, § 4º). Continua **dado pessoal**.
+- origem racial ou étnica;
+- religião, opinião política e filiação a sindicato ou a organização religiosa, filosófica ou política;
+- saúde e vida sexual;
+- dado genético ou biométrico.
 
-### 4. Fundamentos e princípios
+O exame de Clara é sensível. O telefone, não.
 
-**Fundamentos** dizem **por que** a lei existe (art. 2º):
+#### Anonimizado ou pseudonimizado {anonimo}
 
-- **Pessoa**: privacidade, **autodeterminação informativa** (controle sobre os próprios dados), liberdade de expressão, informação, comunicação e opinião, intimidade, honra, imagem, direitos humanos, personalidade, dignidade e cidadania.
-- **Economia**: desenvolvimento econômico e tecnológico, inovação, livre iniciativa, livre concorrência e defesa do consumidor.
+**Anonimizar** é cortar o elo entre o dado e Clara, com meios técnicos razoáveis (art. 5º, XI). Feito isso, o dado sai da lei.
 
-**Princípios** dizem **como** tratar: **boa-fé** e dez regras (art. 6º):
+[Exceção] Ele volta a ser pessoal se a anonimização **for revertida** com meios próprios ou **puder ser** revertida com esforço razoável (art. 12).
 
-| Princípio | Exigência |
+**Pseudonimizar** é trocar o nome por um código e guardar a chave à parte (art. 13, § 4º). Com a chave, chega-se a Clara. Por isso o dado **continua pessoal**.
+
+#### Fundamentos: por que a lei existe {fundamentos}
+
+São dois grupos (art. 2º):
+
+- **Pessoa**: privacidade, autodeterminação informativa, liberdade de expressão, intimidade, honra, imagem, direitos humanos e dignidade.
+- **Economia**: desenvolvimento, inovação, livre iniciativa, livre concorrência e defesa do consumidor.
+
+[Pegadinha] O grupo da economia parece intruso, mas **está** na lei.
+
+#### Princípios: como tratar {principios}
+
+São a **boa-fé** e dez regras (art. 6º):
+
+| Princípio | O que exige |
 |---|---|
-| **Finalidade** (I) | propósito legítimo, específico, explícito e informado |
-| **Adequação** (II) | compatível com esse fim, no **contexto** |
-| **Necessidade** (III) | só o **mínimo necessário**, sem excessos |
-| **Livre acesso** (IV) | consulta fácil e **gratuita** sob pedido |
-| **Qualidade** (V) | dados exatos, claros, relevantes e atualizados |
-| **Transparência** (VI) | aviso **ativo**, claro e fácil |
-| **Segurança** (VII) | proteção contra acesso indevido, perda ou alteração |
-| **Prevenção** (VIII) | medidas para evitar **danos** |
-| **Não discriminação** (IX) | veta fim discriminatório ilícito ou abusivo |
-| **Responsabilização e prestação de contas** (X) | **provar** cumprimento e eficácia |
+| **Finalidade** (I) | propósito legítimo, específico e informado |
+| **Adequação** (II) | combinar com esse propósito, no contexto |
+| **Necessidade** (III) | só o **mínimo** |
+| **Livre acesso** (IV) | consulta fácil e **gratuita** pelo titular |
+| **Qualidade** (V) | dado exato, claro e atualizado |
+| **Transparência** (VI) | informação clara ao titular |
+| **Segurança** (VII) | proteger de acesso indevido e de perda |
+| **Prevenção** (VIII) | evitar o dano antes que aconteça |
+| **Não discriminação** (IX) | nada de fim discriminatório ilícito ou abusivo |
+| **Responsabilização** (X) | **provar** que cumpre e que funciona |
 
-**Transparência** é dever ativo e respeita segredos comercial e industrial. **Livre acesso** depende de pedido.
+### Comparativo rápido
 
-### O que a banca troca
+| | Anonimizado | Pseudonimizado |
+|---|---|---|
+| Leva à pessoa? | não, com meios razoáveis | sim, com a chave guardada à parte |
+| É dado pessoal? | não | **sim** |
+| Segue a LGPD? | não, salvo se der para reverter | sim |
+| Artigo | 12 | 13, § 4º |
 
-| É errado dizer que… | Na verdade |
+| Parecem iguais | A diferença |
 |---|---|
-| vale só para empresas ou meio digital | vale no público e privado, papel ou digital |
-| pessoa jurídica é titular | titular é só **pessoa natural** |
-| controlador trata em nome do operador | **operador** trata em nome do controlador |
-| encarregado é agente de tratamento | agentes são só controlador e operador |
-| anonimizado nunca volta a ser pessoal | volta se for revertido ou reversível com esforço razoável (art. 12) |
-| privacidade e direitos humanos são princípios | são **fundamentos** (art. 2º) |
-| segurança pública exige aviso prévio à ANPD | só há informe com ente privado sob tutela pública |
+| Finalidade e adequação | ter um propósito; combinar com ele |
+| Livre acesso e transparência | o titular consulta; o agente informa |
+| Segurança e prevenção | proteger o dado; evitar o dano |
 
 ### Teste-se
 
-?> Empresa privada vigia a portaria de um tribunal. A LGPD se aplica? :: Sim. Vigilância predial não é segurança do Estado nem pública (art. 4º, III).
-?> A clínica exige o salário de Clara para agendar exame. Qual princípio fere? :: Necessidade (art. 6º, III). A coleta deve limitar-se ao mínimo, sem excessos.
+?> Empresa privada vigia a portaria de um tribunal. A LGPD se aplica? :: Sim. Vigilância de prédio não é segurança pública nem do Estado (art. 4º, III).
+?> A clínica exige o salário de Clara para agendar um exame. Qual princípio fere? :: Necessidade (art. 6º, III). A coleta se limita ao mínimo, sem excessos.
 ?> A clínica troca o nome de Clara por um código e guarda a chave à parte. Saiu da LGPD? :: Não. É pseudonimização (art. 13, § 4º), e o dado continua pessoal.
+
+### Na lei
+
+- lgpd/art-3 | Quando a lei vale
+- lgpd/art-4 | O que fica de fora
+- lgpd/art-5 | Conceitos: dado, titular, controlador…
+- lgpd/art-2 | Fundamentos
+- lgpd/art-6 | Princípios
+- lgpd/art-12 | Dado anonimizado
+- lgpd/art-13-par-4 | Pseudonimização
 
 ### Resumo para revisar
 

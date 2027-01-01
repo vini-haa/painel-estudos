@@ -120,6 +120,10 @@ for (const [simulado, itens] of Object.entries(reservas)) itens.forEach(({ id, p
   else Object.assign(q, { reservada: simulado, parte, ordem: ordem ?? i + 1 });
 });
 
+// o trecho da ficha que explica cada questão (ferramentas/guia-ficha.md): a leitura abre nele
+const pastaFichas = join(RAIZ, 'acervo/fichas');
+for (const f of existsSync(pastaFichas) ? readdirSync(pastaFichas).filter(f => f.endsWith('.json')) : []) for (const [id, trecho] of Object.entries(json('acervo/fichas/' + f).trechos || {})) { const q = porId.get(id); if (q && trecho !== 'topo' && q.topico.replace('/', '.') + '.json' === f) q.trecho = trecho; }
+
 // nenhum comentário cortado, genérico, contraditório ou com artigo inexistente chega aos aparelhos
 const ctx = carregarContexto(), todas = [...saida.values()].flatMap(s => s.questoes); for (const q of todas) for (const e of validarComentario(q, ctx)) erros.push(`${q.id}: ${e.regra}: ${e.msg}`);
 const semLeitura = todas.filter(q => ctx.vereditos[q.id]?.marca !== marcaDaQuestao(q)).length;

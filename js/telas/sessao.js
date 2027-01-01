@@ -1,15 +1,16 @@
 // Resolver questões: bloco, treino livre, revisão e simulado.
 import { h, bruto, icone, selo, aviso, tempo, pct, num, plural, vazio } from '../ui.js';
 import { formatar, formulas } from '../texto.js';
-import { E, ajustes, responder, encerrarSessao, respostasDa, certezaDa, editarErro, mandarParaCaderno, entregarSimulado, guardarRascunho, lerRascunho } from '../estado.js';
-import { C, Q, concurso, nomeTopico, nomeDisciplina, leituraDe, rotuloLeitura, explicacaoDe } from '../dados/conteudo.js';
+import { E, ajustes, responder, encerrarSessao, respostasDa, certezaDa, editarErro, entregarSimulado, guardarRascunho, lerRascunho } from '../estado.js';
+import { C, Q, concurso, nomeTopico, nomeDisciplina, leituraDaQuestao, rotuloLeitura, explicacaoDe, fichaDe } from '../dados/conteudo.js';
 import { contar, pontuar, partesDaProva } from '../regras/pontuacao.js';
 import { NIVEIS } from '../regras/risco.js';
+import { minSeg, ritmoDe } from '../regras/ritmo.js';
 import { abrirLeitura, fecharLeitura } from '../leitura.js';
 
 const PALAVRA = { C: 'Certo', E: 'Errado' };
 const dizer = (q, r) => r === null || r === undefined ? 'em branco' : q.formato === 'CE' ? PALAVRA[r] : r;
-let v = null; // o que está na tela: { id, i, escolha, chute, nivel, perguntando, desde, resumo, rascunho, relogio, riscadas }
+let v = null; // o que está na tela: { id, i, escolha, nivel, perguntando, desde, resumo, rascunho, relogio, riscadas }
 
 export const titulo = 'Questões';
 const sessao = () => E.sessoes.get(v.id);
@@ -27,7 +28,7 @@ export async function render(el, { p1, p2 }) {
   if (!v || v.id !== p1) {
     sair();
     const r = respostasDa(s), primeira = r.findIndex(x => !x), assunto = Q.mapa.get(s.questoes[+p2 - 1])?.topico, dele = assunto ? r.findIndex((x, i) => !x && Q.mapa.get(s.questoes[i])?.topico === assunto) : -1;
-    v = { id: p1, i: Math.max(0, dele < 0 ? primeira : dele), assunto: dele < 0 ? null : assunto, escolha: null, chute: false, nivel: 1, perguntando: false, desde: Date.now(), resumo: !!s.encerrada_em || primeira < 0, rascunho: null };
+    v = { id: p1, i: Math.max(0, dele < 0 ? primeira : dele), assunto: dele < 0 ? null : assunto, escolha: null, nivel: 1, perguntando: false, desde: Date.now(), resumo: !!s.encerrada_em || primeira < 0, rascunho: null };
     if (eSimulado(s)) {
       v.rascunho = (await lerRascunho(s.id)) || { respostas: {}, gasto: 0, i: 0, limite: limiteDe(s) };
       const br = v.rascunho.brancos;   // já entregou e parou nos palpites dos brancos
@@ -48,11 +49,11 @@ function desenhar(el = document.getElementById('tela')) {
   const apoio = q.apoio && Q.apoios.get(q.apoio), antes = el.querySelector(`#questao[data-id="${q.id}"] .apoio`), aberto = antes ? antes.open : !(anterior && anterior.apoio === q.apoio);
   el.innerHTML = h`
     <div class="sessao-topo"><button type="button" class="icone" data-acao="fechar" aria-label="Sair" style="margin-left:-12px">${icone('fechar')}</button>
-      <h1>${s.tipo === 'revisao' ? 'Revisão de erros' : s.tipo === 'simulado' ? (s.bloco_id?.startsWith('mini-') ? 'Mini-simulado' : 'Simulado') : nomeTopico(q.topico)}</h1>
-      ${sim && h`<span class="relogio" id="relogio">${tempo(v.rascunho.limite * 60 - v.rascunho.gasto)}</span>`}<span class="n">${v.i + 1}/${s.questoes.length}</span></div>
-    ${s.questoes.length <= 60 && h`<div class="trilho" aria-hidden="true">${s.questoes.map((id, i) => { const r = resp[i]; return h`<i class="${sim ? (v.rascunho.respostas[id] ? 'dada' : '') : r ? r.correta === null ? 'vago' : r.correta ? 'sim' : 'nao' : ''} ${i === v.i ? 'aqui' : ''}"></i>`; })}</div>`}
+      <h1>${s.tipo === 'revisao' ? 'Revisão de erros' : s.bloco_id?.startsWith('frageis-') ? 'Acertos frágeis' : s.tipo === 'simulado' ? (s.bloco_id?.startsWith('mini-') ? 'Mini-simulado' : 'Simulado') : nomeTopico(q.topico)}</h1>
+      ${sim ? h`<span class="relogio" id="relogio">${tempo(v.rascunho.limite * 60 - v.rascunho.gasto)}</span>` : tempoDaQuestao(dada)}<span class="n">${v.i + 1}/${s.questoes.length}</span></div>
+    ${s.questoes.length <= 60 && h`<div class="andamento"><div class="trilho" aria-hidden="true">${s.questoes.map((id, i) => { const r = resp[i]; return h`<i class="${sim ? (v.rascunho.respostas[id] ? 'dada' : '') : r ? r.correta === null ? 'vago' : r.correta ? 'sim' : 'nao' : ''} ${i === v.i ? 'aqui' : ''}"></i>`; })}</div>${!sim && contas(s, resp)}</div>`}
     <article class="questao" id="questao" data-id="${q.id}">
-      <p class="mini linha" style="gap:8px">${selo(q.formato)}<span>${q.prova ? `${q.prova.orgao} ${q.prova.ano}, ${q.formato === 'CE' ? 'item' : 'questão'} ${q.prova.numero}` : 'Questão inédita'}${s.tipo !== 'bloco' ? ' · ' + nomeTopico(q.topico) : ''}</span></p>
+      <p class="mini linha" style="gap:8px">${selo(q.formato)}<span>${q.prova ? `${q.prova.orgao} ${q.prova.ano}, ${q.formato === 'CE' ? 'item' : 'questão'} ${q.prova.numero}` : 'Questão inédita'}${s.tipo !== 'bloco' || s.bloco_id?.startsWith('frageis-') ? ' · ' + nomeTopico(q.topico) : ''}</span></p>
       ${apoio && h`<details class="apoio" ${aberto && 'open'}><summary data-acao="apoio">Texto de apoio</summary><div>${formatar(apoio)}</div></details>`}
       ${q.comando && h`<div class="comando">${formatar(q.comando)}</div>`}
       <div>${formatar(q.enunciado, { citar: true })}</div>
@@ -60,7 +61,7 @@ function desenhar(el = document.getElementById('tela')) {
         const L = 'ABCDE'[i], cls = dada ? (L === q.gabarito ? 'gabarito' : '') + (L === dada.resposta ? ' minha' : '') : '';
         return h`<div class="alt"><button type="button" class="opcao ${cls}" data-acao="escolher" data-letra="${L}" aria-pressed="${dada?.resposta === L}" ${dada && 'disabled'}><b>${L}</b><span>${formatar(a)}</span></button>
           ${!dada && h`<button type="button" class="risca" data-acao="riscar" data-letra="${L}" aria-label="Riscar a alternativa ${L}">${icone('fechar')}</button>`}</div>`;
-      })}</div>`}
+      })}</div>${!dada && h`<button type="button" class="liga menor limpa" data-acao="limpar-riscos" hidden>Limpar riscos</button>`}`}
     </article>
     ${dada && retorno(q, dada, s)}
     <div class="acoes">${dada && depois(q, dada, s)}</div>`.s;
@@ -76,23 +77,35 @@ function pintar() {
     op.parentElement.classList.toggle('fora', r); op.setAttribute('aria-pressed', L === escolhida);
     x.setAttribute('aria-pressed', r); x.title = `${r ? 'Restaurar' : 'Riscar'} (Shift+${L})`;
   }
+  const limpa = document.querySelector('.limpa'); if (limpa) limpa.hidden = !fora;
   if (sim) document.querySelectorAll('.trilho i')[v.i]?.classList.toggle('dada', !!escolhida);
   document.querySelector('.acoes').innerHTML = (sim ? controlesSimulado(q, s, escolhida) : controles(q)).s;
 }
 
-/** Certo ou Errado: quanta certeza a pessoa tem. "Tenho certeza" já vem marcado, e quem sabe não dá nenhum toque a mais. */
-const niveis = n => h`<div class="nivel" role="group" aria-label="Quanta certeza você tem?">${Object.entries(NIVEIS).map(([k, t]) => h`<button type="button" aria-pressed="${n === +k}" data-acao="nivel" data-n="${k}">${t} <span class="tecla">${k}</span></button>`)}</div>`;
+/** Certas, erradas e em branco até aqui, ao lado da barra. Aparece desde o começo, para a barra não mudar de tamanho. */
+function contas(s, resp) {
+  const c = contar(resp.filter(Boolean)), ce = s.formato !== 'AE', l = [['sim', 'certo', c.certos], ['nao', 'fechar', c.errados], ...(ce ? [['vago', 'branco', c.brancos]] : [])];
+  return h`<p class="contas n" role="img" aria-label="Até aqui: ${plural(c.certos, 'certa', 'certas')}, ${plural(c.errados, 'errada', 'erradas')}${ce ? ` e ${c.brancos} em branco` : ''}">${l.map(([cls, ic, n]) => h`<span class="${n ? cls : ''}">${icone(ic)}${n}</span>`)}</p>`;
+}
+/** Tempo da questão: recolhido num ícone, para não distrair; tocado, mostra os segundos. A escolha fica guardada neste aparelho. */
+const mostraTempo = () => localStorage.getItem('ritmo') === '1', passou = () => Math.max(0, (Date.now() - v.desde) / 1000);
+const tempoDaQuestao = dada => { const abre = mostraTempo(); return h`<button type="button" class="icone ritmo" data-acao="ritmo" aria-pressed="${abre}"><span class="so-leitor">Tempo desta questão</span>${icone('simulados')}${abre && h`<span class="n" id="passou">${tempo(dada ? dada.tempo_seg || 0 : passou())}</span>`}</button>`; };
+setInterval(() => { const x = document.getElementById('passou'); if (x && v && !v.resumo && !v.rascunho && !document.hidden && !document.querySelector('.retorno')) x.textContent = tempo(passou()); }, 1000);
+// com o app fora da tela, o tempo da questão não corre
+document.addEventListener('visibilitychange', () => { if (!v) return; if (document.hidden) v.saiu = Date.now(); else if (v.saiu) { v.desde += Date.now() - v.saiu; v.saiu = null; } });
+
+/** Quanta certeza a pessoa tem. "Tenho certeza" já vem marcado, e quem sabe não dá nenhum toque a mais. */
+const niveis = (n, teclas = true) => h`<div class="nivel" role="group" aria-label="Quanta certeza você tem?">${Object.entries(NIVEIS).map(([k, t]) => h`<button type="button" aria-pressed="${n === +k}" data-acao="nivel" data-n="${k}">${t}${teclas && h` <span class="tecla">${k}</span>`}</button>`)}</div>`;
 /** Deixou em branco: o que marcaria se fosse obrigado? Só assim dá para saber se o branco está custando pontos. */
 const perguntaDoBranco = (texto, sair) => h`<div class="linha palpite"><p class="cresce menor" id="palpite" tabindex="-1"><strong>${texto}</strong></p>${sair}</div><div class="trio" role="group" aria-labelledby="palpite">${[['C', 'Certo', 'C'], ['E', 'Errado', 'E'], ['-', 'Não sei', 'B']].map(([l, t, k]) => h`<button type="button" class="bt ${l === '-' ? 'fraco' : ''}" data-acao="palpite" data-letra="${l}">${t} <span class="tecla">${k}</span></button>`)}</div>`;
 
 function controles(q) {
   if (q.formato === 'CE' && v.perguntando) return perguntaDoBranco('Em branco. Se tivesse que marcar, seria…', h`<button type="button" class="liga menor" data-acao="desistir">Voltar</button>`);
-  const chute = h`<label class="chute"><input type="checkbox" data-muda="chute" ${v.chute && 'checked'}>Estou chutando</label>`;
   if (q.formato === 'CE') return h`${niveis(v.nivel)}<div class="trio">
     <button type="button" class="bt" data-acao="responder" data-letra="C">Certo <span class="tecla">C</span></button>
     <button type="button" class="bt" data-acao="responder" data-letra="E">Errado <span class="tecla">E</span></button>
     <button type="button" class="bt fraco" data-acao="responder" data-letra="">Em branco <span class="tecla">B</span></button></div>`;
-  return h`${chute}<div class="dupla"><button type="button" class="bt cheio" data-acao="responder" data-letra="${v.escolha || ''}" ${!v.escolha && 'disabled'}>Responder <span class="tecla">Enter</span></button></div>`;
+  return h`${niveis(v.nivel, false)}<div class="dupla"><button type="button" class="bt cheio" data-acao="responder" data-letra="${v.escolha || ''}" ${!v.escolha && 'disabled'}>Responder <span class="tecla">Enter</span></button></div>`;
 }
 function controlesSimulado(q, s, escolhida) {
   if (v.rascunho.brancos) { const l = v.rascunho.brancos, k = l.indexOf(q.id); return perguntaDoBranco(`Ficou em branco (${k + 1} de ${l.length}). Se tivesse que marcar, seria…`, h`<button type="button" class="liga menor" data-acao="resultado">Ir para o resultado</button>`); }
@@ -103,23 +116,23 @@ function controlesSimulado(q, s, escolhida) {
 }
 
 function retorno(q, t, s) {
-  const ok = t.correta === true, erro = E.erros.get(q.id), mostrar = erro && !erro.excluido && !ok, certa = !ok && q.alternativas?.['ABCDE'.indexOf(q.gabarito)];   // errou: a alternativa certa aparece aqui, sem precisar subir a tela
+  const ok = t.correta === true, fragil = ok && certezaDa(t)[0] >= 2, erro = E.erros.get(q.id), mostrar = erro && !erro.excluido && !ok, certa = !ok && q.alternativas?.['ABCDE'.indexOf(q.gabarito)];   // errou: a alternativa certa aparece aqui, sem precisar subir a tela
   return h`<section class="retorno ${ok ? 'sim' : t.correta === null ? '' : 'nao'}" aria-live="polite">
-    <p class="veredito">${icone(ok ? 'certo' : t.correta === null ? 'branco' : 'fechar')}${ok ? (t.chute ? 'Acertou no chute' : 'Acertou') : t.correta === null ? 'Em branco' : 'Errou'}<span class="fraco" style="font-weight:400">Gabarito: ${dizer(q, q.gabarito)}</span></p>
+    <p class="veredito">${icone(ok ? 'certo' : t.correta === null ? 'branco' : 'fechar')}${ok ? (t.chute ? 'Acertou no chute' : fragil ? 'Acertou em dúvida' : 'Acertou') : t.correta === null ? 'Em branco' : 'Errou'}<span class="fraco" style="font-weight:400">Gabarito: ${dizer(q, q.gabarito)}</span></p>
     ${palpiteDado(q, t)}
     ${certa && h`<div class="certa"><b>${q.gabarito}</b><div>${formatar(certa)}</div></div>`}
     <div class="texto">${formatar(q.comentario)}</div>
     <div class="linha solta">${temMais(q) && h`<button type="button" class="bt pequeno" data-acao="explicar">${icone('ler')}Entender o assunto</button>`}<button type="button" class="bt pequeno" data-acao="perguntar">${icone('conversa')}Perguntar a uma IA</button></div>
     ${mostrar && h`<div class="pilha"><p class="menor fraco" id="porque">Por que ${t.correta === null ? 'deixou em branco' : 'errou'}?</p><div class="fichas" role="group" aria-labelledby="porque">${ajustes().motivos.map(m => h`<button type="button" data-acao="motivo" data-m="${m}" aria-pressed="${erro.motivo === m}">${m}</button>`)}</div>
       <details ${erro.regra && 'open'}><summary class="menor fraco" style="cursor:pointer">Anotar a regra certa</summary><textarea class="solto" style="margin-top:8px;min-height:72px" data-muda="regra" placeholder="Com as suas palavras">${erro.regra || ''}</textarea></details></div>`}
-    ${ok && t.chute && !(erro && !erro.excluido) && h`<button type="button" class="bt pequeno" data-acao="guardar">Mandar para a revisão</button>`}
+    ${fragil && !(erro && !erro.excluido) && h`<p class="menor fraco">Volta em poucos dias, em Acertos frágeis. Sai de lá quando você acertar com certeza.</p>`}
     ${s.tipo === 'revisao' && h`<p class="menor fraco">${ok ? 'Revisão registrada.' : 'Volta para a fila: nova revisão no próximo ciclo.'}</p>`}
   </section>`;
 }
 /** Item em branco com palpite: conta se teria acertado. */
 function palpiteDado(q, t) { const [, p] = certezaDa(t); return t.correta === null && (p === 'C' || p === 'E') && h`<p class="menor fraco">Seu palpite era ${PALAVRA[p]}: ${p === q.gabarito ? 'você teria acertado.' : 'você teria errado, e o branco poupou um ponto.'}</p>`; }
-/** O botão "Ler" já abre a explicação quando a leitura da questão é a própria ficha; só vale mostrar outro quando ele abre a lei. */
-const temMais = q => { const e = explicacaoDe(q.topico), [r] = leituraDe(q); return e && !(r?.doc === e.doc && r?.ancora === e.ancora); };
+/** Com a ficha em dois níveis, "Ler" já abre tudo. Sem ela, só vale mostrar outro botão quando a leitura da questão é a lei e existe explicação. */
+const temMais = q => { const e = explicacaoDe(q.topico), r = leituraDaQuestao(q); return e && !fichaDe(q.topico) && !(r?.doc === e.doc && r?.ancora === e.ancora); };
 
 /** Texto pronto para colar (ou compartilhar) em qualquer IA: questão, resposta, gabarito e o que pedir. */
 function perguntaPronta(q, t) {
@@ -136,9 +149,9 @@ function perguntaPronta(q, t) {
 }
 
 function depois(q, t, s) {
-  const refs = leituraDe(q), ultima = respostasDa(s).every((x, k) => x || !Q.mapa.has(s.questoes[k]));
-  const nome = refs.length ? rotuloLeitura(refs[0]) : '';
-  return h`<div class="dupla">${refs.length > 0 && h`<button type="button" class="bt ${t.correta === true ? '' : 'ler'}" data-acao="ler" title="${nome}">${icone('ler')}${t.correta === true ? 'Referência' : 'Ler agora'} <span class="tecla">L</span></button>`}
+  const r = leituraDaQuestao(q), ultima = respostasDa(s).every((x, k) => x || !Q.mapa.has(s.questoes[k]));
+  const nome = r ? rotuloLeitura(r) : '';
+  return h`<div class="dupla">${r && h`<button type="button" class="bt ${t.correta === true ? '' : 'ler'}" data-acao="ler" title="${nome}">${icone('ler')}${t.correta === true ? 'Referência' : 'Ler agora'} <span class="tecla">L</span></button>`}
     <button type="button" class="bt cheio" data-acao="seguir">${ultima ? 'Ver resultado' : 'Próxima'} <span class="tecla">Enter</span></button></div>`;
 }
 
@@ -147,24 +160,25 @@ function resumo(el, s) {
   const r = respostasDa(s), pares = s.questoes.map((id, i) => ({ q: Q.mapa.get(id), t: r[i] })).filter(p => p.q && p.t);
   const c = contar(pares.map(p => p.t)), ruins = pares.filter(p => p.t.correta !== true), ce = pares.some(p => p.q.formato === 'CE');
   const conc = concurso(s.concurso), partes = conc && partesDaProva(conc, pares.map(p => p.q)), nota = s.tipo === 'simulado' && conc ? pontuar(conc, pares.map((p, i) => ({ correta: p.t.correta, parte: partes[i] }))) : null;
-  const refs = new Map(); ruins.forEach(p => leituraDe(p.q).slice(0, 1).forEach(x => { const k = x.doc + '#' + x.ancora; refs.set(k, { ...x, n: (refs.get(k)?.n || 0) + 1 }); }));
+  const refs = new Map(); ruins.forEach(p => { const x = leituraDaQuestao(p.q); if (!x) return; const k = [x.doc, x.ancora, x.trecho].join('#'); refs.set(k, { ...x, n: (refs.get(k)?.n || 0) + 1 }); });
   const ler = [...refs.values()].sort((a, b) => b.n - a.n).slice(0, 5);
   const segs = pares.reduce((x, p) => x + (p.t.tempo_seg || 0), 0);
-  const itensCE = pares.filter(p => p.q.formato === 'CE').map(p => ({ ...p, c: certezaDa(p.t) })), palpites = itensCE.filter(p => p.t.correta === null && (p.c[1] === 'C' || p.c[1] === 'E')), ganho = palpites.reduce((x, p) => x + (p.c[1] === p.q.gabarito ? 1 : -1), 0), seguros = itensCE.filter(p => p.t.correta === false && p.c[0] === 1).length;
+  const itensCE = pares.filter(p => p.q.formato === 'CE').map(p => ({ ...p, c: certezaDa(p.t) })), palpites = itensCE.filter(p => p.t.correta === null && (p.c[1] === 'C' || p.c[1] === 'E')), ganho = palpites.reduce((x, p) => x + (p.c[1] === p.q.gabarito ? 1 : -1), 0), seguros = pares.filter(p => p.t.correta === false && certezaDa(p.t)[0] === 1).length, ritmos = s.tipo === 'simulado' && s.formato === 'misto' ? [] : ritmoDe(pares.map(p => ({ formato: p.q.formato, tempo_seg: p.t.tempo_seg })));
   el.innerHTML = h`
-    <div class="cab"><div><h1>${s.tipo === 'simulado' ? `Resultado do ${s.bloco_id?.startsWith('mini-') ? 'mini-simulado' : 'simulado'}` : s.tipo === 'revisao' ? 'Revisão concluída' : 'Bloco concluído'}</h1><p class="fraco menor">${plural(c.itens, 'questão', 'questões')} em ${tempo(segs)}</p></div></div>
+    <div class="cab"><div><h1>${s.tipo === 'simulado' ? `Resultado do ${s.bloco_id?.startsWith('mini-') ? 'mini-simulado' : 'simulado'}` : s.tipo === 'revisao' || s.bloco_id?.startsWith('frageis-') ? 'Revisão concluída' : 'Bloco concluído'}</h1><p class="fraco menor">${plural(c.itens, 'questão', 'questões')} em ${tempo(segs)}</p></div></div>
     <section class="folha"><div class="placar">
       <div><b class="n">${pct(c.taxa)}</b><span>de acerto</span></div><div><b class="n">${c.certos}</b><span>certas</span></div><div><b class="n">${c.errados}</b><span>erradas</span></div>
       ${ce && h`<div><b class="n">${c.brancos}</b><span>em branco (${pct(c.taxaBranco)})</span></div><div><b class="n">${c.liquido > 0 ? '+' : ''}${c.liquido}</b><span>nota líquida</span></div>`}</div>
       <div class="trilho" aria-hidden="true">${pares.map(p => h`<i class="${p.t.correta === null ? 'vago' : p.t.correta ? 'sim' : 'nao'}"></i>`)}</div>
       ${palpites.length > 0 && h`<p class="fraco menor">${ganho > 0 ? `Marcando os seus palpites, o que ficou em branco daria ${plural(ganho, 'ponto', 'pontos')} a mais.` : ganho < 0 ? `O branco poupou ${plural(-ganho, 'ponto', 'pontos')}: os seus palpites erravam mais do que acertavam.` : 'Nos itens em branco, os seus palpites acertariam tanto quanto errariam.'}</p>`}
-      ${seguros > 0 && s.tipo !== 'revisao' && h`<p class="fraco menor">${plural(seguros, 'erro com certeza', 'erros com certeza')}: ${seguros === 1 ? 'vai' : 'vão'} na frente na revisão.</p>`}</section>
+      ${seguros > 0 && s.tipo !== 'revisao' && h`<p class="fraco menor">${plural(seguros, 'erro com certeza', 'erros com certeza')}: ${seguros === 1 ? 'vai' : 'vão'} na frente na revisão.</p>`}
+      ${ritmos.map(r => h`<p class="fraco menor">Ritmo${ritmos.length > 1 ? r.formato === 'CE' ? ' em Certo ou Errado' : ' em A a E' : ''}: <strong>${minSeg(r.media)}</strong> por ${r.formato === 'CE' ? 'item' : 'questão'}. ${r.formato === 'CE' ? 'A prova da ANPD dá' : 'A prova do BACEN dá'} cerca de ${minSeg(r.prova)}.</p>`)}</section>
     ${nota && h`<section class="folha"><h2>${conc.nome}: mínimos do edital</h2><table><thead><tr><th>Parte</th><th class="n">Nota</th><th class="n">Mínimo</th><th></th></tr></thead><tbody>
       ${nota.partes.filter(p => p.itens).map(p => h`<tr><td>${p.nome}</td><td class="n">${num(p.nota)} de ${p.itens}</td><td class="n">${num(p.minimo)}</td><td>${p.passou ? 'passou' : 'não passou'}</td></tr>`)}
       ${nota.minimoTotal > 0 && h`<tr><td><strong>Total</strong></td><td class="n">${num(nota.total)}</td><td class="n">${num(nota.minimoTotal)}</td><td>${nota.total >= nota.minimoTotal ? 'passou' : 'não passou'}</td></tr>`}</tbody></table>
       ${nota.itens < conc.partes.reduce((x, p) => x + p.itens, 0) && h`<p class="mini">Simulado menor que a prova: os mínimos foram reduzidos na mesma proporção. Com poucas questões a sorte pesa: o semáforo junta este resultado com as suas outras respostas.</p>`}<a class="bt pequeno" href="#/desempenho">Ver o semáforo</a></section>`}
     ${ler.length > 0 && h`<section class="folha"><h2>${c.taxa < .7 ? 'Leia antes de seguir' : 'Para tirar a dúvida'}</h2>${c.taxa < .7 && h`<p class="fraco menor">Você ficou abaixo de 70%. Estes são os pontos que mais pesaram.</p>`}
-      <div class="pilha">${ler.map(x => h`<button type="button" class="bt ${c.taxa < .7 ? 'ler' : ''}" style="width:100%;justify-content:flex-start" data-acao="ler-ref" data-doc="${x.doc}" data-ancora="${x.ancora}">${icone('ler')}<span class="cresce" style="text-align:left">${c.taxa < .7 ? 'Ler agora: ' : ''}${rotuloLeitura(x)}</span>${x.n > 1 && h`<span class="mini">${x.n} questões</span>`}</button>`)}</div></section>`}
+      <div class="pilha">${ler.map(x => h`<button type="button" class="bt ${c.taxa < .7 ? 'ler' : ''}" style="width:100%;justify-content:flex-start" data-acao="ler-ref" data-doc="${x.doc}" data-ancora="${x.ancora}" data-trecho="${x.trecho || ''}">${icone('ler')}<span class="cresce" style="text-align:left">${c.taxa < .7 ? 'Ler agora: ' : ''}${rotuloLeitura(x)}${x.trecho && h`<small>${nomeTopico(x.doc.slice(6) + '/' + x.ancora)}</small>`}</span>${x.n > 1 && h`<span class="mini">${x.n} questões</span>`}</button>`)}</div></section>`}
     ${ruins.length > 0 && h`<section class="folha"><h2>Erradas e em branco</h2><div class="mapa">${pares.map((p, i) => p.t.correta === true ? '' : h`<button type="button" class="nao" data-acao="rever" data-i="${s.questoes.indexOf(p.q.id)}" aria-label="Rever questão ${i + 1}">${i + 1}</button>`)}</div></section>`}
     <div class="acoes"><div class="dupla"><a class="bt cheio" href="#/hoje">Voltar para hoje</a></div></div>`.s;
   if (!s.encerrada_em && s.tipo !== 'simulado' && r.every(Boolean)) encerrarSessao(s);
@@ -175,13 +189,13 @@ async function dar(letra, palpite = null) {
   const s = sessao(), q = questao();
   if (respostasDa(s)[v.i] || v.gravando) return;
   if (!letra && !palpite && q.formato === 'CE' && ajustes().palpite) { v.perguntando = true; v.perguntou = Date.now(); pintar(); document.getElementById('palpite').focus({ preventScroll: true }); return; }
-  v.gravando = true; const ce = q.formato === 'CE';
-  await responder({ sessao: s, questao: q, resposta: letra || null, chute: !!letra && (ce ? v.nivel === 3 : v.chute), nivel: ce && letra ? v.nivel : null, palpite, tempo_seg: Math.min(1800, Math.round((Date.now() - v.desde) / 1000)) });
+  v.gravando = true;
+  await responder({ sessao: s, questao: q, resposta: letra || null, chute: !!letra && v.nivel === 3, nivel: letra ? v.nivel : null, palpite, tempo_seg: Math.min(1800, Math.round(passou())) });
   v.gravando = false;
   desenhar();
   document.querySelector('.retorno')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-function ir(i) { if (Q.mapa.get(sessao().questoes[i])?.topico !== questao()?.topico) fecharLeitura(); Object.assign(v, { i, escolha: null, chute: false, nivel: v.rascunho?.certeza?.[sessao().questoes[i]] || 1, perguntando: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); (document.getElementById('palpite') || document.getElementById('tela')).focus({ preventScroll: true }); }
+function ir(i) { if (Q.mapa.get(sessao().questoes[i])?.topico !== questao()?.topico) fecharLeitura(); Object.assign(v, { i, escolha: null, nivel: v.rascunho?.certeza?.[sessao().questoes[i]] || 1, perguntando: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); (document.getElementById('palpite') || document.getElementById('tela')).focus({ preventScroll: true }); }
 /** A próxima sem resposta depois desta; se não houver, a primeira que ficou para trás. Com um assunto escolhido, as dele primeiro. */
 function seguir() {
   const s = sessao(), r = respostasDa(s), livre = k => !r[k] && k !== v.i && Q.mapa.has(s.questoes[k]), proxima = serve => { const i = s.questoes.findIndex((_, k) => k > v.i && livre(k) && serve(k)); return i >= 0 ? i : s.questoes.findIndex((_, k) => livre(k) && serve(k)); };
@@ -230,6 +244,7 @@ export const acoes = {
     if (v.rascunho) { if (!tem && v.rascunho.respostas[q.id] === L) v.rascunho.respostas[q.id] = null; guardarRascunho(v.id, v.rascunho); }
     pintar();
   },
+  'limpar-riscos'() { const r = riscadas(); delete r[questao().id]; if (v.rascunho) guardarRascunho(v.id, v.rascunho); pintar(); document.getElementById('tela').focus({ preventScroll: true }); },
   nivel(b) { v.nivel = +b.dataset.n; if (v.rascunho) { (v.rascunho.certeza ||= {})[questao().id] = v.nivel; guardarRascunho(v.id, v.rascunho); } pintar(); if (b instanceof Element) document.querySelector(`.nivel [data-n="${v.nivel}"]`)?.focus({ preventScroll: true }); },
   palpite(b, ev) {
     if (v.gravando || duplo(ev)) return; if (!v.rascunho) return dar('', b.dataset.letra);
@@ -241,9 +256,10 @@ export const acoes = {
   marcar(b, ev) { if (duplo(ev)) return; const q = questao(); if (b.dataset.letra) (v.rascunho.certeza ||= {})[q.id] = v.nivel; v.rascunho.respostas[q.id] = b.dataset.letra || null; (v.rascunho.vistas ||= {})[q.id] = 1; guardarRascunho(v.id, v.rascunho); v.i < sessao().questoes.length - 1 ? ir(v.i + 1) : desenhar(); },
   responder: b => dar(b.dataset.letra),
   seguir, proxima: () => ir(v.i + 1), anterior: () => ir(v.i - 1),
-  ler() { const [r] = leituraDe(questao()); abrirLeitura(r.doc, r.ancora); },
-  'ler-ref': b => abrirLeitura(b.dataset.doc, b.dataset.ancora),
+  ler() { const r = leituraDaQuestao(questao()); abrirLeitura(r.doc, r.ancora, r); },
+  'ler-ref': b => abrirLeitura(b.dataset.doc, b.dataset.ancora, { trecho: b.dataset.trecho }),
   explicar() { const e = explicacaoDe(questao().topico); abrirLeitura(e.doc, e.ancora); },
+  ritmo() { localStorage.setItem('ritmo', mostraTempo() ? '0' : '1'); document.querySelector('.ritmo').outerHTML = tempoDaQuestao(respostasDa(sessao())[v.i]).s; document.querySelector('.ritmo').focus({ preventScroll: true }); },
   async perguntar() {
     const text = perguntaPronta(questao(), respostasDa(sessao())[v.i]);
     // no celular abre a lista de apps (Claude, ChatGPT, Gemini…); no computador copia
@@ -251,7 +267,6 @@ export const acoes = {
     await navigator.clipboard.writeText(text).then(() => aviso('Copiado. Cole no Claude, no ChatGPT ou no Gemini.', { tempo: 5000 }), () => aviso('O navegador não deixou copiar.'));
   },
   motivo(b) { const e = E.erros.get(questao().id); editarErro(e.id, { motivo: e.motivo === b.dataset.m ? null : b.dataset.m }); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && e.motivo !== b.dataset.m)); },
-  async guardar(b) { await mandarParaCaderno(questao()); b.replaceWith(Object.assign(document.createElement('p'), { className: 'menor fraco', textContent: 'Está no caderno de erros.' })); },
   rever(b) { v.revendo = true; ir(+b.dataset.i); },
   mapa() {
     const s = sessao(), d = document.getElementById('menu');
@@ -272,7 +287,6 @@ export const acoes = {
   fechar() { location.hash = eSimulado(sessao()) ? '#/simulados' : '#/hoje'; },
 };
 export const mudancas = {
-  chute(el) { v.chute = el.checked; },
   regra(el) { editarErro(questao().id, { regra: el.value.trim() || null }); },
 };
 document.addEventListener('pointerdown', () => { if (v) v.tab = false; }, true);   // voltou ao mouse ou ao dedo: o Enter volta a ser "seguir"

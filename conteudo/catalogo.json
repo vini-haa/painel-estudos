@@ -288,9 +288,70 @@
     "redacao-oficial": "Redação oficial"
    },
    "explicadas": [
+    "interpretacao",
+    "coesao",
+    "classes-verbos",
     "sintaxe",
-    "pontuacao"
-   ]
+    "pontuacao",
+    "concordancia-regencia"
+   ],
+   "novas": {
+    "interpretacao": {
+     "exemplo": "Exemplo",
+     "comando": "O que o item pede",
+     "extrapola": "O item acrescenta algo?",
+     "inverte": "O item inverte o texto?",
+     "ideia": "Ideia central, função e intenção",
+     "tipo": "Tipo de texto e gênero",
+     "narrador": "Quem conta a história",
+     "figuras": "Figuras, ironia e sentido",
+     "raciocinio": "Raciocínio e argumento"
+    },
+    "coesao": {
+     "exemplo": "Exemplo",
+     "retomada": "O que a palavra retoma",
+     "pronomes": "Pronomes que voltam a um nome",
+     "reescrita": "Repetir sem repetir",
+     "soma": "Soma, oposição, concessão e escolha",
+     "causa": "Causa, consequência e conclusão",
+     "varios": "Palavras de vários sentidos"
+    },
+    "classes-verbos": {
+     "exemplo": "Exemplo",
+     "classes": "A mesma palavra, outro papel",
+     "estado": "Estado: verbo e adjetivo",
+     "substantivo": "Substantivo que vem de outra palavra",
+     "tempos": "Tempos do passado",
+     "modos": "Modo: fato, dúvida e ordem",
+     "locucao": "Locução verbal"
+    },
+    "sintaxe": {
+     "exemplo": "Exemplo",
+     "verbo": "Quem faz o quê com o verbo",
+     "nominal": "Adjunto ou complemento nominal?",
+     "acessorios": "Aposto, vocativo e adjunto adverbial",
+     "relativo": "Conjunção ou relativo? A vírgula",
+     "periodo": "Orações, períodos e reduzidas",
+     "valores": "O sentido da conjunção"
+    },
+    "pontuacao": {
+     "exemplo": "Exemplo",
+     "blocos": "Quando a vírgula entra?",
+     "explicativa": "Explicar ou restringir",
+     "lista": "Listas e a vírgula antes do \"e\"",
+     "sujeitos": "Vírgula antes do \"e\" fora da lista",
+     "sinais": "Outros sinais"
+    },
+    "concordancia-regencia": {
+     "exemplo": "Exemplo",
+     "nucleo": "Com quem o verbo concorda?",
+     "relativo": "O verbo depois do \"que\"",
+     "partitivo": "Partitivo e concordância de ideia",
+     "nominal": "Adjetivo, advérbio e palavras invariáveis",
+     "verbos": "Regência do verbo",
+     "nomes": "Regência do nome"
+    }
+   }
   },
   {
    "id": "ficha-ingles",
@@ -298,9 +359,33 @@
    "sigla": "Inglês",
    "partes": {
     "interpretacao-textos": "Interpretação de textos em inglês",
-    "vocabulario-gramatica": "Vocabulário e gramática no texto"
+    "vocabulario-gramatica": "Vocabulário e gramática em inglês"
    },
-   "explicadas": []
+   "explicadas": [
+    "interpretacao-textos",
+    "vocabulario-gramatica"
+   ],
+   "novas": {
+    "interpretacao-textos": {
+     "exemplo": "Exemplo",
+     "pedido": "O que o enunciado pede",
+     "busca": "Onde procurar",
+     "isca": "Como o item errado é montado",
+     "vf": "Verdadeiro ou falso em sequência",
+     "intencao": "Título, tom e tipo de texto",
+     "figurado": "Tirinhas, cartuns e imagens figuradas"
+    },
+    "vocabulario-gramatica": {
+     "exemplo": "Exemplo",
+     "conectores": "Conectores: a ideia entre duas frases",
+     "referencia": "Pronomes: a quem eles se referem",
+     "sinonimo": "Sinônimo pelo contexto",
+     "expressoes": "Expressões e verbos com partícula",
+     "modais": "Verbos modais",
+     "classe": "A mesma palavra, outra classe",
+     "afixos": "Prefixos, sufixos e oposto"
+    }
+   }
   },
   {
    "id": "ficha-raciocinio-logico",
@@ -313,7 +398,30 @@
     "situacoes-logicas": "Relações arbitrárias, sequências e deduções",
     "geometria-graficos": "Geometria, plano cartesiano, gráficos e tabelas"
    },
-   "explicadas": []
+   "explicadas": [
+    "proposicoes",
+    "conjuntos-contagem"
+   ],
+   "novas": {
+    "proposicoes": {
+     "exemplo": "Exemplo",
+     "conectivos": "Conectivos e tabelas-verdade",
+     "condicional": "O se-então",
+     "negacao": "Como negar",
+     "quantificadores": "Todo, algum e nenhum",
+     "valores": "Achar os valores",
+     "argumentos": "Premissas e conclusão"
+    },
+    "conjuntos-contagem": {
+     "exemplo": "Exemplo",
+     "multiplicativo": "Etapas que se multiplicam",
+     "permutacao": "Filas, anagramas e mesas",
+     "ordem": "Escolher: a ordem importa?",
+     "conjuntos": "Dois conjuntos que se cruzam",
+     "probabilidade": "Probabilidade",
+     "eventos": "Independentes e exclusivos"
+    }
+   }
   },
   {
    "id": "ficha-estatistica",
@@ -340,7 +448,27 @@
     "sobrevivencia",
     "inferencia-causal",
     "reamostragem-extremos"
-   ]
+   ],
+   "novas": {
+    "descritiva": {
+     "exemplo": "Exemplo",
+     "variaveis": "Tipos de variável",
+     "centro": "Onde fica o centro",
+     "dispersao": "Quanto se espalha",
+     "forma": "Que forma tem",
+     "escala": "Somar e multiplicar",
+     "boxplot": "Quartis e boxplot"
+    },
+    "probabilidade": {
+     "exemplo": "Exemplo",
+     "uniao": "União: somar sem contar duas vezes",
+     "condicional": "Condicional: quando você já sabe algo",
+     "independencia": "Independentes ou exclusivos?",
+     "bayes": "Bayes: inverter a pergunta",
+     "conjunta": "Tabela conjunta: média, variância e covariância",
+     "contagem": "Contagem, odds e repetição"
+    }
+   }
   },
   {
    "id": "ficha-programacao",
@@ -373,8 +501,40 @@
    },
    "explicadas": [
     "sql-consultas",
+    "sql-avancado",
+    "sql-ddl-dml",
     "modelagem-dimensional"
-   ]
+   ],
+   "novas": {
+    "sql-consultas": {
+     "exemplo": "Exemplo",
+     "basico": "O mínimo de uma consulta",
+     "ordem": "A ordem em que o banco trabalha",
+     "agregacao": "Agrupar e somar",
+     "nulos": "NULL é o desconhecido",
+     "juncoes": "Junções: quem fica de fora?",
+     "empilhar": "Empilhar resultados com UNION"
+    },
+    "sql-avancado": {
+     "exemplo": "Exemplo",
+     "janela": "Janela: calcular sem juntar",
+     "ranking": "Ranking e empate",
+     "cte": "CTE: dar nome a uma consulta",
+     "subconsulta": "Subconsulta: um SELECT dentro de outro",
+     "existe": "EXISTS: há alguma linha?",
+     "todos": "Todos e o que falta"
+    },
+    "sql-ddl-dml": {
+     "exemplo": "Exemplo",
+     "grupos": "DDL, DML, DCL: quem mexe em quê",
+     "apagar": "Apagar: três níveis",
+     "alterar": "Alterar a tabela",
+     "chaves": "Chaves e restrições",
+     "permissao": "Permissões",
+     "gatilhos": "Gatilhos e rotinas",
+     "visoes": "Visões e tabelas temporárias"
+    }
+   }
   },
   {
    "id": "ficha-arquitetura-dados",
@@ -451,7 +611,28 @@
     "anpd",
     "eca-digital",
     "marco-civil"
-   ]
+   ],
+   "novas": {
+    "lgpd-conceitos": {
+     "exemplo": "Exemplo",
+     "vale": "A lei vale aqui?",
+     "fora": "O que fica de fora",
+     "papeis": "Quem é quem",
+     "tipos": "Dado pessoal e dado sensível",
+     "anonimo": "Anonimizado ou pseudonimizado",
+     "fundamentos": "Fundamentos: por que a lei existe",
+     "principios": "Princípios: como tratar"
+    },
+    "lgpd-bases-legais": {
+     "exemplo": "Exemplo",
+     "bases": "Quais são as dez bases?",
+     "donos": "Três bases que têm dono",
+     "consentimento": "O consentimento, passo a passo",
+     "revogacao": "Desistir do consentimento",
+     "dispensa": "Dispensa do consentimento e compartilhamento",
+     "legitimo": "Legítimo interesse"
+    }
+   }
   },
   {
    "id": "ficha-direito-administrativo",

@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { conferirFicha, eFichaNova, ETIQUETAS, partesDaFicha } from './ficha.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), ler = p => readFileSync(join(RAIZ, p), 'utf8'), json = p => JSON.parse(ler(p)), ha = p => existsSync(join(RAIZ, p));
 export const resumo = t => createHash('sha256').update(t).digest('hex').slice(0, 12);
@@ -150,7 +151,7 @@ export function validarComentario(q, ctx) {
 
 // ---------- e) explicações passo a passo: ferramentas/explicacoes/<disciplina>.<assunto>.md ----------
 const ENCHE = /(?<!\p{L})(?:é importante (?:ressaltar|destacar|notar|lembrar)|vale (?:ressaltar|destacar|lembrar|a pena)|cabe (?:ressaltar|destacar)|em suma|em resumo|dito isso|nesse sentido|vamos lá|mergulh\w+|desvend\w+|crucial|fundamental para o sucesso|no mundo (?:de hoje|atual))(?!\p{L})/iu;
-const chaves = (t, n = 12) => { const w = semCodigo(t).toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim().split(' '), l = []; for (let i = 0; i + n <= w.length; i++) l.push(w.slice(i, i + n).join(' ')); return l; };
+export const chaves = (t, n = 12) => { const w = semCodigo(t).toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim().split(' '), l = []; for (let i = 0; i + n <= w.length; i++) l.push(w.slice(i, i + n).join(' ')); return l; };
 /** Trechos de 12 palavras das questões do banco privado, para não irem parar no site. O que é texto de lei pode. */
 export function trechosPrivados() {
   const l = questoes(); if (!l) return null; const leis = new Set(readdirSync(join(RAIZ, 'conteudo/leis')).flatMap(f => json('conteudo/leis/' + f).itens.flatMap(i => chaves(i.texto || ''))));
@@ -165,6 +166,34 @@ export function larguraDaTabela(linhas) {
   return Math.round(cel(cab).reduce((s, c, i) => s + Math.max(px(c, 6.9), ...corpo.map(l => px(cel(l)[i] || '', 8))) + 12, 0));
 }
 
+const ETIQUETA = new RegExp(`^(- )?\\[(?:${ETIQUETAS.join('|')})\\] `);   // "[Regra] texto" na ficha nova
+/** O que vale para todo texto de leitura: frase inteira, parágrafo curto, tabela e código que cabem no celular, artigo que existe, nada copiado de prova. */
+function regrasDeTexto(explica, resumo, t, ctx, poe, nova = false) {
+  // cada parágrafo e item inteiro
+  const semBlocos = (explica + '\n\n' + (resumo || '')).replace(/```[\s\S]*?```/g, '').split('\n');
+  semBlocos.forEach((l, i) => {
+    l = l.trim().replace(ETIQUETA, '$1'); if (!l || /^(###|\||\?>)/.test(l)) return; const item = /^- /.test(l), x = l.replace(/^- /, ''), so = /^\*\*[^*]+\*\*$|^`[^`]+`$/.test(x);   // rótulo sozinho na linha
+    if (so) return; const seguinte = semBlocos.slice(i + 1).find(y => y.trim()) || ''; if (/:$/.test(x) && !item) { cortado(x.slice(0, -1) + '.').forEach(y => poe('cortado', y)); return; }
+    cortado(/;$/.test(x) && item && /^- /.test(seguinte.trim()) ? x.slice(0, -1) + '.' : x).forEach(y => poe('cortado', y));
+  });
+  // "\\frac" gravado por um script sem cuidado vira um caractere invisível e "rac" na tela
+  for (const m of (explica + (resumo || '')).matchAll(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g)) poe('forma', `caractere invisível no texto: "…${(explica + (resumo || '')).slice(Math.max(0, m.index - 25), m.index)}"`);
+  // denso: parágrafo e frase longos cansam no celular; número solto não precisa de fórmula
+  for (const l of semBlocos.map(l => l.trim()).filter(l => l && !/^(###|\||\?>)/.test(l))) { const x = semCodigo(l.replace(ETIQUETA, '$1').replace(/^- /, '')).trim(), np = x.split(/\s+/).length; if (np > 55) poe('denso', `parágrafo com ${np} palavras (máximo 55), divida: "${x.slice(0, 50)}…"`); for (const f of x.split(/(?<=[.!?])\s+/)) { const nf = f.split(/\s+/).length; if (nf > 30) poe('denso', `frase com ${nf} palavras (máximo 30): "${f.slice(0, 50)}…"`); } }
+  const soltos = (explica + (resumo || '')).match(/(?<![RS])\$-?\d[\d{},.\\%\s]*\$/g) || []; if (soltos.length > 3) poe('denso', `${soltos.length} números soltos em fórmula (${soltos.slice(0, 3).join(', ')}…): escreva como texto comum e use $…$ só em conta com símbolo ou fração`);
+  for (const l of semBlocos.filter(l => /^\|/.test(l.trim()) && !/^\|[\s:|-]+\|$/.test(l.trim()))) for (const c of l.trim().slice(1, -1).split(/(?<!\\)\|/)) { const x = c.trim(); if ((x.match(/\*\*/g) || []).length % 2 || (x.match(/`/g) || []).length % 2) poe('cortado', `célula com marcação sem fechar: ${x}`); if (new RegExp(`(?:^|\\s)(?:${LIGA})$`, 'u').test(x) && !/^(?:e|o|ou|que)$/i.test(x)) poe('cortado', `célula cortada: ${x}`); }
+  // o que o app não mostra direito
+  const fora = explica + '\n' + (resumo || ''), corpo = fora.replace(/```[\s\S]*?```/g, '\n');
+  if ((nova ? /^#{1,2} |^#{5,} /m : /^#{1,2} |^#{4,} /m).test(corpo)) poe('forma', nova ? 'títulos só com ### e ####' : 'títulos só com ###'); if (/^\s*\d+[.)] /m.test(corpo)) poe('forma', 'lista numerada não é suportada: use "- " ou títulos "### 1. …"'); if (/<\/?[a-z][^>]*>/i.test(semCodigo(corpo))) poe('forma', 'sem HTML'); if (/!\[|\]\(https?:|https?:\/\//.test(corpo)) poe('forma', 'sem imagem nem link externo'); if (/\p{Extended_Pictographic}/u.test(corpo.replace(/[©®™]/g, ''))) poe('forma', 'sem emoji'); if (/^(?:---|\*\*\*)$/m.test(corpo)) poe('forma', 'sem linha divisória');
+  if (/^####? .+\n(?!\n)/m.test(fora)) poe('forma', 'deixe uma linha em branco depois de cada título');
+  for (const b of corpo.split(/\n{2,}/).map(b => b.split('\n').filter(l => /^\|/.test(l.trim()))).filter(b => b.length)) { const c = b.map(l => l.trim().split(/(?<!\\)\|/).length - 2); if (new Set(c).size > 1) poe('forma', `tabela com número diferente de colunas: ${b[0].slice(0, 60)}`); if (c[0] > 5) poe('forma', `tabela com ${c[0]} colunas não cabe no celular (máximo 5)`); if (!/^\|[\s:|-]+\|$/.test(b[1]?.trim() || '')) poe('forma', `tabela sem a linha de traços: ${b[0].slice(0, 60)}`); else { const px = larguraDaTabela(b); if (px > 298) poe('forma', `tabela larga demais para o celular (uns ${px} px, cabem 298): "${b[0].slice(0, 50)}". Use palavras mais curtas, menos colunas ou troque linhas por colunas`); } }
+  for (const m of fora.matchAll(/```([a-z]*)\n([\s\S]*?)```/g)) { if (!['sql', 'python', 'r', ''].includes(m[1])) poe('forma', `linguagem de código não suportada: ${m[1]}`); const longa = m[2].split('\n').find(l => l.length > 31); if (longa) poe('forma', `linha de código com ${longa.length} caracteres (máximo 31, para caber no celular): ${longa.trim().slice(0, 50)}`); }
+  const enche = corpo.match(ENCHE); if (enche) poe('estilo', `frase de enchimento: "${enche[0]}"`);
+  if ((fora.match(/```/g) || []).length % 2) poe('cortado', 'bloco de código sem fechar');
+  // leis e cópia de questão
+  referencias(fora, t.leitura && ctx.leis.has(t.leitura.doc) ? [t.leitura.doc] : [], ctx).forEach(x => poe('referencia', x));
+  if (ctx.privados) { const copia = chaves(fora).find(c => ctx.privados.has(c)); if (copia) poe('copia', `trecho igual ao da questão ${ctx.privados.get(copia)}: "${copia}"`); }
+}
 export function validarExplicacao(assunto, texto, ctx) {
   const a = [], poe = (regra, msg) => a.push({ id: assunto, regra, msg }), t = ctx.topicos.get(assunto); if (!t) return [{ id: assunto, regra: 'forma', msg: 'assunto não existe na taxonomia' }];
   const { explica, resumo } = partesDaExplicacao(texto), temFicha = ha(`ferramentas/fichas/${t.disciplina}.md`) && new RegExp(`^## ${t.id} \\|`, 'm').test(ler(`ferramentas/fichas/${t.disciplina}.md`));
@@ -180,30 +209,22 @@ export function validarExplicacao(assunto, texto, ctx) {
   const banca = secao('O que a banca troca').split('\n').filter(l => /^\|/.test(l)); if (titulos.includes('O que a banca troca')) { if (!/^\| É errado dizer que… \| Na verdade \|$/.test(banca[0] || '')) poe('forma', 'a tabela das pegadinhas começa com "| É errado dizer que… | Na verdade |"'); if (banca.length < 6) poe('forma', `${Math.max(0, banca.length - 2)} pegadinhas: o mínimo é 4`); }
   const teste = secao('Teste-se').split('\n').filter(l => l.startsWith('?>')); if (titulos.includes('Teste-se') && teste.length < 3) poe('forma', `${teste.length} perguntas no Teste-se: o mínimo é 3`);
   for (const l of teste) { const m = l.match(/^\?> (.+) :: (.+)$/); if (!m) { poe('forma', `pergunta fora do formato "?> pergunta :: resposta": ${l.slice(0, 60)}`); continue; } if (!/\?["”]?$/.test(m[1].trim())) poe('cortado', `a pergunta não termina em "?": ${m[1].slice(-50)}`); if (m[2].length < 25) poe('generico', `resposta curta demais: ${m[2]}`); cortado(m[2]).forEach(x => poe('cortado', `resposta do Teste-se: ${x}`)); }
-  // cada parágrafo e item inteiro
-  const semBlocos = (explica + '\n\n' + (resumo || '')).replace(/```[\s\S]*?```/g, '').split('\n');
-  semBlocos.forEach((l, i) => {
-    l = l.trim(); if (!l || /^(###|\||\?>)/.test(l)) return; const item = /^- /.test(l), x = l.replace(/^- /, ''), so = /^\*\*[^*]+\*\*$|^`[^`]+`$/.test(x);   // rótulo sozinho na linha
-    if (so) return; const seguinte = semBlocos.slice(i + 1).find(y => y.trim()) || ''; if (/:$/.test(x) && !item) { cortado(x.slice(0, -1) + '.').forEach(y => poe('cortado', y)); return; }
-    cortado(/;$/.test(x) && item && /^- /.test(seguinte.trim()) ? x.slice(0, -1) + '.' : x).forEach(y => poe('cortado', y));
-  });
-  // denso: parágrafo e frase longos cansam no celular; número solto não precisa de fórmula
-  for (const l of semBlocos.map(l => l.trim()).filter(l => l && !/^(###|\||\?>)/.test(l))) { const x = semCodigo(l.replace(/^- /, '')).trim(), np = x.split(/\s+/).length; if (np > 55) poe('denso', `parágrafo com ${np} palavras (máximo 55), divida: "${x.slice(0, 50)}…"`); for (const f of x.split(/(?<=[.!?])\s+/)) { const nf = f.split(/\s+/).length; if (nf > 30) poe('denso', `frase com ${nf} palavras (máximo 30): "${f.slice(0, 50)}…"`); } }
-  const soltos = (explica + (resumo || '')).match(/(?<![RS])\$-?\d[\d{},.\\%\s]*\$/g) || []; if (soltos.length > 3) poe('denso', `${soltos.length} números soltos em fórmula (${soltos.slice(0, 3).join(', ')}…): escreva como texto comum e use $…$ só em conta com símbolo ou fração`);
-  for (const l of semBlocos.filter(l => /^\|/.test(l.trim()) && !/^\|[\s:|-]+\|$/.test(l.trim()))) for (const c of l.trim().slice(1, -1).split(/(?<!\\)\|/)) { const x = c.trim(); if ((x.match(/\*\*/g) || []).length % 2 || (x.match(/`/g) || []).length % 2) poe('cortado', `célula com marcação sem fechar: ${x}`); if (new RegExp(`(?:^|\\s)(?:${LIGA})$`, 'u').test(x) && !/^(?:e|o|ou|que)$/i.test(x)) poe('cortado', `célula cortada: ${x}`); }
-  // o que o app não mostra direito
-  const fora = explica + '\n' + (resumo || ''), corpo = fora.replace(/```[\s\S]*?```/g, '\n');
-  if (/^#{1,2} |^#{4,} /m.test(corpo)) poe('forma', 'títulos só com ###'); if (/^\s*\d+[.)] /m.test(corpo)) poe('forma', 'lista numerada não é suportada: use "- " ou títulos "### 1. …"'); if (/<\/?[a-z][^>]*>/i.test(semCodigo(corpo))) poe('forma', 'sem HTML'); if (/!\[|\]\(https?:|https?:\/\//.test(corpo)) poe('forma', 'sem imagem nem link externo'); if (/\p{Extended_Pictographic}/u.test(corpo.replace(/[©®™]/g, ''))) poe('forma', 'sem emoji'); if (/^(?:---|\*\*\*)$/m.test(corpo)) poe('forma', 'sem linha divisória');
-  if (/^### .+\n(?!\n)/m.test(fora)) poe('forma', 'deixe uma linha em branco depois de cada título');
-  for (const b of corpo.split(/\n{2,}/).map(b => b.split('\n').filter(l => /^\|/.test(l.trim()))).filter(b => b.length)) { const c = b.map(l => l.trim().split(/(?<!\\)\|/).length - 2); if (new Set(c).size > 1) poe('forma', `tabela com número diferente de colunas: ${b[0].slice(0, 60)}`); if (c[0] > 5) poe('forma', `tabela com ${c[0]} colunas não cabe no celular (máximo 5)`); if (!/^\|[\s:|-]+\|$/.test(b[1]?.trim() || '')) poe('forma', `tabela sem a linha de traços: ${b[0].slice(0, 60)}`); else { const px = larguraDaTabela(b); if (px > 298) poe('forma', `tabela larga demais para o celular (uns ${px} px, cabem 298): "${b[0].slice(0, 50)}". Use palavras mais curtas, menos colunas ou troque linhas por colunas`); } }
-  for (const m of fora.matchAll(/```([a-z]*)\n([\s\S]*?)```/g)) { if (!['sql', 'python', 'r', ''].includes(m[1])) poe('forma', `linguagem de código não suportada: ${m[1]}`); const longa = m[2].split('\n').find(l => l.length > 31); if (longa) poe('forma', `linha de código com ${longa.length} caracteres (máximo 31, para caber no celular): ${longa.trim().slice(0, 50)}`); }
-  const enche = corpo.match(ENCHE); if (enche) poe('estilo', `frase de enchimento: "${enche[0]}"`);
-  if ((fora.match(/```/g) || []).length % 2) poe('cortado', 'bloco de código sem fechar');
-  // leis e cópia de questão
-  referencias(fora, t.leitura && ctx.leis.has(t.leitura.doc) ? [t.leitura.doc] : [], ctx).forEach(x => poe('referencia', x));
-  if (ctx.privados) { const copia = chaves(fora).find(c => ctx.privados.has(c)); if (copia) poe('copia', `trecho igual ao da questão ${ctx.privados.get(copia)}: "${copia}"`); }
+  regrasDeTexto(explica, resumo, t, ctx, poe);
   return a;
 }
+/** Ficha em dois níveis (ferramentas/guia-ficha.md): limites do topo, partes obrigatórias e as regras de todo texto. */
+export function validarFicha(assunto, texto, ctx) {
+  const a = [], poe = (regra, msg) => a.push({ id: assunto, regra, msg }), t = ctx.topicos.get(assunto); if (!t) return [{ id: assunto, regra: 'forma', msg: 'assunto não existe na taxonomia' }];
+  const { explica, resumo } = partesDaExplicacao(texto), f = partesDaFicha(texto), temFicha = ha(`ferramentas/fichas/${t.disciplina}.md`) && new RegExp(`^## ${t.id} \\|`, 'm').test(ler(`ferramentas/fichas/${t.disciplina}.md`));
+  conferirFicha(f).forEach(e => poe('forma', e));
+  if (!temFicha && !resumo) poe('forma', 'este assunto não tem resumo em ferramentas/fichas: falta a seção final "### Resumo para revisar", com 4 a 8 itens'); if (temFicha && resumo) poe('forma', 'este assunto já tem resumo em ferramentas/fichas: tire o "### Resumo para revisar"');
+  for (const l of f.lei) if (!ctx.leis.get(l.doc)?.has(l.ancora)) poe('referencia', `Na lei: ${l.doc}/${l.ancora} não existe`);
+  for (const l of (f.teste || '').split('\n').filter(l => l.startsWith('?>'))) { const m = l.match(/^\?> (.+) :: (.+)$/); if (!m) { poe('forma', `pergunta fora do formato "?> pergunta :: resposta": ${l.slice(0, 60)}`); continue; } if (!/\?["”]?$/.test(m[1].trim())) poe('cortado', `a pergunta não termina em "?": ${m[1].slice(-50)}`); if (m[2].length < 25) poe('generico', `resposta curta demais: ${m[2]}`); cortado(m[2]).forEach(x => poe('cortado', `resposta do Teste-se: ${x}`)); }
+  regrasDeTexto(explica.replace(/^### Na lei\s*$[\s\S]*/m, '').trim(), resumo, t, ctx, poe, true);
+  return a;
+}
+/** Confere a explicação no formato em que ela está. */
+export const validarLeitura = (assunto, texto, ctx) => (eFichaNova(texto) ? validarFicha : validarExplicacao)(assunto, texto, ctx);
 export function explicacoes() { const P = 'ferramentas/explicacoes'; return ha(P) ? readdirSync(join(RAIZ, P)).filter(f => f.endsWith('.md')).map(f => { const [d, t] = f.slice(0, -3).split('.'); return { assunto: `${d}/${t}`, arquivo: `${P}/${f}`, texto: ler(`${P}/${f}`) }; }) : []; }
 
 function questoes() {
@@ -222,7 +243,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!oque || oque === 'explicacoes') {
     const l = explicacoes().filter(x => !assuntos.length || assuntos.includes(x.assunto)); ctx.privados = trechosPrivados();
     for (const a of assuntos) if (!l.some(x => x.assunto === a)) erros.push({ id: a, regra: 'forma', msg: `não há ferramentas/explicacoes/${a.replace('/', '.')}.md` });
-    for (const x of l) erros.push(...validarExplicacao(x.assunto, x.texto, ctx)); console.log(`${l.length} explicações conferidas`);
+    for (const x of l) erros.push(...validarLeitura(x.assunto, x.texto, ctx)); const novas = l.filter(x => eFichaNova(x.texto)).length; console.log(`${l.length} explicações conferidas${novas ? `, ${novas} na ficha de dois níveis` : ''}`);
   }
   if (opcao('json')) console.log(JSON.stringify({ erros, avisos })); else { const por = {}; for (const e of erros) (por[e.regra] ||= []).push(e); for (const [r, l] of Object.entries(por)) { console.log(`\n${r}: ${l.length}`); for (const e of l) console.log(`  ${e.id}: ${e.msg}`); } for (const a of avisos) console.log(`aviso: ${a.msg}`); }
   console.log(erros.length ? `\n${erros.length} erro(s)` : '\nsem erros'); process.exit(erros.length ? 1 : 0);

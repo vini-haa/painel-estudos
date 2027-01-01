@@ -1,7 +1,7 @@
 import { h, icone, plural, vazio, aviso, selo, manterFoco } from '../ui.js';
 import { resumo, formatar, formulas } from '../texto.js';
 import { E, ajustes, editarErro, criarErroManual, revisarManual, abrirSessao } from '../estado.js';
-import { C, Q, nomeTopico, nomeDisciplina, leituraDe, rotuloLeitura } from '../dados/conteudo.js';
+import { C, Q, nomeTopico, nomeDisciplina, leituraDaQuestao, rotuloLeitura } from '../dados/conteudo.js';
 import { fila, comecarRevisao, provas, hoje } from '../plano.js';
 import { situacaoDoErro } from '../regras/revisao.js';
 import { diaMes } from '../regras/datas.js';
@@ -43,14 +43,14 @@ function cartao({ e, s }) {
     ${abre && h`<div style="padding:4px 16px 16px" class="pilha">${q ? h`<div class="questao" style="font-size:1rem">${formatar(q.enunciado, { citar: true })}</div><p class="menor"><strong>Gabarito: ${q.formato === 'CE' ? (q.gabarito === 'C' ? 'Certo' : 'Errado') : h`${q.gabarito}) ${resumo(q.alternativas['ABCDE'.indexOf(q.gabarito)], 300)}`}</strong></p><div class="menor fraco">${formatar(q.comentario)}</div>` : ''}
       <div class="fichas">${ajustes().motivos.map(m => h`<button type="button" data-acao="motivo" data-id="${e.id}" data-m="${m}" aria-pressed="${e.motivo === m}">${m}</button>`)}</div>
       <label class="campo">A regra certa, com as suas palavras<textarea data-muda="regra" data-id="${e.id}">${e.regra || ''}</textarea></label>
-      <div class="linha solta">${q && h`<button type="button" class="bt pequeno ler" data-acao="ler" data-id="${q.id}">${icone('ler')}${rotuloLeitura(leituraDe(q)[0])}</button><button type="button" class="bt pequeno" data-acao="refazer" data-id="${q.id}">Refazer</button>`}<button type="button" class="bt pequeno perigo" data-acao="excluir" data-id="${e.id}">Tirar do caderno</button></div></div>`}</div>`;
+      <div class="linha solta">${q && h`<button type="button" class="bt pequeno ler" data-acao="ler" data-id="${q.id}">${icone('ler')}${rotuloLeitura(leituraDaQuestao(q))}</button><button type="button" class="bt pequeno" data-acao="refazer" data-id="${q.id}">Refazer</button>`}<button type="button" class="bt pequeno perigo" data-acao="excluir" data-id="${e.id}">Tirar do caderno</button></div></div>`}</div>`;
 }
 const de = () => render(document.getElementById('tela'));
 export const acoes = {
   novo() { novo = !novo; de(); }, abrir(b) { aberto = aberto === b.dataset.id ? null : b.dataset.id; const y = scrollY; de(); scrollTo(0, y); }, maisum() { limite += 30; de(); },
   async revisar() { const u = await comecarRevisao(); if (u) location.hash = u; },
   motivo(b) { const e = E.erros.get(b.dataset.id); editarErro(e.id, { motivo: e.motivo === b.dataset.m ? null : b.dataset.m }); const y = scrollY; de(); scrollTo(0, y); },
-  ler(b) { const [r] = leituraDe(Q.mapa.get(b.dataset.id)); abrirLeitura(r.doc, r.ancora); },
+  ler(b) { const r = leituraDaQuestao(Q.mapa.get(b.dataset.id)); abrirLeitura(r.doc, r.ancora, r); },
   async refazer(b) { const q = Q.mapa.get(b.dataset.id), s = await abrirSessao({ tipo: 'revisao', concurso: 'comum', formato: q.formato, questoes: [q.id] }); location.hash = '#/sessao/' + s.id; },
   async manual(b) { await revisarManual(b.dataset.id, !!b.dataset.ok); de(); },
   async excluir(b) { const id = b.dataset.id; await editarErro(id, { excluido: true }); aberto = null; de(); aviso('Saiu do caderno.', { acao: 'Desfazer', aoAcao: async () => { await editarErro(id, { excluido: false }); de(); } }); },

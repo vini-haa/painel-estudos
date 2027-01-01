@@ -47,7 +47,11 @@ Antes de publicar qualquer lote, siga `docs/checklist-revisao.md`. Para achar ne
 
 - Fichas: o resumo de cada assunto fica em `ferramentas/fichas/<disciplina>.md`.
 - Foco de cada assunto, a linha que aparece em "Assuntos do dia": campo `foco` em `conteudo/taxonomia.json`. De 25 a 90 caracteres, condensado da ficha ou da lei; assunto novo precisa do seu.
-- Explicações passo a passo: um arquivo por assunto, `ferramentas/explicacoes/<disciplina>.<assunto>.md`, seguindo `ferramentas/guia-explicacoes.md`. Na explicação, `?> pergunta :: resposta` vira um "Teste-se" com a resposta escondida. Rode `node ferramentas/montar-fichas.mjs`, que também não grava nada se houver erro.
+- **Ficha em dois níveis**, o formato atual: um arquivo por assunto, `ferramentas/explicacoes/<disciplina>.<assunto>.md`, seguindo `ferramentas/guia-ficha.md`. Em cima fica o que se lê em 30 segundos (ideia central, pegadinhas de cada banca e a regra). O resto abre quando a pessoa pede.
+  1. `node ferramentas/preparar-ficha.mjs <disciplina>/<assunto>` junta as questões, os artigos e o que já existe em `acervo/fichas/oficina/`.
+  2. Junto da ficha vai `acervo/fichas/<disciplina>.<assunto>.json`, privado: as questões que provam cada pegadinha e o trecho da explicação que cada questão cobra. É ele que faz "Ler agora" abrir no ponto certo.
+  3. `node ferramentas/conferir-ficha.mjs <disciplina>/<assunto>` até sair "pronta". Depois `montar-fichas`, `montar-banco` (leva o trecho para cada questão) e `indexar`.
+- Explicação passo a passo, o formato anterior: continua valendo nos assuntos que ainda não mudaram (`ferramentas/guia-explicacoes.md`). Nos dois formatos, `?> pergunta :: resposta` vira um "Teste-se" com a resposta escondida, e `node ferramentas/montar-fichas.mjs` não grava nada se houver erro.
 - Leis: `python -I ferramentas/importar-lei.py <pasta com os originais>`. A data da conferência fica em `ferramentas/leis.json`.
 - Cronograma: edite o plano em `ferramentas/gerar-cronograma.mjs` e rode o arquivo. Ele avisa se algum tópico do edital ficar sem dia. As datas dos mini-simulados também ficam lá (`minis`).
 - Outro concurso: um arquivo novo em `conteudo/concursos/`, com formato, pesos e mínimos, e as disciplinas que faltarem na taxonomia.
@@ -56,10 +60,21 @@ Antes de publicar qualquer lote, siga `docs/checklist-revisao.md`. Para achar ne
 
 ## Calibragem, mini-simulado e semáforo
 
-- **Certeza e palpite**: em Certo ou Errado, cada resposta guarda se foi certeza, dúvida ou chute. No em branco, o app pergunta o palpite, que não vale nota (dá para desligar em Ajustes). Tudo vai em linhas `certeza:<sessão>:<aparelho>` da tabela `ajustes`, que já sincroniza.
+- **Certeza e palpite**: cada resposta guarda se foi certeza, dúvida ou chute, em Certo ou Errado e, fora do simulado, também de A a E. No em branco, o app pergunta o palpite, que não vale nota (dá para desligar em Ajustes). Tudo vai em linhas `certeza:<sessão>:<aparelho>` da tabela `ajustes`, que já sincroniza.
 - **Marcar ou deixar em branco?** (`js/regras/risco.js`, em Desempenho): compara o acerto em cada nível com os 50% que empatam quando o erro desconta 1 ponto. Só aconselha com pelo menos 8 respostas e 90% de segurança. As matérias são agrupadas em `grupos_de_risco`, no arquivo do concurso.
 - **Mini-simulado** (`js/plano.js`): aos sábados, uma prova curta na proporção do edital, com questões ainda não vistas. Fica aberta até a sexta seguinte.
-- **Semáforo** (`js/regras/chance.js`): a chance de alcançar cada mínimo do edital se a prova fosse hoje. Verde a partir de 90%, amarelo a partir de 60%, cinza com poucas respostas. A resposta antiga pesa menos: metade a cada 42 dias.
+- **Semáforo** (`js/regras/chance.js`, em Desempenho): a chance de alcançar cada mínimo do edital se a prova fosse hoje. Verde a partir de 90%, amarelo a partir de 60%, cinza com poucas respostas. A resposta antiga pesa menos: metade a cada 42 dias.
+
+## Ajudas durante o treino
+
+- **Barra com a contagem**: certas, erradas e em branco ao lado da barra, menos no simulado, onde ela só mostra o que foi marcado.
+- **Tempo por questão** (`js/regras/ritmo.js`): recolhido num ícone. No fim do bloco, a média aparece perto do tempo da prova: 3min20 no BACEN (300 minutos para 90 questões) e 1min50 na ANPD (300 minutos, menos 80 para os dois textos, para 120 itens). Com o app fora da tela, o tempo para.
+- **Acertos frágeis** (`js/regras/frageis.js`): o que foi acertado em dúvida ou no chute volta em 3, 7 e 15 dias, até cinco minutos por dia, na tela Hoje. Vai na frente o que pesa mais na prova, artigo da LGPD e do Regimento, prazo e fórmula. Acertou com certeza, sai da fila; errou, vai para o caderno de erros. Nada é guardado à parte: a fila sai do histórico, e por isso é a mesma nos dois aparelhos.
+- **Onde estou perdendo ponto**: aos domingos, os três assuntos que mais custaram na semana (parte sem acerto × itens que o assunto deve ter na prova), com a ficha e um treino de 10 questões. Em branco também é ponto perdido. Um erro só não põe um assunto na frente.
+
+## Discursiva guiada
+
+Em cada tema, três etapas: roteiro, parágrafo-chave e texto completo, com o contador de linhas e o espelho ao lado (no celular, recolhido). O que se escreve no caminho fica em `checklist._guia`, no próprio registro da discursiva, e sincroniza com ele. O tempo do relógio depois da última gravação fica só no aparelho: não é edição, e por isso a tela esquecida aberta não grava por cima do que foi escrito no outro.
 
 ## Assuntos do dia
 
@@ -100,8 +115,11 @@ node testes/navegador/questao.mjs    citação em bloco, riscar alternativa, men
 node testes/navegador/varredura.mjs  todas as questões, fichas e simulados em tela de celular
 node testes/navegador/todas.mjs      cada questão do banco na tela de verdade, em celular e computador (uns 3 minutos)
 node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na lei
+node testes/navegador/ficha.mjs      ficha em dois níveis: cabe na tela, índice, trecho da questão, artigos, cores e sem internet
+node testes/navegador/treino.mjs     barra com contagem, limpar riscos, tempo, acertos frágeis e a conta do domingo
+node testes/navegador/discursiva.mjs discursiva guiada, e os dois jeitos de escrever que já existiam
 node testes/navegador/risco.mjs      certeza, palpite e "marcar ou deixar em branco?"
-node testes/navegador/semaforo.mjs   mini-simulado, semáforo e resumo da semana
+node testes/navegador/semaforo.mjs   mini-simulado, resumo de domingo e semáforo
 node testes/navegador/assuntos.mjs   assuntos do dia: régua, atalhos, progresso, iPhone e computador
 node testes/navegador/temporada.mjs  o cronograma inteiro feito por um aluno fictício (uns 8 minutos)
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)

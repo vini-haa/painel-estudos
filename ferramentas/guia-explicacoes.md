@@ -1,5 +1,7 @@
 # Guia: explicação passo a passo
 
+> Formato anterior. Assunto novo ou reescrito segue `guia-ficha.md` (ficha em dois níveis). Este guia vale para corrigir os que ainda não mudaram.
+
 Quem lê acabou de errar uma questão e abriu a explicação no celular. É uma pessoa inteligente que ainda não estudou o assunto. Ela tem uns cinco minutos e quer duas coisas: entender e não errar de novo.
 
 ## O que entregar

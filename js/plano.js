@@ -5,9 +5,10 @@ import { ajustarQuantidade, agruparApoio, embaralhar, sortear, minutosDo } from 
 import { filaDeRevisao, situacaoDoErro } from './regras/revisao.js';
 import { reunirAssuntos } from './regras/assuntos.js';
 import { calibrar } from './regras/risco.js';
-import { combina, contar, notaDiscursiva, pesoDoTopico } from './regras/pontuacao.js';
+import { combina, contar, itensDoTopico, notaDiscursiva, pesoDoTopico } from './regras/pontuacao.js';
 import { chances, luzDaDiscursiva } from './regras/chance.js';
-import { diaDe, somaDias } from './regras/datas.js';
+import { deDecorar, filaFragil, situacaoFragil } from './regras/frageis.js';
+import { diaDe, segundaDe, somaDias } from './regras/datas.js';
 import { aviso } from './ui.js';
 
 export const hoje = () => diaDe();
@@ -105,10 +106,11 @@ export function assuntosDoDia(dia = hoje()) {
   const completo = x => ({ ...x, ...(hist.get(x.topico) || { n: 0, certas: 0, erros: 0 }) });
   return { normais: normais.map(completo), mistos: mistos.map(m => ({ ...m, principais: m.principais.map(completo), outros: m.outros.map(completo) })), outros };
 }
-/** Treino livre: até 15 questões da lista, primeiro as que a pessoa nunca viu. Devolve o endereço da sessão. */
-export async function treinar(qs, semNada = 'Ainda não há questões deste assunto no banco.') {
+/** Treino livre: até 15 questões da lista (ou qtd), primeiro as que a pessoa nunca viu, depois as que errou. Devolve o endereço da sessão. */
+export async function treinar(qs, semNada = 'Ainda não há questões deste assunto no banco.', qtd = 0) {
   if (!qs.length) { aviso(semNada); return null; }
-  const novas = qs.filter(q => !E.ultima.has(q.id)), base = embaralhar(novas.length ? novas : qs, String(Date.now())).slice(0, 15), f = new Set(base.map(q => q.formato));
+  const semente = String(Date.now()), novas = embaralhar(qs.filter(q => !E.ultima.has(q.id)), semente), vistas = embaralhar(qs.filter(q => E.ultima.has(q.id)), semente).sort((a, b) => (E.ultima.get(a.id).correta === true) - (E.ultima.get(b.id).correta === true));
+  const base = (qtd ? [...novas, ...vistas] : novas.length ? novas : vistas).slice(0, qtd || 15), f = new Set(base.map(q => q.formato));
   const s = await abrirSessao({ tipo: 'livre', concurso: 'comum', formato: f.size > 1 ? 'misto' : [...f][0], questoes: agruparApoio(base).map(q => q.id) });
   return '#/sessao/' + s.id;
 }
@@ -139,16 +141,39 @@ const primeiras = () => [...E.primeira.values()].map(t => ({ ...t, topico: Q.map
 const notasDe = c => [...E.discursivas.values()].filter(d => d.concurso === c.id && d.encerrada_em && !d.excluido && d.nota_conteudo != null).sort((a, b) => a.encerrada_em.localeCompare(b.encerrada_em)).map(d => notaDiscursiva(c, d));
 /** Cada prova que ainda vem: nota estimada, chance de passar de cada mínimo e luz da discursiva. */
 export const semaforo = (dia = hoje()) => { const ts = primeiras(); return C.concursos.filter(c => c.data >= dia).map(c => ({ c, ...chances(c, ts, dia), discursiva: luzDaDiscursiva(c.discursiva, notasDe(c)) })); };
-/** Os assuntos já respondidos que mais podem render pontos: peso na prova x taxa de erro, com pressa maior no mínimo mais ameaçado. */
-export function assuntosDaSemana(luzes, n = 3) {
-  const feito = new Map(), lista = new Map();
-  for (const t of primeiras()) { const k = t.topico + '|' + t.formato, x = feito.get(k) || { n: 0, certas: 0 }; x.n++; if (t.correta) x.certas++; feito.set(k, x); }
-  for (const { c, partes } of luzes) for (const p of partes) for (const g of p.grupos.map((g, i) => c.partes.find(x => x.id === p.id).grupos[i])) for (const [k, x] of feito) {
-    const [topico, formato] = k.split('|'); if (formato !== c.formato || x.n < 4 || !combina(topico, g.topicos)) continue;
-    const erro = 1 - (x.certas + 1) / (x.n + 2), valor = g.itens / g.topicos.length * erro * (1.1 - (p.chance ?? .5)), antes = lista.get(topico);
-    if (!antes || valor > antes.valor) lista.set(topico, { topico, concurso: c, n: x.n, taxa: x.certas / x.n, valor });
+
+// ---------- domingo: onde a semana custou pontos ----------
+/** Os assuntos em que a pessoa mais perdeu na semana (segunda até o dia): parte sem acerto x peso na prova. Cada questão conta uma vez, e em branco também é ponto perdido. Um deslize só não diz muito: quem tem dois ou mais vem antes. */
+export function perdasDaSemana(dia = hoje(), n = 3) {
+  const seg = segundaDe(dia), vistas = new Map(), por = new Map(), todos = [...C.topicos.keys()], futuras = C.concursos.filter(c => c.data >= dia);
+  for (const t of E.tentativas.values()) { const d = diaDe(t.respondida_em); if (d >= seg && d <= dia) vistas.set(t.questao_id, (vistas.get(t.questao_id) || false) || t.correta !== true); }
+  for (const [id, perdeu] of vistas) { const topico = Q.mapa.get(id)?.topico; if (!topico) continue; const x = por.get(topico) || { n: 0, perdidas: 0 }; x.n++; if (perdeu) x.perdidas++; por.set(topico, x); }
+  return [...por].filter(([, x]) => x.perdidas).map(([topico, x]) => { const [peso, c] = futuras.map(c => [itensDoTopico(c, topico, todos), c]).sort((a, b) => b[0] - a[0])[0] || [0, null]; return { topico, ...x, peso, concurso: c, valor: peso * (x.perdidas + 1) / (x.n + 2) }; })
+    .filter(x => x.peso > 0).sort((a, b) => (b.perdidas > 1) - (a.perdidas > 1) || b.valor - a.valor || b.perdidas - a.perdidas).slice(0, n);
+}
+/** Treino rápido de um assunto: 10 questões, no formato da prova em que ele mais pesa. */
+export function treinoRapido(topico, formato) { const qs = Q.lista.filter(q => q.topico === topico && q.situacao === 'ok' && !q.reservada), doFormato = qs.filter(q => q.formato === formato); return treinar(doFormato.length >= 5 ? doFormato : qs, undefined, 10); }
+
+// ---------- acertos frágeis ----------
+/** O que a pessoa acertou em dúvida ou no chute e já é hora de rever, até 5 minutos por dia. O que está aberto no caderno de erros segue só por lá. */
+export function frageis(dia = hoje()) {
+  const ja = sessaoDoBloco('frageis-' + dia); if (ja) { const r = respostasDa(ja), falta = ja.questoes.filter((id, i) => !r[i] && Q.mapa.has(id)).length; return { hoje: [], emAberto: falta, minutos: 0 }; }
+  const quais = new Set([...E.ultima.values()].filter(t => t.correta === true && certezaDa(t)[0] >= 2).map(t => t.questao_id)); if (!quais.size) return { hoje: [], emAberto: 0, minutos: 0 };
+  const por = new Map(); for (const t of E.tentativas.values()) if (quais.has(t.questao_id)) { const l = por.get(t.questao_id); l ? l.push(t) : por.set(t.questao_id, [t]); }
+  const futuras = C.concursos.filter(c => c.data >= dia), regra = { provas: provas(), inicioReta: C.cronograma.inicio_reta }, todos = [...C.topicos.keys()], itens = [];
+  for (const [id, ts] of por) {
+    const q = Q.mapa.get(id), e = E.erros.get(id); if (!q || q.situacao !== 'ok' || e && !e.excluido && situacaoDoErro(e, E.revisoesPorErro.get(id) || [], regra).etapa) continue;
+    const s = situacaoFragil(ts.sort((a, b) => a.respondida_em.localeCompare(b.respondida_em)).map(t => ({ correta: t.correta, nivel: certezaDa(t)[0], respondida_em: t.respondida_em }))), peso = Math.max(0, ...futuras.map(c => itensDoTopico(c, q.topico, todos)));
+    if (s && peso) itens.push({ q, ...s, peso, decorar: deDecorar(q) });
   }
-  return [...lista.values()].filter(x => x.taxa < .8).sort((a, b) => b.valor - a.valor).slice(0, n);
+  return { ...filaFragil(itens, dia), emAberto: 0 };
+}
+/** Uma sessão por dia, a mesma nos dois aparelhos. Errou? A resposta entra no caderno de erros, como qualquer outra. */
+export async function comecarFrageis(dia = hoje()) {
+  const id = 'frageis-' + dia, ja = sessaoDoBloco(id); if (ja) return '#/sessao/' + ja.id;
+  const qs = frageis(dia).hoje.map(x => x.q).sort((a, b) => b.formato.localeCompare(a.formato)); if (!qs.length) { aviso('Nenhum acerto para rever agora.'); return null; }
+  const f = new Set(qs.map(q => q.formato)), s = await abrirSessao({ tipo: 'livre', concurso: 'comum', formato: f.size > 1 ? 'misto' : qs[0].formato, bloco_id: id, questoes: qs.map(q => q.id) });
+  return '#/sessao/' + s.id;
 }
 
 /** Abre (ou retoma) o bloco e devolve o endereço da tela. */

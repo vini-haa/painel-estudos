@@ -20,8 +20,13 @@
 
 ```sql
 SELECT nome, depto, salario,
-       RANK() OVER (PARTITION BY depto ORDER BY salario DESC) AS pos,
-       AVG(salario) OVER (PARTITION BY depto) AS media
+  RANK() OVER (
+    PARTITION BY depto
+    ORDER BY salario DESC
+  ) AS pos,
+  AVG(salario) OVER (
+    PARTITION BY depto
+  ) AS media
 FROM funcionario;
 ```
 

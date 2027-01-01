@@ -116,7 +116,6 @@ function paresDeErro(questao, motivo) {
   }
   return [['erros', { id: questao.id, questao_id: questao.id, disciplina: questao.topico.split('/')[0], topico: questao.topico, motivo, anotacao: null, regra: null, criado_em: agora(), excluido: false, atualizado_em: agora() }]];
 }
-export const mandarParaCaderno = (questao, motivo = 'Chutei') => gravar(paresDeErro(questao, motivo));
 export const editarErro = (id, dados) => gravar([['erros', { ...E.erros.get(id), ...dados, atualizado_em: agora() }]]);
 export const criarErroManual = d => gravar([['erros', { id: 'manual-' + uuid(), questao_id: null, motivo: null, anotacao: null, regra: null, ...d, criado_em: agora(), excluido: false, atualizado_em: agora() }]]);
 export const revisarManual = (id, acertou) => gravar([['revisoes', { id: uuid(), erro_id: id, tentativa_id: null, acertou, feita_em: agora() }]]);

@@ -20,7 +20,7 @@
     ] },
     { "id": "ingles", "nome": "Inglês", "topicos": [
       { "id": "interpretacao-textos", "nome": "Interpretação de textos em inglês", "foco": "Achar no texto a ideia principal, o detalhe pedido e o que se pode concluir." },
-      { "id": "vocabulario-gramatica", "nome": "Vocabulário e gramática no texto", "foco": "Conectores, verbos modais e sinônimos pelo contexto da frase." }
+      { "id": "vocabulario-gramatica", "nome": "Vocabulário e gramática em inglês", "foco": "Conectores, verbos modais e sinônimos pelo contexto da frase." }
     ] },
     { "id": "raciocinio-logico", "nome": "Raciocínio lógico", "topicos": [
       { "id": "proposicoes", "nome": "Proposições, equivalências e quantificadores", "foco": "Negar e trocar por frase equivalente, com cuidado no “se… então”." },
