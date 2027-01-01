@@ -1,4 +1,4 @@
-import { h, icone, plural, vazio, aviso, selo } from '../ui.js';
+import { h, icone, plural, vazio, aviso, selo, manterFoco } from '../ui.js';
 import { resumo, formatar, formulas } from '../texto.js';
 import { E, ajustes, editarErro, criarErroManual, revisarManual, abrirSessao } from '../estado.js';
 import { C, Q, nomeTopico, nomeDisciplina, leituraDe, rotuloLeitura } from '../dados/conteudo.js';
@@ -55,5 +55,5 @@ export const acoes = {
   async manual(b) { await revisarManual(b.dataset.id, !!b.dataset.ok); de(); },
   async excluir(b) { const id = b.dataset.id; await editarErro(id, { excluido: true }); aberto = null; de(); aviso('Saiu do caderno.', { acao: 'Desfazer', aoAcao: async () => { await editarErro(id, { excluido: false }); de(); } }); },
 };
-export const mudancas = { filtro(el) { F[el.name] = el.value; limite = 30; de(); }, regra: el => editarErro(el.dataset.id, { regra: el.value.trim() || null }) };
+export const mudancas = { filtro(el) { F[el.name] = el.value; limite = 30; manterFoco(document.getElementById('tela'), de); }, regra: el => editarErro(el.dataset.id, { regra: el.value.trim() || null }) };
 export const envios = { async novo(f) { await criarErroManual({ disciplina: f.disciplina.value, topico: null, motivo: f.motivo.value || null, anotacao: f.anotacao.value.trim(), regra: f.regra.value.trim() || null }); novo = false; de(); aviso('Guardado. A primeira revisão cai no próximo domingo.'); } };

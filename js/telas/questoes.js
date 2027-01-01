@@ -1,4 +1,4 @@
-import { h, plural, aviso, selo, pct, vazio } from '../ui.js';
+import { h, plural, aviso, selo, pct, vazio, manterFoco } from '../ui.js';
 import { E, abrirSessao, respostasDa } from '../estado.js';
 import { C, Q, nomeTopico } from '../dados/conteudo.js';
 import { embaralhar, agruparApoio } from '../regras/blocos.js';
@@ -47,7 +47,7 @@ export function render(el) {
 function mudar(campo, valor) {
   F[campo] = campo === 'reforco' && F.reforco === valor ? '' : valor;
   if (campo === 'disciplina') F.topico = '';
-  localStorage.setItem('filtros', JSON.stringify(F)); render(document.getElementById('tela'));
+  localStorage.setItem('filtros', JSON.stringify(F)); const el = document.getElementById('tela'); manterFoco(el, () => render(el));
 }
 export const acoes = { filtro: b => mudar(b.dataset.campo, b.dataset.valor), limpar() { F = { ...PADRAO }; localStorage.removeItem('filtros'); render(document.getElementById('tela')); } };
 export const mudancas = { filtro: el => mudar(el.name, el.value) };

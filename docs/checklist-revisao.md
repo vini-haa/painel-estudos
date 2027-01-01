@@ -1,0 +1,90 @@
+# Checklist de revisão antes de publicar
+
+Vale para **todo lote novo**: questões, comentários, fichas, explicações ou mudança no app. Quem roda é o Claude, com o Antigravity (`agy`) na leitura de aluno. Nada vai para o GitHub Pages sem os itens **obrigatórios** passarem e sem o dono do projeto ver o resumo.
+
+Regras da rodada:
+
+- Auditoria não altera arquivo. Só se corrige o que um **revisor separado** confirmou com prova.
+- Todo problema traz evidência: `arquivo:linha`, `id` da questão, ou tela + viewport + passos.
+- Gravidade: **Crítico** (ensina errado, perde resposta, não deixa usar), **Médio** (atrapalha de verdade), **Estético** (acabamento).
+- No máximo **2 rodadas** de correção e reteste. O que sobrar vira pendência.
+- Texto de prova é privado. Não entra em arquivo público: fichas, explicações, testes, guias ou commits.
+
+## 1. Automáticas (obrigatórias)
+
+Na raiz do projeto, com o painel aberto em `http://localhost:8321`. As do navegador precisam de `npm i --no-save playwright-core`.
+
+| Comando | O que prova | Passa quando |
+|---|---|---|
+| `node ferramentas/validar.mjs --rigor` | comentário e explicação sem corte, genérico, contradição com o gabarito ou artigo inexistente; todos com leitura independente | `sem erros` |
+| `node ferramentas/indexar.mjs --conferir` | lista do modo offline em dia | `em dia` |
+| `node --test testes/*.test.mjs` | nota, revisão, sorteio, citação em bloco, validador | `fail 0` |
+| `node testes/navegador/todas.mjs` | todas as questões na tela, em 360 e 1366 px: nada estoura, × fora do texto, sem marca sobrando | 0 falha |
+| `node testes/navegador/questao.mjs` | bloco de citação, riscar, destaques, menu, ficha, teclado, celular | 0 falha |
+| `node testes/navegador/fluxos.mjs` | bloco do dia, revisão, simulado, discursiva, backup | 0 falha |
+| `node testes/navegador/varredura.mjs` | fórmulas, fichas e simulados trancados | 0 falha |
+| `node testes/navegador/leituras.mjs` | do erro até a explicação, na ficha e na lei | 0 falha |
+| `node testes/navegador/sincronia.mjs` | dois aparelhos trocando dados, com a nuvem de teste | 0 falha |
+
+As três primeiras também rodam sozinhas antes de cada `git push` (`ferramentas/ganchos/pre-push`).
+
+A de sincronia precisa da nuvem de teste ligada (instruções no topo de `testes/navegador/nuvem-de-teste.mjs`). Ela não usa o Supabase de verdade. Teste nenhum pode depender do dia em que roda: em feriado ou folga a tela Hoje não tem bloco, então o sinal de app pronto é a faixa da semana (`.semana`).
+
+## 2. Lote de questões
+
+- [ ] **PDF da prova.** `python -I ferramentas/conferir-com-pdf.py <começo dos ids> <prova.pdf>`: lista destaque perdido, marca na palavra errada e campo que pode ter sido cortado. Olhar caso a caso; código, tabela e linha de coluna dão alarme falso.
+- [ ] **Termo analisado** em negrito (`**palavra**`), **palavra de comando** também ("incorreta", "não", "exceto"), sublinhado da prova em `__palavra__`, estrangeirismo em `*itálico*`.
+- [ ] Destaque que só aparece na alternativa certa é vício da prova: não copiar, porque entrega a resposta.
+- [ ] Nome do Python com sublinhado duplo (`__init__`) sempre entre crases.
+- [ ] Título de seção da prova fora do comando. Fonte do texto e pergunta em parágrafos próprios.
+- [ ] Figura citada tem descrição em texto, ou o comentário avisa que ela não é necessária.
+- [ ] **Leitura independente** de tudo o que é novo ou mudou: `node ferramentas/leitura-independente.mjs preparar`, leitura por quem não viu o gabarito (`ferramentas/guia-leitura.md`), `juntar`. Divergência se resolve antes de publicar.
+- [ ] **Amostra lida de verdade**: 1 em cada 10, no mínimo 30. Pergunta única: quem errou descobre, só por este comentário, o que decide a questão? Comentário que só repete o item é reescrito.
+- [ ] "Ler agora" abre o artigo que o comentário cita. Lei que não está no app é citada pelo nome e número.
+- [ ] Lei mudou depois da prova? O enunciado fica como está, e o **comentário** avisa.
+
+## 3. Fichas e explicações
+
+- [ ] Ordem: `agy` escreve → validador → outra conversa revisa → **conferência final do Claude**.
+- [ ] Na conferência final: cada artigo citado aberto em `conteudo/leis`, cada conta refeita, cada código seguido à mão, cada linha de "O que a banca troca" testada dos dois lados.
+- [ ] O texto cobre **todas** as normas do assunto, inclusive as mais novas. Em 01/01/2027, a explicação do Marco Civil tinha ignorado o Decreto 12.975/2026 e passou por duas revisões assim.
+- [ ] Nome atual dos órgãos: ANPD é **Agência** Nacional de Proteção de Dados.
+- [ ] Regra com exceção não vira regra absoluta ("sempre", "nunca", "não tem").
+- [ ] **Leitura de aluno** (`agy`): o que trava quem não sabe o assunto, onde falta exemplo ou a pegadinha clássica. Limite de achados por arquivo e trecho citado palavra por palavra. Na primeira rodada, metade caiu na revisão, inclusive três marcados como críticos: sempre conferir.
+- [ ] Resumo é denso de propósito, para a véspera. A explicação do zero fica em `ferramentas/explicacoes/`.
+- [ ] `node ferramentas/montar-fichas.mjs`, depois `node ferramentas/indexar.mjs`.
+
+## 4. Visuais (olhar as capturas, não só o resultado do teste)
+
+Telas: questão C/E, questão A–E, pós-erro, ficha aberta, lei aberta, Hoje, Questões, Erros, Simulado.
+Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado). Temas claro e escuro.
+
+- [ ] Citação, poema e texto de apoio em bloco; a pergunta fica fora dele.
+- [ ] Responder apagado sem escolha e forte com escolha.
+- [ ] Alternativa riscada se distingue da escolhida, da certa e da errada.
+- [ ] Ficha no mínimo (260 px) e no máximo (55%), com o menu aberto e recolhido: nada coberto.
+- [ ] No celular, a área fixa de baixo não esconde os motivos do erro nem o botão Próxima.
+- [ ] Nada cortado, sobreposto ou pulando ao responder, riscar ou abrir a ficha.
+
+## 5. QA de uso (à mão ou por script)
+
+- [ ] Só com o teclado: C, E, B, A–E, 1–5, Shift+letra, Enter, L, Esc, M, Tab. Com a ficha em foco, as teclas da questão não agem.
+- [ ] Mouse e teclado misturados: riscar com clique e responder com Enter; abrir a ficha com clique, fechar e seguir com Enter.
+- [ ] Alternar C/E e A–E na mesma sessão: riscadas, chute e botões não passam de uma para a outra.
+- [ ] Questão mais longa do banco, maior texto de apoio, tabela, código e fórmula largos.
+- [ ] Abrir e fechar ficha e menu em sequência, girar o celular, redimensionar a janela.
+- [ ] **Sem internet**: recarregar, responder, errar, abrir ficha e lei, fechar e reabrir. Nada se perde, e a fila sobe quando a rede volta.
+- [ ] Atualização: aparelho com a versão anterior recebe o aviso e abre a nova sem perder resposta.
+
+## 6. Publicar
+
+1. Resumo para o dono do projeto: o que foi encontrado, corrigido e retestado (passou ou falhou) e o que depende dele.
+2. Com o sim dele: `git push`. Questões sobem para a nuvem quando o painel deste computador é aberto com login.
+3. Alguns minutos depois: `node testes/navegador/publicado.mjs`.
+4. Anotar a rodada abaixo.
+
+## Rodadas
+
+| Data | Lote | Achados → confirmados | Corrigidos | Pendentes |
+|---|---|---|---|---|
+| 01/01/2027 | 18 explicações, telas de questão, banco e fichas | 153 → 86, mais 2 achados no QA: 0 crítico, 17 médios, 71 estéticos | 84, todos retestados (os 17 médios entre eles) | 4 estéticos, para o dono do projeto decidir: largura máxima da ficha com o menu aberto, texto de apoio longo, rolagem depois do erro e estrangeirismos em itálico |

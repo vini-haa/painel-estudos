@@ -45,7 +45,18 @@ function ligarBorda(borda) {
   dizer();
 }
 
-let aberto = null, volta = null;
+let aberto = null, volta = null, recolheu = false;
+const faixa = matchMedia('(min-width: 900px) and (max-width: 1099.98px)');
+/** Entre 900 e 1099px o painel cobriria a questão com o menu largo: enquanto ele está aberto o menu fica recolhido, sem mexer na escolha guardada. */
+export const menuPrendido = () => faixa.matches && !document.getElementById('leitura').hidden;
+function acomodarMenu() {
+  const raiz = document.documentElement, prender = menuPrendido();
+  if (prender && !raiz.classList.contains('menu-curto')) { raiz.classList.add('menu-curto'); recolheu = true; }
+  else if (!prender && recolheu) { raiz.classList.remove('menu-curto'); recolheu = false; }
+  else return;
+  document.dispatchEvent(new Event('menu-mudou'));
+}
+faixa.addEventListener('change', acomodarMenu);
 export async function abrirLeitura(id, ancora) {
   const el = document.getElementById('leitura');
   try {
@@ -56,7 +67,8 @@ export async function abrirLeitura(id, ancora) {
         <a class="icone" href="#/ler/${id}/${ancora || ''}" data-acao="leitura-inteira" title="Abrir em página inteira" aria-label="Abrir em página inteira">${icone('seguir')}</a><button type="button" class="icone" data-acao="fecha-leitura" aria-label="Fechar leitura">${icone('fechar')}</button></header>
         <div class="corpo" tabindex="0">${htmlDocumento(doc, ancora)}</div>
         <div class="borda" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Largura da leitura" aria-valuemin="260" title="Arraste para mudar a largura. Dois cliques voltam ao padrão."></div>`.s;
-      volta = document.activeElement; el.hidden = false; document.body.classList.add('lendo'); aberto = id; ligarBorda(el.querySelector('.borda'));
+      volta = document.activeElement.matches(':focus-visible') ? document.activeElement : null; el.hidden = false;   // só quem veio pelo teclado volta ao botão
+      document.body.classList.add('lendo'); aberto = id; acomodarMenu(); ligarBorda(el.querySelector('.borda'));
       const corpo = el.querySelector('.corpo'); await formulas(corpo);
       irPara(corpo, ancora); corpo.focus({ preventScroll: true });
     } else irPara(el.querySelector('.corpo'), ancora);
@@ -64,7 +76,7 @@ export async function abrirLeitura(id, ancora) {
 }
 export function fecharLeitura() {
   const el = document.getElementById('leitura'); if (el.hidden) return false;
-  el.hidden = true; el.innerHTML = ''; aberto = null; document.body.classList.remove('lendo');
-  if (volta?.isConnected) volta.focus({ preventScroll: true });
+  el.hidden = true; el.innerHTML = ''; aberto = null; document.body.classList.remove('lendo'); acomodarMenu();
+  (volta?.isConnected ? volta : document.getElementById('tela')).focus({ preventScroll: true });
   return true;
 }

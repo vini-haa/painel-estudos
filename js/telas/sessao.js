@@ -4,7 +4,7 @@ import { formatar, formulas } from '../texto.js';
 import { E, ajustes, responder, encerrarSessao, respostasDa, editarErro, mandarParaCaderno, entregarSimulado, guardarRascunho, lerRascunho } from '../estado.js';
 import { C, Q, concurso, nomeTopico, nomeDisciplina, leituraDe, rotuloLeitura, explicacaoDe } from '../dados/conteudo.js';
 import { contar, pontuar, partesDaProva } from '../regras/pontuacao.js';
-import { abrirLeitura } from '../leitura.js';
+import { abrirLeitura, fecharLeitura } from '../leitura.js';
 
 const PALAVRA = { C: 'Certo', E: 'Errado' };
 const dizer = (q, r) => r === null || r === undefined ? 'em branco' : q.formato === 'CE' ? PALAVRA[r] : r;
@@ -86,8 +86,9 @@ function controles(q) {
   return h`${chute}<div class="dupla"><button type="button" class="bt cheio" data-acao="responder" data-letra="${v.escolha || ''}" ${!v.escolha && 'disabled'}>Responder <span class="tecla">Enter</span></button></div>`;
 }
 function controlesSimulado(q, s, escolhida) {
+  const marcadas = Object.values(v.rascunho.respostas).filter(Boolean).length;
   return h`${q.formato === 'CE' && h`<div class="trio" style="margin-bottom:8px">${[['C', 'Certo'], ['E', 'Errado'], ['', 'Em branco']].map(([l, t]) => h`<button type="button" class="bt ${(escolhida || '') === l && (l || v.rascunho.vistas?.[q.id]) ? 'cheio' : ''}" data-acao="marcar" data-letra="${l}">${t}</button>`)}</div>`}
-    <div class="dupla"><button type="button" class="bt" data-acao="anterior" ${v.i === 0 && 'disabled'}>Anterior</button><button type="button" class="bt" data-acao="mapa">${plural(Object.values(v.rascunho.respostas).filter(Boolean).length, 'marcada', 'marcadas')}</button>
+    <div class="dupla"><button type="button" class="bt" data-acao="anterior" ${v.i === 0 && 'disabled'}>Anterior</button><button type="button" class="bt" data-acao="mapa" aria-label="Mapa de questões: ${marcadas} de ${s.questoes.length} marcadas">Mapa · ${marcadas}/${s.questoes.length}</button>
     ${v.i < s.questoes.length - 1 ? h`<button type="button" class="bt cheio" data-acao="proxima">Próxima</button>` : h`<button type="button" class="bt cheio" data-acao="entregar">Entregar</button>`}</div>`;
 }
 
@@ -162,7 +163,7 @@ async function dar(letra) {
   desenhar();
   document.querySelector('.retorno')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-function ir(i) { Object.assign(v, { i, escolha: null, chute: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); document.getElementById('tela').focus({ preventScroll: true }); }
+function ir(i) { if (Q.mapa.get(sessao().questoes[i])?.topico !== questao()?.topico) fecharLeitura(); Object.assign(v, { i, escolha: null, chute: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); document.getElementById('tela').focus({ preventScroll: true }); }
 function seguir() {
   const s = sessao(), r = respostasDa(s);
   if (v.revendo) { v.revendo = false; v.resumo = true; desenhar(); scrollTo(0, 0); return; }
@@ -186,7 +187,8 @@ export const acoes = {
     else v.escolha = L;
     pintar();
   },
-  riscar(b) {
+  riscar(b, ev) {
+    if (ev) v.xMouse = ev.detail > 0;   // clique ou toque (detail > 0) ou Enter/Espaço no × (0)
     const q = questao(), L = b.dataset.letra, r = riscadas(), tem = r[q.id]?.includes(L);
     r[q.id] = tem ? r[q.id].replace(L, '') : (r[q.id] || '') + L;
     if (!tem && v.escolha === L) v.escolha = null;
@@ -232,7 +234,9 @@ export function tecla(ev) {
   if (!v || v.resumo) return;
   const s = sessao(), q = questao(); if (!q) return;
   const k = ev.key.toLowerCase(), dada = respostasDa(s)[v.i], sim = eSimulado(s);
-  if (k === 'enter' && ev.target.closest('.risca') && !(sim ? v.rascunho.respostas[q.id] : v.escolha)) return;   // sem nada escolhido, Enter em cima do × risca
+  const noX = ev.target.closest('.risca'); if (k === 'tab') v.xMouse = false;
+  // Enter em cima do ×: risca se nada foi escolhido ou se o foco chegou pelo teclado (Tab); depois de um clique no ×, responde a escolhida
+  if (k === 'enter' && noX && (!(sim ? v.rascunho.respostas[q.id] : v.escolha) || !v.xMouse)) return;
   if (k === 'enter') { ev.preventDefault(); if (sim) return v.i < s.questoes.length - 1 ? ir(v.i + 1) : null; return dada ? seguir() : q.formato === 'AE' && v.escolha ? dar(v.escolha) : null; }
   if (k === 'l' && dada) return acoes.ler();
   if (sim && k === 'arrowleft' && v.i) return ir(v.i - 1);
@@ -240,5 +244,5 @@ export function tecla(ev) {
   if (dada) return;
   if (q.formato === 'CE') { const m = { c: 'C', e: 'E', b: '' }[k]; if (m !== undefined) { ev.preventDefault(); sim ? acoes.marcar({ dataset: { letra: m } }) : dar(m); } return; }
   const L = '12345'.includes(k) && k ? 'ABCDE'[+k - 1] : 'abcde'.includes(k) && k.length === 1 ? k.toUpperCase() : null;
-  if (L) { ev.preventDefault(); acoes[ev.shiftKey ? 'riscar' : 'escolher']({ dataset: { letra: L } }); }
+  if (L) { ev.preventDefault(); if (!ev.shiftKey) noX?.blur(); acoes[ev.shiftKey ? 'riscar' : 'escolher']({ dataset: { letra: L } }); }
 }

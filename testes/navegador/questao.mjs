@@ -9,7 +9,7 @@ const larg = p => p.locator('#leitura').evaluate(e => Math.round(e.getBoundingCl
 const sobra = p => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // ---------- escolhe no banco uma questão de cada jeito, sem citar o texto delas aqui ----------
-let { b, c, p, erros } = await abrir({ escuro: true }); await p.goto(URL_); await p.waitForSelector('.bloco');
+let { b, c, p, erros } = await abrir({ escuro: true }); await p.goto(URL_); await p.waitForSelector('.semana');
 const quais = await est(p, `async ({Q})=>{ const {formatar}=await import('./js/texto.js'), ae=Q.lista.filter(q=>q.formato==='AE'), bloco=q=>/<blockquote/.test(formatar(q.enunciado,{citar:true}).s);
   return { citacao: ae.find(q=>bloco(q)&&!q.apoio).id, fonte: ae.find(q=>/class="fonte"/.test(formatar(q.enunciado,{citar:true}).s)).id, apoio: ae.find(q=>q.apoio&&Q.lista.filter(x=>x.apoio===q.apoio).length>1).id, termo: Q.lista.find(q=>/\\*\\*/.test(q.enunciado)).id, sub: ae.find(q=>q.topico.startsWith('portugues/')&&/__/.test(q.alternativas.join())).id,
     formula: ae.find(q=>q.alternativas.every(a=>/\\$/.test(a)&&!/R\\$/.test(a))).id, codigo: ae.find(q=>/\`\`\`/.test(q.alternativas[0])).id, tabela: ae.find(q=>/\\|---/.test(q.alternativas[0]))?.id, ce: Q.lista.find(q=>q.formato==='CE'&&!q.apoio).id }; }`);
@@ -78,13 +78,82 @@ await p.screenshot({ path: TELAS + 'questao-leitura-larga.png' }); await p.reloa
 await p.locator('.borda').focus(); await p.keyboard.press('ArrowLeft'); t('seta para a esquerda alarga 32px', await larg(p) === w3 + 32 && await p.locator('.borda').getAttribute('aria-valuenow') === String(w3 + 32)); await p.locator('.borda').dblclick({ position: { x: 5, y: 300 } }); t('dois cliques voltam ao padrão', await larg(p) === w0 && await p.evaluate(() => localStorage.getItem('larg-leitura')) === null, await larg(p));
 await p.setViewportSize({ width: 1000, height: 800 }); await p.waitForTimeout(150); t('janela de 1000px com menu recolhido: questão e leitura lado a lado', await pad() === await larg(p) && await p.locator('#tela').evaluate(x => x.getBoundingClientRect().right) <= 1000 - await larg(p) + 1); t('nenhum erro no console (computador)', erros.length === 0, erros); await b.close();
 
+// ---------- 7. ficha, teclado e filtros (computador) ----------
+({ b, c, p, erros } = await abrir({ escuro: true })); await p.goto(URL_); await p.waitForSelector('.semana');
+const par = await est(p, `({Q})=>{ const ae=Q.lista.filter(q=>q.formato==='AE'&&q.situacao==='ok'&&!q.reservada), a=ae.find(q=>!q.apoio), b=ae.find(q=>q.topico===a.topico&&q.id!==a.id&&!q.apoio); return { a:a.id, b:b.id, outro:ae.find(q=>q.topico!==a.topico&&!q.apoio).id, gab:a.gabarito, apoioTitulo:ae.find(q=>q.apoio&&/\\*\\*/.test(Q.apoios.get(q.apoio))).id } }`);
+const menuLargo = () => p.locator('#lateral').evaluate(x => Math.round(x.getBoundingClientRect().width)), guardado = () => p.evaluate(() => localStorage.getItem('menu')), aberta = () => p.locator('#leitura').evaluate(x => !x.hidden);
+const comFicha = async ids => { await abrirQuestoes(p, ids); await p.keyboard.press('a'); await p.keyboard.press('Enter'); await p.waitForSelector('.retorno'); await p.keyboard.press('l'); await p.waitForSelector('#leitura:not([hidden]) .corpo'); await p.waitForTimeout(250); };
+const quem = () => p.locator('#questao').getAttribute('data-id');
+// menu x ficha entre 900 e 1099px
+await p.setViewportSize({ width: 1000, height: 768 }); await comFicha([par.a, par.b]);
+t('1000px com menu largo: a ficha recolhe o menu sozinha, sem cobrir a questão e sem guardar a escolha', await menuLargo() === 61 && await guardado() === null && await pad() === await larg(p) && await p.locator('#tela').evaluate(x => x.getBoundingClientRect().right) <= 1000 - await larg(p) + 1);
+await p.keyboard.press('m'); t('M com a ficha aberta não abre o menu nem grava', await menuLargo() === 61 && await guardado() === null); await p.locator('#lateral [data-acao=menu]').click(); t('o botão do menu também não', await menuLargo() === 61 && await guardado() === null);
+await p.keyboard.press('Escape'); t('fechar a ficha devolve o menu largo', await menuLargo() === 216 && await guardado() === null && await p.locator('#lateral [data-acao=menu]').getAttribute('aria-expanded') === 'true');
+await p.keyboard.press('l'); await p.waitForSelector('#leitura:not([hidden]) .corpo'); await p.setViewportSize({ width: 1200, height: 768 }); await p.waitForTimeout(150); const a1200 = await menuLargo(); await p.setViewportSize({ width: 1000, height: 768 }); await p.waitForTimeout(150); const a1000 = await menuLargo(); await p.setViewportSize({ width: 1099, height: 768 }); await p.waitForTimeout(150); const a1099 = await menuLargo();
+t('redimensionar com a ficha aberta: largo a 1200, recolhido entre 900 e 1099', a1200 === 216 && a1000 === 61 && a1099 === 61, [a1200, a1000, a1099]); await p.keyboard.press('Escape'); await p.setViewportSize({ width: 1000, height: 768 });
+await p.evaluate(() => localStorage.setItem('menu', 'curto')); await p.reload(); await p.waitForSelector('#questao'); await comFicha([par.a, par.b]); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+t('menu recolhido pela pessoa: abrir e fechar a ficha não o abre', await menuLargo() === 61 && await guardado() === 'curto'); await p.evaluate(() => localStorage.removeItem('menu')); await p.setViewportSize({ width: 1366, height: 860 });
+// Enter e letras dentro da ficha; Esc devolve o foco
+await comFicha([par.a, par.b]); const q0 = await quem(); await p.keyboard.press('Enter'); await p.keyboard.press('b'); await p.waitForTimeout(150);
+t('com o foco na ficha, Enter e as letras da questão não agem', await quem() === q0 && await p.locator('.retorno').count() === 1 && await aberta());
+const l00 = await menuLargo(); await p.keyboard.press('m'); t('M continua valendo com o foco na ficha', await menuLargo() !== l00, l00); await p.keyboard.press('m'); await p.keyboard.press('Escape'); await p.waitForTimeout(100); t('Esc fecha a ficha', !(await aberta()));
+await p.keyboard.press('Enter'); await p.waitForTimeout(200); t('depois do Esc, o Enter vai para a próxima questão', await quem() === par.b);
+// aberta com o mouse: ao fechar, o Enter segue para a próxima; aberta pelo teclado: o foco volta ao botão
+for (const [nome, fechar] of [['Esc', () => p.keyboard.press('Escape')], ['o ×', () => p.click('#leitura [data-acao=fecha-leitura]')]]) {
+  await abrirQuestoes(p, [par.a, par.b]); await p.keyboard.press('a'); await p.keyboard.press('Enter'); await p.waitForSelector('.retorno'); await p.click('[data-acao=ler]'); await p.waitForSelector('#leitura:not([hidden]) .corpo'); await p.waitForTimeout(250);
+  await fechar(); await p.waitForTimeout(100); await p.keyboard.press('Enter'); await p.waitForTimeout(250); t(`ficha aberta com o mouse e fechada com ${nome}: o Enter vai para a próxima questão`, await quem() === par.b && !(await aberta()));
+}
+await abrirQuestoes(p, [par.a, par.b]); await p.keyboard.press('a'); await p.keyboard.press('Enter'); await p.waitForSelector('.retorno'); await p.locator('[data-acao=ler]').focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); await p.waitForSelector('#leitura:not([hidden]) .corpo'); await p.waitForTimeout(250); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+t('ficha aberta pelo teclado: Esc devolve o foco ao botão', await p.evaluate(() => document.activeElement.dataset.acao) === 'ler' && await quem() === par.a);
+// ficha acompanha o assunto
+await abrirQuestoes(p, [par.a, par.b, par.outro]); await p.keyboard.press('a'); await p.keyboard.press('Enter'); await p.waitForSelector('.retorno'); await p.keyboard.press('l'); await p.waitForSelector('#leitura:not([hidden]) .corpo'); await p.evaluate(() => document.getElementById('tela').focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+t('mesmo assunto: a ficha continua aberta na questão seguinte', await quem() === par.b && await aberta());
+await p.keyboard.press('Escape'); await p.keyboard.press('a'); await p.keyboard.press('Enter'); await p.waitForSelector('.retorno'); await p.keyboard.press('l'); await p.waitForSelector('#leitura:not([hidden]) .corpo'); await p.evaluate(() => document.getElementById('tela').focus()); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+t('outro assunto: a ficha fecha e o foco vai para a tela', await quem() === par.outro && !(await aberta()) && await p.evaluate(() => document.activeElement.id) === 'tela');
+// Enter no × conforme o jeito de chegar nele
+const marcas = () => p.evaluate(() => ({ dada: !!document.querySelector('.retorno'), fora: document.querySelectorAll('.alt.fora').length }));
+await abrirQuestoes(p, [par.a]); await p.keyboard.press('2'); await p.locator(xis('C')).focus(); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Enter'); await p.waitForTimeout(150); e = await marcas(); t('Enter no × com o foco vindo do Tab risca, mesmo com escolha feita', !e.dada && e.fora === 1, e);
+await abrirQuestoes(p, [par.a]); await p.click(xis('D')); await p.keyboard.press('3'); await p.keyboard.press('Enter'); await p.waitForSelector('.retorno'); t('clique no ×, número, Enter: responde a escolhida', await p.locator(op('C') + '.minha, ' + op('C') + '.gabarito').count() === 1);
+await abrirQuestoes(p, [par.a]); await p.click(xis('D')); await p.keyboard.press('c'); await p.keyboard.press('Enter'); await p.waitForSelector('.retorno'); t('clique no ×, letra, Enter: responde a escolhida', await p.locator(op('C') + '.minha, ' + op('C') + '.gabarito').count() === 1);
+// filtros mantêm o foco
+await p.goto(URL_ + '#/questoes'); await p.waitForSelector('[data-acao=filtro]'); const foco = () => p.evaluate(() => { const a = document.activeElement; return a.tagName + ':' + (a.dataset.campo ? a.dataset.campo + '=' + a.dataset.valor : a.name || a.dataset.acao); });
+await p.locator('[data-acao=filtro][data-campo=formato][data-valor=CE]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(150); t('Questões: o chip continua com o foco depois de trocar o filtro', await foco() === 'BUTTON:formato=CE', await foco());
+await p.locator('select[name=disciplina]').focus(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150); t('Questões: o campo continua com o foco e a segunda seta ainda muda o valor', await foco() === 'SELECT:disciplina' && await p.locator('select[name=disciplina]').evaluate(x => x.selectedIndex) === 2, await foco());
+await p.goto(URL_ + '#/simulados'); await p.waitForSelector('[data-acao=opcao]'); await p.locator('[data-acao=opcao][data-campo=concurso]').last().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(150); t('Simulados: o chip continua com o foco', (await foco()).startsWith('BUTTON:concurso='), await foco());
+await p.goto(URL_ + '#/erros'); await p.waitForSelector('[data-acao=novo]'); await est(p, `async({st,Q},id)=>{ const x=Q.mapa.get(id), s=await st.abrirSessao({tipo:'livre',concurso:'comum',formato:'AE',questoes:[id]}); await st.responder({sessao:s,questao:x,resposta:'ABCDE'.replace(x.gabarito,'').charAt(0),chute:false,tempo_seg:5}); }`, par.a); await p.reload(); await p.waitForSelector('select[name=estado]');
+await p.locator('select[name=estado]').focus(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150); t('Erros: o campo continua com o foco', await foco() === 'SELECT:estado', await foco());
+// apoio com título em negrito: sem cápsula
+await abrirQuestoes(p, [par.apoioTitulo]); e = await css(p, '.apoio strong', 'backgroundColor', 'boxShadow', 'fontWeight', 'marginLeft'); t('negrito dentro do texto de apoio é título: sem cápsula, mantém o peso', /0\)$/.test(e.backgroundColor) && e.boxShadow === 'none' && e.fontWeight === '600' && e.marginLeft === '0px', e);
+t('nenhum erro no console (ficha e filtros)', erros.length === 0, erros); await b.close();
+
 // ---------- celular: 390 e 360 px, com toque ----------
 for (const width of [390, 360]) {
-  ({ b, c, p, erros } = await abrir({ celular: true, escuro: true, ctx: { viewport: { width, height: 780 } } })); await p.addInitScript(() => { localStorage.setItem('menu', 'curto'); localStorage.setItem('larg-leitura', '300'); }); await p.goto(URL_); await p.waitForSelector('.bloco');
+  ({ b, c, p, erros } = await abrir({ celular: true, escuro: true, ctx: { viewport: { width, height: 780 } } })); await p.addInitScript(() => { localStorage.setItem('menu', 'curto'); localStorage.setItem('larg-leitura', '300'); }); await p.goto(URL_); await p.waitForSelector('.semana');
   const ruins = []; for (const [nome, id] of Object.entries(quais)) { if (!id) continue; await abrirQuestoes(p, [id]); if (await sobra(p) > 0) ruins.push(nome); if (width === 360) await p.screenshot({ path: `${TELAS}questao-cel-${nome}.png` }); } t(`${width}px: nenhuma questão passa da largura da tela`, ruins.length === 0, ruins);
   await abrirQuestoes(p, [quais.citacao]); const cx = await p.locator(xis('A')).boundingBox(); t(`${width}px: área de toque do × com 44px ou mais`, cx.width >= 44 && cx.height >= 44, cx);
   await p.tap(xis('A')); await p.tap(xis('B')); await p.tap(xis('B')); t(`${width}px: tocar no × risca, tocar de novo restaura, sem escolher`, await p.locator('.alt.fora').count() === 1 && await p.locator('.opcao[aria-pressed=true]').count() === 0);
   await p.tap(op('C')); await p.tap('[data-acao=responder]'); await p.waitForSelector('.retorno'); await p.tap('[data-acao=ler]'); await p.waitForSelector('#leitura:not([hidden]) .corpo'); t(`${width}px: leitura em tela cheia e sem borda de arrastar, mesmo com largura guardada`, await larg(p) === width && !(await p.locator('.borda').isVisible()), await larg(p));
   await p.tap('[data-acao=fecha-leitura]'); t(`${width}px: menu recolhido do computador não muda o celular`, !(await p.locator('#lateral').isVisible()) && await p.locator('#barra').isVisible() && await p.locator('#barra a span').first().isVisible()); t(`${width}px: nenhum erro no console`, erros.length === 0, erros); await b.close();
 }
+// ---------- 8. celular: mapa do simulado, contagem, alvos de toque e paisagem ----------
+for (const width of [390, 320]) {
+  ({ b, c, p, erros } = await abrir({ celular: true, escuro: true, ctx: { viewport: { width, height: 780 } } })); await p.goto(URL_); await p.waitForSelector('.semana');
+  const ids = await est(p, `({Q})=>Q.lista.filter(q=>q.formato==='AE'&&q.situacao==='ok'&&!q.reservada).slice(0,40).map(q=>q.id)`); await abrirQuestoes(p, ids, 'simulado');
+  const clica = sel => p.evaluate(s => document.querySelector(s).click(), sel); for (let i = 0; i < 3; i++) { await clica(op('B')); await clica('.acoes [data-acao=proxima]'); await p.waitForTimeout(60); }
+  const m = await p.locator('.acoes [data-acao=mapa]').evaluate(x => ({ texto: x.textContent, rotulo: x.getAttribute('aria-label'), h: Math.round(x.getBoundingClientRect().height) }));
+  t(width + 'px: botão do mapa diz "Mapa · 3/40", numa linha só, com nome acessível, sem passar da tela', m.texto === 'Mapa · 3/40' && m.h <= 56 && /^Mapa/.test(m.rotulo) && await sobra(p) <= 0, [m, await sobra(p)]);
+  if (width === 390) {
+    await p.goto(URL_ + '#/questoes'); await p.waitForSelector('[data-acao=filtro]'); const cont = await p.locator('.linha.solta > p.cresce').evaluate(x => Math.round(x.getBoundingClientRect().height)); t('390px: a contagem de Questões fica em uma linha só', cont <= 30, cont);
+    const chip = await p.locator('.fichas button').first().evaluate(x => Math.round(x.getBoundingClientRect().height)); t('os filtros de Questões continuam com 36px', chip === 36, chip);
+    const sid = await abrirQuestoes(p, [par.a, par.b]); await p.evaluate(l => document.querySelector('.opcao[data-letra=' + l + ']').click(), par.gab === 'A' ? 'B' : 'A'); await p.evaluate(() => document.querySelector('[data-acao=responder]').click()); await p.waitForSelector('.retorno.nao');
+    const alvos = await p.evaluate(() => ({ chips: [...document.querySelectorAll('.retorno .fichas button')].map(x => Math.round(x.getBoundingClientRect().height)), resumo: Math.round(document.querySelector('.retorno summary').getBoundingClientRect().height) }));
+    t('pós-erro: chips de motivo e "Anotar a regra certa" com 44px ou mais', alvos.chips.length > 0 && alvos.chips.every(x => x >= 44) && alvos.resumo >= 44, alvos);
+    await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(250); await p.goto(URL_ + '#/hoje'); await p.goto(URL_ + '#/sessao/' + sid); await p.waitForSelector('#questao'); await p.waitForTimeout(200);
+    const pa = await p.evaluate(() => ({ barra: getComputedStyle(document.querySelector('.barra')).display, sair: Math.round(document.querySelector('.sessao-topo .icone').getBoundingClientRect().height), pad: getComputedStyle(document.getElementById('tela')).paddingBottom, acoesFim: Math.round(document.querySelector('.acoes').getBoundingClientRect().bottom - innerHeight) }));
+    t('paisagem (844x390): sem barra inferior durante a questão, × de sair no topo, ações coladas embaixo', pa.barra === 'none' && pa.sair >= 44 && pa.acoesFim <= 0 && parseFloat(pa.pad) < 60, pa);
+    await p.goto(URL_ + '#/hoje'); await p.waitForSelector('.semana'); t('paisagem: as outras telas mantêm a barra', await p.locator('#barra').isVisible());
+  }
+  t(width + 'px: nenhum erro no console (mapa e alvos)', erros.length === 0, erros); await b.close();
+}
+
 console.log(`\n${ok} ok, ${falhas} falha(s)\ntelas em ${TELAS}`); process.exit(falhas ? 1 : 0);

@@ -18,7 +18,7 @@ for (const id of ordem) {
 }
 const catalogo = JSON.stringify({ documentos }, null, 1);
 
-const FORA = /^(acervo|ferramentas|testes|supabase|node_modules|postgrest|dados-pg|\.git|\.github)(\/|$)|^(sw\.js|sw-lista\.js|README\.md|package.*\.json|\.gitignore|\.gitattributes|\.nojekyll|abrir-painel\.cmd|lib\/LICENCAS\.txt)$/;
+const FORA = /^(acervo|docs|ferramentas|testes|supabase|node_modules|postgrest|dados-pg|\.git|\.github)(\/|$)|^(sw\.js|sw-lista\.js|README\.md|package.*\.json|\.gitignore|\.gitattributes|\.nojekyll|abrir-painel\.cmd|lib\/LICENCAS\.txt)$/;
 const arquivos = [];
 (function andar(d) { for (const n of readdirSync(join(RAIZ, d)).sort()) { const p = d ? `${d}/${n}` : n; if (FORA.test(p)) continue; statSync(join(RAIZ, p)).isDirectory() ? andar(p) : arquivos.push(p); } })('');
 const hash = b => createHash('sha256').update(b).digest('hex').slice(0, 12);

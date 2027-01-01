@@ -22,11 +22,14 @@ A `renda` está em milhares de reais, e Caio chegou ao mês 10 ainda sem quitar.
 A **fórmula** põe o alvo à esquerda do `~` e as variáveis explicativas à direita:
 
 ```r
-m1 <- lm(meses ~ renda, data = dados)
-m2 <- glm(atraso ~ renda, data = dados,
+m1 <- lm(meses ~ renda,
+         data = dados)
+m2 <- glm(atraso ~ renda,
+          data = dados,
           family = binomial)
 summary(m2)
-predict(m2, novos, type = "response")
+predict(m2, novos,
+        type = "response")
 ```
 
 `lm()` ajusta regressão linear (saída numérica), e `glm(..., family = binomial)` ajusta regressão logística (saída binária). `summary()` mostra os coeficientes, e `predict()` prevê novos casos. Na logística, `type = "response"` devolve a **probabilidade**; sem ele, sai o logito (logaritmo da chance).
@@ -65,9 +68,11 @@ Os atrasos mensais formam uma **série temporal** (dados ordenados no tempo). No
 O tempo até quitar o empréstimo pede **análise de sobrevivência** (`survival`). Caio chegou ao mês 10 sem quitar: isso é **censura** (o acompanhamento acabou antes do evento), e não um dado descartável.
 
 ```r
-y <- Surv(dados$meses, dados$quitou)
+y <- Surv(dados$meses,
+          dados$quitou)
 km <- survfit(y ~ 1)
-cox <- coxph(y ~ renda, data = dados)
+cox <- coxph(y ~ renda,
+             data = dados)
 ```
 
 - `Surv(tempo, evento)` junta duração e evento sem perder os censurados.
@@ -81,7 +86,8 @@ O pacote `neuralnet` usa a mesma fórmula do R base. Cada neurônio aplica uma *
 ```r
 rede <- neuralnet(
   atraso ~ renda, data = dados,
-  hidden = 3, linear.output = FALSE
+  hidden = 3,
+  linear.output = FALSE
 )
 ```
 
@@ -96,7 +102,8 @@ A **SVD** (decomposição em valores singulares) escreve uma matriz como $B = U 
 No R, `svd()` devolve `$u`, `$d` e `$v`:
 
 ```r
-B <- matrix(c(3, 0, 4, 0), nrow = 2)
+B <- matrix(c(3, 0, 4, 0),
+            nrow = 2)
 res <- svd(B)
 V <- res$v
 M <- V %*% t(V)

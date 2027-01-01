@@ -41,6 +41,8 @@ O plano grátis pausa o projeto depois de cerca de uma semana sem uso. Os dados 
 
 Questão com dúvida no gabarito fica com `situacao: "conferir"` e não entra em sorteio. Correções feitas à mão, por questão, ficam em `acervo/bruto/ajustes.json`.
 
+Antes de publicar qualquer lote, siga `docs/checklist-revisao.md`. Para achar negrito, sublinhado ou trecho que se perdeu na conversão: `python -I ferramentas/conferir-com-pdf.py <começo dos ids> <prova.pdf>`.
+
 ## Mudar textos
 
 - Fichas: o resumo de cada assunto fica em `ferramentas/fichas/<disciplina>.md`.
@@ -82,6 +84,7 @@ node testes/cobertura.mjs            em que blocos do cronograma faltam questõe
 node testes/navegador/fluxos.mjs     uso real no Chrome (precisa de: npm i --no-save playwright-core)
 node testes/navegador/questao.mjs    citação em bloco, riscar alternativa, menu recolhido e largura da leitura (computador e celular)
 node testes/navegador/varredura.mjs  todas as questões, fichas e simulados em tela de celular
+node testes/navegador/todas.mjs      cada questão do banco na tela de verdade, em celular e computador (uns 3 minutos)
 node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na lei
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)
 node testes/navegador/publicado.mjs  o site no ar, visto por um celular novo

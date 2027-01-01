@@ -3,7 +3,7 @@
 import { abrir, URL_, TELAS } from './base.mjs';
 let ok = 0, falhas = 0; const t = (n, c, x = '') => { c ? ok++ : falhas++; console.log((c ? 'ok     ' : 'FALHA  ') + n + (c ? '' : '  -> ' + JSON.stringify(x).slice(0, 1500))); };
 const { b, p, erros } = await abrir({ celular: true, ctx: { viewport: { width: 360, height: 740 } } });
-await p.goto(URL_); await p.waitForSelector('.bloco');
+await p.goto(URL_); await p.waitForSelector('.semana');
 
 const r = await p.evaluate(async () => {
   const { Q, C } = await import('./js/dados/conteudo.js'), { formatar, formulas } = await import('./js/texto.js');

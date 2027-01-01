@@ -2,7 +2,7 @@
 import { h, icone, aviso } from './ui.js';
 import { E, carregar, aoMudar, avisar, sincronizar, agendarSync, configurarNuvem } from './estado.js';
 import { carregarConteudo, carregarQuestoes, atualizarQuestoes, enviarSeMudou, explicacaoDe, Q } from './dados/conteudo.js';
-import { abrirLeitura, fecharLeitura } from './leitura.js';
+import { abrirLeitura, fecharLeitura, menuPrendido } from './leitura.js';
 import { fila } from './plano.js';
 import { CONFIG } from '../config.js';
 import * as hoje from './telas/hoje.js';
@@ -48,6 +48,7 @@ function navegacao() {
 }
 /** Computador: recolhe o menu para só ícones, ou abre de novo. A escolha fica guardada neste navegador. */
 function recolherMenu() {
+  if (menuPrendido()) return aviso('Com a leitura aberta nesta largura, o menu fica recolhido.');
   const comFoco = $('lateral').contains(document.activeElement);
   localStorage.setItem('menu', document.documentElement.classList.toggle('menu-curto') ? 'curto' : 'largo'); navegacao();
   if (comFoco) $('lateral').querySelector('button').focus();
@@ -82,7 +83,7 @@ document.addEventListener('keydown', ev => {
   if (ev.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable]') || $('menu').open) return;
   if (ev.key === 'Enter' && ev.target.closest('a, summary, .fichas button, header button, .lateral button, [data-acao="ler"], [data-acao="ler-ref"], [data-acao="fechar"]')) return;
   if (ev.key.toLowerCase() === 'm' && !ev.repeat && matchMedia('(min-width: 900px)').matches) return recolherMenu();
-  TELAS[atual.nome].tecla?.(ev);
+  if (!ev.target.closest('#leitura')) TELAS[atual.nome].tecla?.(ev);   // dentro da leitura, Enter e as letras da questão não agem
 });
 $('abre-menu').innerHTML = icone('mais').s; $('abre-menu').onclick = abrirMenu;
 function falhou(e) { console.error(e); aviso(e?.name === 'QuotaExceededError' ? 'O aparelho está sem espaço para guardar.' : 'Algo deu errado. Tente de novo.'); }
@@ -93,6 +94,7 @@ aoMudar(oque => {
   // chegou coisa do outro aparelho: atualiza a tela, menos no meio de uma questão ou de um texto
   if (oque === 'remoto' && !['sessao', 'pdf', 'ajustes'].includes(atual.nome) && !(atual.nome === 'discursivas' && atual.p1)) mostrar();
 });
+document.addEventListener('menu-mudou', () => atual && navegacao());
 addEventListener('hashchange', () => { if (pronto) mostrar().catch(falhou); });
 addEventListener('online', () => { sincronizar(); questoesEmDia(); });
 addEventListener('offline', () => { if (E.nuvem.email) { E.nuvem.estado = 'offline'; navegacao(); } });

@@ -42,7 +42,7 @@ Os arquivos em `modelos/` já foram aprovados. Imite o tom, o tamanho e o nível
 - Listas só com `- `. Sem lista numerada, HTML, imagem, link externo ou linha divisória.
 - Todo parágrafo, item e resposta termina com `.`, `!`, `?` ou `)`. Antes de lista, tabela ou código, pode terminar com `:`.
 - Tabela com 2 ou 3 colunas. De 4 a 5, só se cada célula for um número ou uma palavra curta: a tela tem 360 px, e tabela que pede rolagem lateral reprova. Se não couber, troque linhas por colunas.
-- Código em bloco ` ```sql `, ` ```python ` ou ` ```r `, com linhas de até 44 caracteres.
+- Código em bloco ` ```sql `, ` ```python ` ou ` ```r `, com linhas de até 31 caracteres: é o que cabe na tela de 360 px.
 - Número solto vai em texto comum: 75 pedidos, 40%, 28,8. Fórmula em KaTeX, entre `$…$`, só em conta com símbolo ou fração: `$s^2 = \frac{144}{4} = 36$`. Decimal dentro da fórmula: `0{,}05`. Valor em reais: `R$ 50`.
 - O arquivo começa direto em `### A ideia`, sem título geral e sem comentário seu.
 

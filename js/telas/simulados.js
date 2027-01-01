@@ -1,4 +1,4 @@
-import { h, plural, aviso, num, selo } from '../ui.js';
+import { h, plural, aviso, num, selo, manterFoco } from '../ui.js';
 import { E, abrirSessao, respostasDa } from '../estado.js';
 import { C, Q, concurso } from '../dados/conteudo.js';
 import { embaralhar, agruparApoio } from '../regras/blocos.js';
@@ -50,7 +50,7 @@ export function render(el, { p1 }) {
       return h`<a class="bloco" href="#/sessao/${s.id}"><span class="cresce"><strong>${c?.nome || 'Simulado'}, ${plural(s.questoes.length, 'questão', 'questões')}</strong><small>${diaMes(diaDe(s.iniciada_em))}</small></span><span class="fim">${n ? h`<b class="n">${num(n.total)}</b><span>${n.passou ? 'acima dos mínimos' : 'abaixo de um mínimo'}</span>` : h`<b>continuar</b>`}</span></a>`; })}</div></section>`}`.s;
 }
 export const acoes = {
-  opcao(b) { F[b.dataset.campo] = b.dataset.valor; if (b.dataset.campo === 'concurso' && !TAMANHOS[F.concurso].includes(+F.itens)) F.itens = String(TAMANHOS[F.concurso][0]); render(document.getElementById('tela'), {}); },
+  opcao(b) { F[b.dataset.campo] = b.dataset.valor; if (b.dataset.campo === 'concurso' && !TAMANHOS[F.concurso].includes(+F.itens)) F.itens = String(TAMANHOS[F.concurso][0]); manterFoco(document.getElementById('tela'), () => render(document.getElementById('tela'), {})); },
   async criar() { const c = concurso(F.concurso), m = montar(c, +F.itens, String(Date.now())); const s = await abrirSessao({ tipo: 'simulado', concurso: c.id, formato: c.formato, questoes: m.questoes }); location.hash = '#/sessao/' + s.id; },
   async previsto(b) {
     const s = C.cronograma.simulados.find(x => x.id === b.dataset.id), ja = [...E.sessoes.values()].find(x => x.bloco_id === s.id);
