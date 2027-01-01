@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-export const URL_ = 'http://localhost:8321/', TELAS = mkdtempSync(join(tmpdir(), 'painel-telas-')) + '/';
+export const URL_ = process.env.PAINEL || 'http://localhost:8321/', TELAS = mkdtempSync(join(tmpdir(), 'painel-telas-')) + '/';
 // O config.js aponta para o Supabase de verdade: nos testes o endereço dele não existe, nem para o service worker. Só publicado.mjs usa real:true.
 export async function abrir({ celular=false, escuro=false, real=false, ctx={} }={}) {
   const b=await chromium.launch({channel:'chrome', args: real ? [] : ['--host-resolver-rules=MAP *.supabase.co ~NOTFOUND']});

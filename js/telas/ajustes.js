@@ -31,6 +31,8 @@ export function render(el) {
       <blockquote style="margin:0;padding-left:14px;border-left:3px solid var(--linha);font-family:var(--leitura)">${AMOSTRA}</blockquote>
       <label class="campo" style="max-width:220px">Linhas que ocupou<input type="number" min="2" max="20" step="0.5" data-muda="letra" placeholder="ex.: 5"></label><p class="menor fraco">Hoje: ${a.caracteresPorLinha} caracteres por linha.</p></section>
 
+    <section class="folha"><h2>Certo ou Errado</h2><label class="linha" style="cursor:pointer"><input type="checkbox" data-muda="palpite" ${a.palpite && 'checked'} style="width:20px;height:20px;accent-color:var(--tinta)"><span class="cresce">Perguntar o meu palpite quando eu deixar em branco</span></label><p class="fraco menor">É um toque a mais. Com ele, o painel sabe se o branco está poupando ou custando pontos.</p></section>
+
     <section class="folha"><h2>Motivos de erro</h2><label class="campo">Um por linha<textarea data-muda="motivos" rows="7">${a.motivos.join('\n')}</textarea></label></section>
 
     <section class="folha"><h2>Aparência e instalação</h2><div class="fichas" role="group" aria-label="Tema">${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, t]) => h`<button type="button" data-acao="tema" data-v="${v}" aria-pressed="${tema === v}">${t}</button>`)}</div>
@@ -74,6 +76,7 @@ export const acoes = {
   async apagar(b) { if (!b.dataset.sim) { b.dataset.sim = 1; b.textContent = E.pendentes && E.nuvem.email ? `Confirmar: ${E.pendentes} ainda não enviados` : 'Confirmar: apagar tudo'; return; } await apagarTudo(); location.hash = '#/hoje'; location.reload(); },
 };
 export const mudancas = {
+  async palpite(i) { await salvarAjustes({ palpite: i.checked }); },
   async lote(i) { try { const n = await importarLote(i.files[0], diz); de(); aviso(`${plural(n, 'questão', 'questões')} no aparelho.`); } catch (e) { diz(''); erro(e); } },
   async horas(i) { const l = [...ajustes().horas]; l[+i.dataset.d] = Math.max(0, Math.min(14, +i.value.replace(',', '.') || 0)); await salvarAjustes({ horas: l }); de(); },
   async letra(i) { const n = +i.value; if (n >= 2) { await salvarAjustes({ caracteresPorLinha: Math.max(35, Math.min(110, Math.round(AMOSTRA.length / n))) }); de(); aviso('Guardado.'); } },

@@ -34,7 +34,7 @@ O plano grátis pausa o projeto depois de cerca de uma semana sem uso. Os dados 
 1. Inclua a prova em `ferramentas/provas.json` e rode `python -I ferramentas/preparar-prova.py <id>`: baixa prova e gabarito definitivo das bancas e junta os dois.
 2. Classifique e comente seguindo `ferramentas/guia-questoes.md`. `node ferramentas/conferir-bruto.mjs <id>` compara o texto com o caderno.
 3. Questões soltas de várias provas (C/E da Cebraspe, A–E da FGV): entrada (texto e gabarito) em `acervo/avulsos/entrada/<lote>.json` e `.txt`, saída em `acervo/avulsos/saida/`. O guia é `ferramentas/guia-avulsas.md`; `node ferramentas/conferir-avulsas.mjs <lote>` confere, e `node ferramentas/ver-lei.mjs lgpd art-7` mostra a lei com as âncoras. Em `acervo/pesquisa/` há o que foi varrido das duas bancas, com gabarito oficial, para escolher mais (inclusive para outros concursos): 18 mil itens de 78 concursos da Cebraspe e 9 mil questões de 61 concursos da FGV.
-4. Inéditas vão em `acervo/ineditas/fonte/*.txt`; rode `node ferramentas/montar-ineditas.mjs`.
+4. Inéditas: siga `ferramentas/guia-ineditas.md` e confira com `node ferramentas/conferir-ineditas.mjs <arquivo>`. Elas vão em `acervo/ineditas/fonte/*.txt`; rode `node ferramentas/montar-ineditas.mjs`. O número da questão é a posição no arquivo: as novas entram sempre no fim.
 5. Segundo par de olhos: outra pessoa (ou agente) responde às cegas e depois confere os comentários, seguindo `ferramentas/guia-auditoria.md`.
 6. `node ferramentas/reservar-simulados.mjs --gravar` tranca questões novas para os simulados do cronograma e mantém as que já estavam. Rode antes de começar a usar o lote: escolher de novo (`--refazer=<simulado>`) pode trancar questão já respondida.
 7. `node ferramentas/montar-banco.mjs` monta tudo e não grava nada se o validador achar erro (veja abaixo). Na abertura seguinte, o painel deste computador manda para a conta só o que mudou. Sem conta, o arquivo `acervo/lotes/questoes.json` pode ser importado em Ajustes, em qualquer aparelho.
@@ -48,10 +48,17 @@ Antes de publicar qualquer lote, siga `docs/checklist-revisao.md`. Para achar ne
 - Fichas: o resumo de cada assunto fica em `ferramentas/fichas/<disciplina>.md`.
 - Explicações passo a passo: um arquivo por assunto, `ferramentas/explicacoes/<disciplina>.<assunto>.md`, seguindo `ferramentas/guia-explicacoes.md`. Na explicação, `?> pergunta :: resposta` vira um "Teste-se" com a resposta escondida. Rode `node ferramentas/montar-fichas.mjs`, que também não grava nada se houver erro.
 - Leis: `python -I ferramentas/importar-lei.py <pasta com os originais>`. A data da conferência fica em `ferramentas/leis.json`.
-- Cronograma: edite o plano em `ferramentas/gerar-cronograma.mjs` e rode o arquivo. Ele avisa se algum tópico do edital ficar sem dia.
+- Cronograma: edite o plano em `ferramentas/gerar-cronograma.mjs` e rode o arquivo. Ele avisa se algum tópico do edital ficar sem dia. As datas dos mini-simulados também ficam lá (`minis`).
 - Outro concurso: um arquivo novo em `conteudo/concursos/`, com formato, pesos e mínimos, e as disciplinas que faltarem na taxonomia.
 
 **Depois de qualquer mudança no app**, rode `node ferramentas/indexar.mjs` antes do commit: é ele que faz os aparelhos receberem a versão nova. O GitHub Pages publica a cada push na `main`; alguns minutos depois, `node testes/navegador/publicado.mjs` confere o que está no ar.
+
+## Calibragem, mini-simulado e semáforo
+
+- **Certeza e palpite**: em Certo ou Errado, cada resposta guarda se foi certeza, dúvida ou chute. No em branco, o app pergunta o palpite, que não vale nota (dá para desligar em Ajustes). Tudo vai em linhas `certeza:<sessão>:<aparelho>` da tabela `ajustes`, que já sincroniza.
+- **Marcar ou deixar em branco?** (`js/regras/risco.js`, em Desempenho): compara o acerto em cada nível com os 50% que empatam quando o erro desconta 1 ponto. Só aconselha com pelo menos 8 respostas e 90% de segurança. As matérias são agrupadas em `grupos_de_risco`, no arquivo do concurso.
+- **Mini-simulado** (`js/plano.js`): aos sábados, uma prova curta na proporção do edital, com questões ainda não vistas. Fica aberta até a sexta seguinte.
+- **Semáforo** (`js/regras/chance.js`): a chance de alcançar cada mínimo do edital se a prova fosse hoje. Verde a partir de 90%, amarelo a partir de 60%, cinza com poucas respostas. A resposta antiga pesa menos: metade a cada 42 dias.
 
 ## Validação automática
 
@@ -86,10 +93,15 @@ node testes/navegador/questao.mjs    citação em bloco, riscar alternativa, men
 node testes/navegador/varredura.mjs  todas as questões, fichas e simulados em tela de celular
 node testes/navegador/todas.mjs      cada questão do banco na tela de verdade, em celular e computador (uns 3 minutos)
 node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na lei
+node testes/navegador/risco.mjs      certeza, palpite e "marcar ou deixar em branco?"
+node testes/navegador/semaforo.mjs   mini-simulado, semáforo e resumo da semana
+node testes/navegador/temporada.mjs  o cronograma inteiro feito por um aluno fictício (uns 8 minutos)
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)
 node testes/navegador/atualizacao.mjs ensaio da publicação: aparelhos na versão do ar recebem a desta pasta (precisa da nuvem de teste)
 node testes/navegador/publicado.mjs  o site no ar, visto por um celular novo
 ```
+
+Com o painel em outra porta, ponha `PAINEL=http://localhost:8330/` na frente do comando.
 
 Os testes nunca falam com o Supabase de verdade, menos o `publicado.mjs`, que só tenta um login errado.
 

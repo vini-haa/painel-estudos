@@ -29,12 +29,14 @@ const espera = async (fn, ms = 20000) => { const fim = Date.now() + ms; while (D
 const est = (p, fn, a) => p.evaluate(`(async()=>{ const {Q,C}=await import('./js/dados/conteudo.js'); const st=await import('./js/estado.js'); return (${fn})({Q,C,E:st.E,st}, ${JSON.stringify(a ?? null)}); })()`);
 const avisos = p => p.locator('#avisos').innerText().catch(() => ''), guardado = async p => { let v = ''; await espera(async () => v = await p.evaluate(async () => (await caches.keys()).join(' '))); return v; };
 const questoes = dir => { const m = new Map(); for (const d of readdirSync(dir, { withFileTypes: true })) if (d.isDirectory()) for (const f of readdirSync(join(dir, d.name))) for (const q of JSON.parse(readFileSync(join(dir, d.name, f), 'utf8')).questoes) m.set(q.id, JSON.stringify(q)); return m; };
-const antes = questoes(BANCO_VELHO), depois = questoes(BANCO_NOVO), mudou = [...depois.keys()].filter(id => antes.get(id) !== depois.get(id)), indice = JSON.parse(readFileSync(join(BANCO_NOVO, 'indice.json'), 'utf8')), ARQUIVOS = indice.arquivos.length + 1;
-console.log(mudou.length, 'questões diferentes entre os dois bancos');
+const antes = questoes(BANCO_VELHO), depois = questoes(BANCO_NOVO), mudou = [...depois.keys()].filter(id => antes.get(id) !== depois.get(id)), indice = dir => JSON.parse(readFileSync(join(dir, 'indice.json'), 'utf8')), arquivos = dir => indice(dir).arquivos.length + 1, novas = mudou.filter(id => !antes.has(id));
+console.log(`${mudou.length} questões diferentes entre os dois bancos, ${novas.length} delas novas`);
 const naConta = async () => (await (await fetch(NUVEM + '/teste')).json()).arquivos.filter(x => x.includes('22222222') && x.includes('/banco/')).length;
 async function aparelho(ctx, semPasta) {
   const b = await chromium.launch({ channel: 'chrome', args: ['--host-resolver-rules=MAP *.supabase.co ~NOTFOUND'] }), c = await b.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', ...ctx });
   if (semPasta) await c.route(U + 'acervo/**', r => r.fulfill({ status: 404 }));
+  // guarda todo aviso que aparecer: o do envio das questões sai antes ou depois da atualização do app, conforme o que terminar primeiro
+  await c.addInitScript(() => addEventListener('DOMContentLoaded', () => { const el = document.getElementById('avisos'); if (el) new MutationObserver(() => { const x = el.innerText.trim(); if (x) localStorage.setItem('teste-avisos', (localStorage.getItem('teste-avisos') || '') + ' | ' + x); }).observe(el, { childList: true, subtree: true }); }));
   const p = await c.newPage(), erros = []; p.on('pageerror', e => erros.push(e.message));
   await p.goto(U + '#/ajustes'); await p.waitForSelector('[name=url],[name=senha]'); if (!(await p.locator('[name=url]').count())) await p.click('[data-acao=trocar-projeto]');
   await p.fill('[name=url]', NUVEM); await p.fill('[name=chave]', 'sb_publishable_teste'); await p.click('text=Conectar'); await p.waitForSelector('[name=senha]'); await p.fill('[name=email]', 'outro@teste.local'); await p.fill('[name=senha]', 'senha-certa'); await p.click('form[data-envia=entrar] button.cheio'); await p.waitForSelector('[data-acao=sincronizar]');
@@ -42,9 +44,9 @@ async function aparelho(ctx, semPasta) {
 }
 
 // 1. os dois aparelhos como estão hoje
-const pc = await aparelho({ viewport: { width: 1366, height: 768 } }); t('hoje: o banco do computador está na conta', await espera(async () => await naConta() === ARQUIVOS), await naConta());
+const pc = await aparelho({ viewport: { width: 1366, height: 768 } }); t('hoje: o banco do computador está na conta', await espera(async () => await naConta() === arquivos(BANCO_VELHO)), await naConta());
 const cel = await aparelho({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, true); t('hoje: o celular tem o banco inteiro', await espera(() => est(cel.p, `({Q},n)=>Q.lista.length===n`, antes.size))); await pausa(2500);
-const ids = (mudou.length ? mudou : [...depois.keys()]).filter(id => JSON.parse(depois.get(id)).formato === 'AE').slice(0, 3);
+const emAmbos = [...depois.keys()].filter(id => antes.has(id) && JSON.parse(depois.get(id)).formato === 'AE'), corrigidas = emAmbos.filter(id => antes.get(id) !== depois.get(id)), ids = (corrigidas.length > 2 ? corrigidas : emAmbos).slice(0, 3);
 await est(cel.p, `async({st,Q},ids)=>{ const s=await st.abrirSessao({tipo:'treino',concurso:'comum',formato:'AE',questoes:ids}); for(const id of ids.slice(0,2)) await st.responder({sessao:s,questao:Q.mapa.get(id),resposta:'ABCDE'.replace(Q.mapa.get(id).gabarito,'')[0],chute:false,tempo_seg:9}); await st.sincronizar(); }`, ids); t('hoje: duas respostas do celular subiram', await est(cel.p, `({E})=>E.tentativas.size===2&&E.pendentes===0`));
 const appPc = await guardado(pc.p), appCel = await guardado(cel.p), sessao = await est(cel.p, `({E})=>[...E.sessoes.keys()][0]`);
 
@@ -52,9 +54,9 @@ const appPc = await guardado(pc.p), appCel = await guardado(cel.p), sessao = awa
 noAr = { site: NOVO, banco: BANCO_NOVO };
 for (const [nome, { p }, app] of [['computador', pc, appPc], ['celular', cel, appCel]]) {
   await p.goto('about:blank'); await p.goto(U); await p.waitForSelector('#tela h1', { state: 'attached' }); t(nome + ': oferece a versão nova', await espera(async () => /versão nova/.test(await avisos(p))), await avisos(p));
-  if (nome === 'computador' && mudou.length) { t('computador: as questões corrigidas sobem sozinhas', await espera(async () => (await est(p, `()=>self.Base.ler('meta','banco_enviado')`)).endsWith(indice.versao)) && await naConta() === ARQUIVOS, await naConta()); await pausa(1200); t('computador: o botão Atualizar continua na tela depois do envio', /versão nova/.test(await avisos(p)), await avisos(p)); }
+  if (nome === 'computador' && mudou.length) { t('computador: as questões novas e corrigidas sobem sozinhas', await espera(async () => (await est(p, `()=>self.Base.ler('meta','banco_enviado')`)).endsWith(indice(BANCO_NOVO).versao)) && await naConta() === arquivos(BANCO_NOVO), await naConta()); await pausa(1200); t('computador: o botão Atualizar continua na tela depois do envio', /versão nova/.test(await avisos(p)), await avisos(p)); }
   await p.screenshot({ path: `${TELAS}${nome}-versao-nova.png` }); await p.click('#avisos button'); t(nome + ': ficou na versão nova', await espera(async () => { const v = await guardado(p); return v && v !== app && await p.locator('.semana').count() === 1; }));
-  if (nome === 'computador' && mudou.length) { t('computador: avisa que as questões já estão na conta', await espera(async () => /já estão na sua conta/.test(await avisos(p))), await avisos(p)); await p.screenshot({ path: TELAS + 'computador-questoes-na-conta.png' }); }
+  if (nome === 'computador' && mudou.length) { const jaDisse = () => p.evaluate(() => localStorage.getItem('teste-avisos') || ''); t('computador: avisa uma vez que as questões já estão na conta', await espera(async () => /já estão na sua conta/.test(await jaDisse())), await jaDisse()); await p.screenshot({ path: TELAS + 'computador-questoes-na-conta.png' }); }
 }
 t('celular: as questões ficaram iguais às do computador', await espera(async () => (await est(cel.p, `({Q},ids)=>ids.map(id=>JSON.stringify(Q.mapa.get(id)))`, mudou)).every((x, i) => x === depois.get(mudou[i]))), mudou.length);
 t('celular: nenhuma resposta se perdeu', await est(cel.p, `({E,Q},n)=>E.tentativas.size===2&&E.erros.size===2&&E.pendentes===0&&Q.lista.length===n`, depois.size)); await est(pc.p, `({st})=>st.sincronizar()`); t('computador: tem as respostas do celular', await est(pc.p, `({E})=>E.tentativas.size===2`));

@@ -31,29 +31,7 @@ export function pontuar(concurso, respostas) {
   return { partes, total, itens, minimoTotal, passou: partes.every(p => p.passou) && total >= minimoTotal };
 }
 
-const combina = (topico, padroes) => padroes.some(p => p.endsWith('/*') ? topico.startsWith(p.slice(0, -1)) : p === topico);
-
-/**
- * Projeção da nota com as primeiras tentativas de cada questão.
- * Grupo com menos de `minAmostra` respostas não entra: a parte é estimada pelos outros grupos.
- */
-export function projetar(concurso, tentativas, minAmostra = 8) {
-  const partes = concurso.partes.map(p => {
-    let nota = 0, coberto = 0;
-    const grupos = p.grupos.map(g => {
-      const c = contar(tentativas.filter(t => t.formato === concurso.formato && combina(t.topico, g.topicos)));
-      const ok = c.itens >= minAmostra;
-      const porItem = c.itens ? pontos(c, concurso.pontos) / c.itens : 0;
-      if (ok) { nota += porItem * g.itens; coberto += g.itens; }
-      return { nome: g.nome, itens: g.itens, amostra: c.itens, taxa: c.taxa, taxaBranco: c.taxaBranco, porItem, ok };
-    });
-    const cobertura = coberto / p.itens;
-    return { id: p.id, nome: p.nome, itens: p.itens, minimo: p.minimo, grupos, cobertura, nota: coberto ? nota / cobertura : null };
-  });
-  const completa = partes.every(p => p.nota !== null);
-  const total = completa ? partes.reduce((s, p) => s + p.nota, 0) : null;
-  return { partes, total, minimoTotal: concurso.minimo_total || null, cobertura: partes.reduce((s, p) => s + p.cobertura * p.itens, 0) / partes.reduce((s, p) => s + p.itens, 0) };
-}
+export const combina = (topico, padroes) => padroes.some(p => p.endsWith('/*') ? topico.startsWith(p.slice(0, -1)) : p === topico);
 
 /** Parte da prova em que um tópico cai (a primeira que combinar). */
 export function parteDoTopico(concurso, topico) {

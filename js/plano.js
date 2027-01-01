@@ -1,18 +1,34 @@
 // O que estudar em cada dia: junta cronograma, banco de questões e histórico.
-import { E, ajustes, HORAS_PADRAO, abrirSessao, sessaoDoBloco, respostasDa } from './estado.js';
+import { E, ajustes, HORAS_PADRAO, abrirSessao, sessaoDoBloco, respostasDa, certezaDa } from './estado.js';
 import { C, Q, concurso } from './dados/conteudo.js';
-import { ajustarQuantidade, sortear, minutosDo } from './regras/blocos.js';
+import { ajustarQuantidade, agruparApoio, embaralhar, sortear, minutosDo } from './regras/blocos.js';
 import { filaDeRevisao } from './regras/revisao.js';
-import { pesoDoTopico, contar } from './regras/pontuacao.js';
+import { calibrar } from './regras/risco.js';
+import { combina, contar, notaDiscursiva, pesoDoTopico } from './regras/pontuacao.js';
+import { chances, luzDaDiscursiva } from './regras/chance.js';
 import { diaDe, somaDias } from './regras/datas.js';
 import { aviso } from './ui.js';
 
 export const hoje = () => diaDe();
 export const provas = () => C.concursos.map(c => ({ id: c.id, data: c.data }));
 
+// ---------- mini-simulado de sábado ----------
+/** O desta semana: marcado para o sábado e aberto até a sexta seguinte. */
+export const miniDe = dia => C.cronograma.minis.find(m => dia >= m.data && dia <= somaDias(m.data, 6)) || null;
+function blocoDoMini(m) { const c = concurso(m.concurso); return { id: m.id, tipo: 'mini', mini: m, formato: c.formato, titulo: 'Mini-simulado ' + c.nome, detalhe: `${m.itens} ${c.formato === 'CE' ? 'itens' : 'questões'}, sem correção no meio`, minutos: m.minutos }; }
+export const situacaoDoMini = m => situacaoDoBloco(blocoDoMini(m)).estado;
+export async function comecarMini(m) {
+  const ja = sessaoDoBloco(m.id); if (ja) return '#/sessao/' + ja.id;
+  if (!Q.lista.length) { aviso('O banco de questões ainda não está neste aparelho. Veja em Ajustes.'); return null; }
+  const c = concurso(m.concurso), { questoes } = montar(c, m.itens, m.id);
+  if (questoes.length < m.itens) { aviso('As questões ainda estão chegando a este aparelho. Espere um pouco e tente de novo.', { tempo: 6000 }); return null; }   // a prova vale para os dois aparelhos: não pode nascer encolhida
+  const s = await abrirSessao({ tipo: 'simulado', concurso: c.id, formato: c.formato, bloco_id: m.id, questoes });
+  return '#/sessao/' + s.id;
+}
+
 export function blocosDe(dia) {
-  const horas = ajustes().horas;
-  return (C.cronograma.dias[dia] || []).map(b => ajustarQuantidade(b, dia, horas, HORAS_PADRAO)).filter(b => b.qtd !== 0);
+  const horas = ajustes().horas, mini = C.cronograma.minis.find(m => m.data === dia);
+  return [...(mini ? [blocoDoMini(mini)] : []), ...(C.cronograma.dias[dia] || [])].map(b => ajustarQuantidade(b, dia, horas, HORAS_PADRAO)).filter(b => b.qtd !== 0);
 }
 
 export function situacaoDoBloco(b) {
@@ -20,7 +36,7 @@ export function situacaoDoBloco(b) {
     const d = [...E.discursivas.values()].filter(x => x.tema_id === b.tema && !x.excluido).at(-1);
     return { estado: !d ? 'novo' : d.encerrada_em ? 'pronto' : 'meio', texto: d };
   }
-  const s = sessaoDoBloco(b.id);
+  const s = sessaoDoBloco(b.simulado || b.id);
   if (!s) return { estado: 'novo' };
   const r = respostasDa(s), dadas = r.filter(Boolean), c = contar(dadas);
   return { estado: s.encerrada_em || dadas.length === r.length ? 'pronto' : 'meio', sessao: s, feitas: dadas.length, total: r.length, ...c, parte: dadas.length / r.length };
@@ -30,6 +46,31 @@ export const minutosDoDia = dia => blocosDe(dia).reduce((s, b) => s + minutosDo(
 
 const emAberto = () => new Set([...E.sessoes.values()].filter(s => !s.encerrada_em && s.tipo !== 'revisao').flatMap(s => s.questoes));
 
+/** Divide `total` na proporção do edital, sem sobrar nem faltar: arredonda para baixo e dá o resto a quem perdeu mais. */
+export function repartir(grupos, total) {
+  const cheio = grupos.reduce((s, g) => s + g.itens, 0), exato = grupos.map(g => g.itens * total / cheio), n = exato.map(x => Math.max(1, Math.floor(x)));
+  const ordem = exato.map((x, i) => i).sort((a, b) => (exato[b] - n[b]) - (exato[a] - n[a]));
+  for (let falta = total - n.reduce((a, b) => a + b, 0), i = 0; falta > 0; falta--, i++) n[ordem[i % ordem.length]]++;
+  for (let sobra = n.reduce((a, b) => a + b, 0) - total; sobra > 0; sobra--) { const m = n.indexOf(Math.max(...n)); if (n[m] < 2) break; n[m]--; }
+  return n;
+}
+/** Monta a prova na proporção do edital: cada grupo recebe a sua parte, com questões ainda não vistas. */
+export function montar(conc, total, semente) {
+  const alvos = repartir(conc.partes.flatMap(p => p.grupos), total), usadas = new Set(), saida = [];
+  const base = Q.lista.filter(q => q.formato === conc.formato && q.situacao === 'ok' && !q.reservada), aberto = emAberto(), vista = q => E.ultima.has(q.id) || aberto.has(q.id);
+  let falta = 0;
+  for (const p of conc.partes) {
+    const parte = [];
+    for (const g of p.grupos) {
+      const alvo = alvos.shift();
+      const pode = embaralhar(base.filter(q => !usadas.has(q.id) && combina(q.topico, g.topicos)), semente + g.nome).sort((a, b) => vista(a) - vista(b));
+      const pega = pode.slice(0, alvo); falta += alvo - pega.length; pega.forEach(q => usadas.add(q.id)); parte.push(...agruparApoio(pega));
+    }
+    saida.push(...parte);
+  }
+  return { questoes: saida.map(q => q.id), falta };
+}
+
 /** Tópicos em que a pessoa mais perde pontos na prova: peso do tópico x taxa de erro (com poucas respostas, puxa para 50%). */
 export function topicosFracos(id, formato, n = 6) {
   const c = concurso(id), feito = new Map();
@@ -38,10 +79,28 @@ export function topicosFracos(id, formato, n = 6) {
   return [...temQuestao].map(t => { const [f, ok] = feito.get(t) || [0, 0]; return { t, v: pesoDoTopico(c, t) * (1 - (ok + 1) / (f + 2)) }; }).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, n).map(x => x.t);
 }
 
+// ---------- semáforo ----------
+const primeiras = () => [...E.primeira.values()].map(t => ({ ...t, topico: Q.mapa.get(t.questao_id)?.topico })).filter(t => t.topico);
+const notasDe = c => [...E.discursivas.values()].filter(d => d.concurso === c.id && d.encerrada_em && !d.excluido && d.nota_conteudo != null).sort((a, b) => a.encerrada_em.localeCompare(b.encerrada_em)).map(d => notaDiscursiva(c, d));
+/** Cada prova que ainda vem: nota estimada, chance de passar de cada mínimo e luz da discursiva. */
+export const semaforo = (dia = hoje()) => { const ts = primeiras(); return C.concursos.filter(c => c.data >= dia).map(c => ({ c, ...chances(c, ts, dia), discursiva: luzDaDiscursiva(c.discursiva, notasDe(c)) })); };
+/** Os assuntos já respondidos que mais podem render pontos: peso na prova x taxa de erro, com pressa maior no mínimo mais ameaçado. */
+export function assuntosDaSemana(luzes, n = 3) {
+  const feito = new Map(), lista = new Map();
+  for (const t of primeiras()) { const k = t.topico + '|' + t.formato, x = feito.get(k) || { n: 0, certas: 0 }; x.n++; if (t.correta) x.certas++; feito.set(k, x); }
+  for (const { c, partes } of luzes) for (const p of partes) for (const g of p.grupos.map((g, i) => c.partes.find(x => x.id === p.id).grupos[i])) for (const [k, x] of feito) {
+    const [topico, formato] = k.split('|'); if (formato !== c.formato || x.n < 4 || !combina(topico, g.topicos)) continue;
+    const erro = 1 - (x.certas + 1) / (x.n + 2), valor = g.itens / g.topicos.length * erro * (1.1 - (p.chance ?? .5)), antes = lista.get(topico);
+    if (!antes || valor > antes.valor) lista.set(topico, { topico, concurso: c, n: x.n, taxa: x.certas / x.n, valor });
+  }
+  return [...lista.values()].filter(x => x.taxa < .8).sort((a, b) => b.valor - a.valor).slice(0, n);
+}
+
 /** Abre (ou retoma) o bloco e devolve o endereço da tela. */
 export async function comecarBloco(b) {
   if (b.tipo === 'discursiva') return '#/discursivas/' + b.tema;
   if (b.tipo === 'simulado') return '#/simulados/' + b.simulado;
+  if (b.tipo === 'mini') return comecarMini(b.mini);
   const ja = sessaoDoBloco(b.id);
   if (ja) return '#/sessao/' + ja.id;
   if (b.adaptativo) b = { ...b, concurso: b.adaptativo, topicos: topicosFracos(b.adaptativo, b.formato) };
@@ -62,7 +121,18 @@ export function pesoDoErro(e, dia = hoje()) {
   if (!e.topico) return 1;
   return Math.max(...futuras.map(c => pesoDoTopico(c, e.topico)));
 }
-export const fila = (dia = hoje()) => filaDeRevisao([...E.erros.values()], E.revisoesPorErro, dia, { provas: provas(), inicioReta: C.cronograma.inicio_reta, peso: e => pesoDoErro(e, dia) });
+/** Certo ou Errado: a primeira resposta de cada questão, com a certeza e o palpite. É o que a calibragem da ANPD usa. */
+export function calibragem() {
+  const anpd = concurso('anpd-2027'), respostas = [];
+  for (const t of E.primeira.values()) {
+    const q = t.formato === 'CE' && Q.mapa.get(t.questao_id); if (!q) continue;
+    const [nivel, p] = certezaDa(t); respostas.push({ disciplina: q.topico.split('/')[0], correta: t.correta, nivel, palpite: p === 'C' || p === 'E' ? p === q.gabarito : null });
+  }
+  return calibrar(respostas, anpd.grupos_de_risco);
+}
+/** Errou com certeza é conceito errado, não esquecimento: passa na frente na revisão. */
+export function erroComCerteza(e) { const t = e.questao_id && E.ultima.get(e.questao_id); return !!t && t.correta === false && certezaDa(t)[0] === 1; }
+export const fila = (dia = hoje()) => filaDeRevisao([...E.erros.values()], E.revisoesPorErro, dia, { provas: provas(), inicioReta: C.cronograma.inicio_reta, peso: e => pesoDoErro(e, dia) * (erroComCerteza(e) ? 1.5 : 1) });
 
 export async function comecarRevisao() {
   const aberta = [...E.sessoes.values()].find(s => s.tipo === 'revisao' && !s.encerrada_em && diaDe(s.iniciada_em) === hoje());
@@ -79,7 +149,7 @@ export async function comecarRevisao() {
 /** Blocos de dias anteriores que ficaram para trás (até 10 dias). */
 export function atrasados(dia = hoje()) {
   const lista = [];
-  for (let d = somaDias(dia, -10); d < dia; d = somaDias(d, 1)) for (const b of blocosDe(d)) if (situacaoDoBloco(b).estado !== 'pronto') lista.push({ ...b, dia: d });
+  for (let d = somaDias(dia, -10); d < dia; d = somaDias(d, 1)) for (const b of blocosDe(d)) if (b.tipo !== 'mini' && situacaoDoBloco(b).estado !== 'pronto') lista.push({ ...b, dia: d });
   return lista;
 }
 

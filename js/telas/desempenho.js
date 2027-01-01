@@ -1,7 +1,8 @@
-import { h, medidor, num, pct, plural, vazio } from '../ui.js';
+import { h, chanceEm, icone, luz, medidor, num, pct, plural, vazio } from '../ui.js';
 import { E, ajustes, salvarAjustes } from '../estado.js';
 import { C, Q, nomeTopico } from '../dados/conteudo.js';
-import { contar, projetar } from '../regras/pontuacao.js';
+import { contar } from '../regras/pontuacao.js';
+import { calibragem, semaforo } from '../plano.js';
 import { segundaDe, diaDe, diaMes, somaDias } from '../regras/datas.js';
 import { comFiltro } from './questoes.js';
 
@@ -15,23 +16,49 @@ export function render(el) {
   const disc = C.disciplinas.map(d => { const ts = prim.filter(t => t.topico.startsWith(d.id + '/')); return { d, ...contar(ts), ce: contar(ts.filter(t => t.formato === 'CE')) }; }).filter(x => x.itens);
   const top = new Map(); prim.forEach(t => { if (!top.has(t.topico)) top.set(t.topico, []); top.get(t.topico).push(t); });
   const fracos = [...top].map(([id, ts]) => ({ id, ...contar(ts) })).filter(x => x.itens >= 5 && x.taxa < .75).sort((a, b) => a.taxa - b.taxa).slice(0, 6);
-  const ce = contar(prim.filter(t => t.formato === 'CE')), chutes = contar([...E.tentativas.values()].filter(t => t.chute && t.formato === 'CE'));
+  const ce = contar(prim.filter(t => t.formato === 'CE'));
 
   el.innerHTML = h`<div class="cab"><div><h1 class="repete">Desempenho</h1><p class="fraco menor">Conta só a primeira resposta de cada questão.</p></div></div>
-    ${C.concursos.map(c => { const p = projetar(c, prim), cor = c.id.split('-')[0], meta = metas[c.id];
-      return h`<section class="folha"><div class="linha solta"><h2 class="cresce">${c.nome}: estimativa de nota</h2><p class="n">${p.total === null ? h`<span class="fraco menor">faltam dados</span>` : h`<strong style="font-size:1.5rem;letter-spacing:-.02em">${num(p.total)}</strong> <span class="fraco">de ${c.partes.reduce((s, x) => s + x.itens, 0)}</span>`}</p></div>
-        ${p.total !== null && h`${medidor({ valor: p.total, maximo: c.partes.reduce((s, x) => s + x.itens, 0), minimo: c.minimo_total || c.partes.reduce((s, x) => s + x.minimo, 0), meta, cor })}`}
-        ${p.partes.map(x => h`<div><div class="linha menor"><span class="cresce">${x.nome}</span><span class="n">${x.nota === null ? 'sem dados' : num(x.nota)} <span class="fraco">/ mínimo ${x.minimo}</span></span></div><div style="margin-top:6px">${medidor({ valor: x.nota, maximo: x.itens, minimo: x.minimo, cor })}</div></div>`)}
-        <div class="legenda"><span><i class="traco"></i>mínimo do edital</span><span><i class="losango"></i>sua meta: <button type="button" class="liga" data-acao="meta" data-id="${c.id}">${num(meta)}</button></span></div>
-        <details><summary class="menor fraco" style="cursor:pointer">De onde vem: ${pct(p.cobertura)} da prova já tem amostra</summary><div class="rola"><table><thead><tr><th>Grupo</th><th class="n">Itens na prova</th><th class="n">Respondidas</th><th class="n">Acerto</th></tr></thead><tbody>${p.partes.flatMap(x => x.grupos.map(g => h`<tr class="${g.ok ? '' : 'fraco'}"><td>${g.nome}</td><td class="n">${g.itens}</td><td class="n">${g.amostra}</td><td class="n">${g.amostra ? pct(g.taxa) : '–'}</td></tr>`))}</tbody></table></div>
-          <p class="mini" style="margin-top:8px">Grupo com menos de 8 respostas em ${c.formato === 'CE' ? 'Certo ou Errado' : 'A–E'} fica de fora, e a nota é estimada pelos demais. ${c.divisao_estimada || ''}</p></details></section>`; })}
+    ${semaforo().map(x => prova(x, metas[x.c.id]))}
     ${semanas.length > 1 && h`<section class="folha"><h2>Acerto por semana</h2><div class="legenda"><span><i style="--c:var(--anpd)"></i>Certo ou Errado (ANPD)</span><span><i style="--c:var(--bacen)"></i>A a E (BACEN)</span></div><div class="grafico" id="g-semana" tabindex="0" role="img" aria-label="Percentual de acerto por semana. Os valores estão na tabela abaixo."></div>
       <details><summary class="menor fraco" style="cursor:pointer">Ver em tabela</summary><div class="rola"><table><thead><tr><th>Semana de</th><th class="n">C/E</th><th class="n">A–E</th><th class="n">Questões</th></tr></thead><tbody>${semanas.map(s => h`<tr><td>${diaMes(s.seg)}</td><td class="n">${s.CE === null ? '–' : pct(s.CE)}</td><td class="n">${s.AE === null ? '–' : pct(s.AE)}</td><td class="n">${s.total}</td></tr>`)}</tbody></table></div></details></section>`}
-    ${ce.itens > 0 && h`<section class="folha"><h2>Certo ou Errado: marcar ou deixar em branco?</h2><div class="placar"><div><b class="n">${ce.liquido > 0 ? '+' : ''}${ce.liquido}</b><span>nota líquida em ${plural(ce.itens, 'item', 'itens')}</span></div><div><b class="n">${pct(ce.taxaBranco)}</b><span>em branco</span></div><div><b class="n">${chutes.itens ? (chutes.liquido > 0 ? '+' : '') + chutes.liquido : '–'}</b><span>saldo dos ${plural(chutes.itens, 'chute', 'chutes')}</span></div></div>
-      <p class="fraco menor">${chutes.itens < 20 ? 'Marque “Estou chutando” quando não tiver certeza. Com uns 20 chutes dá para saber se vale marcar.' : chutes.liquido > 0 ? 'Seus chutes estão rendendo: na dúvida, marque.' : 'Seus chutes estão tirando pontos: na dúvida, deixe em branco.'}</p></section>`}
+    ${ce.itens > 0 && marcarOuNao(ce, calibragem())}
     ${fracos.length > 0 && h`<section class="folha"><h2>Onde reforçar</h2><div>${fracos.map(f => h`<div class="faixa" style="grid-template-columns:minmax(0,1fr) 90px 44px auto"><span>${nomeTopico(f.id)}</span><span class="fio"><i style="width:${f.taxa * 100}%"></i></span><span class="n" style="text-align:right">${pct(f.taxa)}</span><button type="button" class="bt pequeno" data-acao="treinar" data-t="${f.id}">Treinar</button></div>`)}</div></section>`}
     <section class="folha"><h2>Por disciplina</h2><div class="rola"><table style="width:100%"><thead><tr><th>Disciplina</th><th class="n">Questões</th><th class="n">Acerto</th><th class="n">Líquida C/E</th><th class="n">Em branco</th></tr></thead><tbody>${disc.map(x => h`<tr><td>${x.d.nome}</td><td class="n">${x.itens}</td><td class="n">${pct(x.taxa)}</td><td class="n">${x.ce.itens ? `${x.ce.liquido > 0 ? '+' : ''}${x.ce.liquido} em ${x.ce.itens}` : '–'}</td><td class="n">${x.ce.itens ? pct(x.ce.taxaBranco) : '–'}</td></tr>`)}</tbody></table></div></section>`.s;
   if (semanas.length > 1) grafico(el.querySelector('#g-semana'), semanas);
+}
+
+/** Uma prova: nota estimada, uma luz por mínimo do edital e de onde a conta vem. */
+function prova(x, meta) {
+  const { c } = x, cor = c.id.split('-')[0], minimo = c.minimo_total || c.partes.reduce((s, p) => s + p.minimo, 0), d = x.discursiva, conta = p => p.chance !== null && `Chance de passar do mínimo: ${chanceEm(p.chance)}.`;
+  const linha = p => h`<div><div class="linha menor"><strong class="cresce">${p.nome}</strong>${luz(p.cor)}</div><div style="margin:6px 0">${medidor({ valor: p.chance === null ? null : p.nota, maximo: p.itens, minimo: p.minimo, cor })}</div><p class="mini">${p.chance === null ? `Mínimo ${p.minimo} de ${p.itens}. ${p.cobertura ? `Só ${pct(p.cobertura)} desta parte tem respostas suficientes: ainda é pouco para estimar.` : 'Ainda sem respostas suficientes para estimar.'}` : `${num(p.nota)} de ${p.itens}, mínimo ${p.minimo}. ${conta(p)}${p.puxou ? ` Puxou para baixo: ${p.puxou.nome} (${pct(p.puxou.taxa)} de acerto).` : ''}`}</p></div>`;
+  return h`<section class="folha"><div class="linha solta"><h2 class="cresce">${c.nome}: se a prova fosse hoje</h2><p class="n">${!x.medida ? h`<span class="fraco menor">faltam dados</span>` : h`<strong style="font-size:1.5rem;letter-spacing:-.02em">${num(x.nota)}</strong> <span class="fraco">de ${x.itens}</span>`}</p></div>
+    ${x.medida && medidor({ valor: x.nota, maximo: x.itens, minimo, meta, cor })}
+    ${x.total && x.medida && h`<div class="linha menor"><span class="cresce">Total. ${conta(x.total) || ''}</span>${luz(x.total.cor)}</div>`}
+    ${x.partes.map(linha)}
+    <div class="linha menor"><span class="cresce"><strong>Discursiva</strong> <span class="fraco">(sua avaliação)</span></span>${luz(d.cor)}</div><p class="mini">${d.faltam ? `${d.faltam === 1 ? 'Falta' : 'Faltam'} ${plural(d.faltam, 'texto avaliado', 'textos avaliados')} para ter uma cor.` : `Últimas notas: ${d.notas.map(num).join(' e ')}. ${c.discursiva.minimo_por_texto ? `Mínimo ${c.discursiva.minimo_por_texto} em cada.` : `Mínimo ${c.discursiva.minimo_total} na soma.`}`}</p>
+    <div class="legenda"><span><i class="traco"></i>mínimo do edital</span><span><i class="losango"></i>sua meta: <button type="button" class="liga" data-acao="meta" data-id="${c.id}">${num(meta)}</button></span></div>
+    <details><summary class="menor fraco" style="cursor:pointer">De onde vem: ${pct(x.cobertura)} da prova já tem amostra</summary><div class="rola"><table><thead><tr><th>Grupo</th><th class="n">Itens na prova</th><th class="n">Respondidas</th><th class="n">Acerto</th></tr></thead><tbody>${x.partes.flatMap(p => p.grupos.map(g => h`<tr class="${g.ok ? '' : 'fraco'}"><td>${g.nome}</td><td class="n">${g.itens}</td><td class="n">${g.amostra}</td><td class="n">${g.amostra ? pct(g.taxa) : '–'}</td></tr>`))}</tbody></table></div>
+      <p class="mini" style="margin-top:8px">Verde: 90% de chance ou mais de passar do mínimo. Amarelo: de 60% a 90%. Vermelho: menos de 60%. As respostas mais novas pesam mais, e grupo com menos de 4 respostas em ${c.formato === 'CE' ? 'Certo ou Errado' : 'A–E'} usa a média da parte. Passar do mínimo não é ser aprovado: para isso serve a meta. ${c.divisao_estimada || ''}</p></details></section>`;
+}
+
+const CONSELHO = { marque: ['sim', 'marque'], branco: ['nao', 'deixe em branco'], tanto: ['', 'tanto faz'], cedo: ['', 'cedo para dizer'] };
+const sinal = n => (n > 0 ? '+' : '') + n, respostas = n => plural(n, 'resposta', 'respostas');
+/** Uma linha: nome, conselho e de onde ele vem. */
+function conselho(nome, x, verbo = 'Acerta') {
+  const [cls, texto] = CONSELHO[x.veredito];
+  return h`<div><strong>${nome}</strong><span class="luz ${cls}">${texto}</span><small>${`${verbo} ${pct(x.taxa)} de ${x.n}.`}${x.veredito === 'cedo' ? x.faltam === 1 ? ' Falta 1 resposta.' : ` Faltam umas ${respostas(x.faltam)}.` : x.veredito === 'tanto' ? x.taxa < .47 ? ' Um pouco abaixo da metade: o branco tem leve vantagem.' : x.taxa > .53 ? ' Um pouco acima da metade: marcar tem leve vantagem.' : ' Perto da metade: marcar não ganha nem perde.' : ''}</small></div>`;
+}
+/** Certo ou Errado: em que situação e em que matérias vale marcar. Cada erro tira um ponto, então só compensa acertando mais da metade. */
+function marcarOuNao(ce, c) {
+  const certeza = c.niveis[0], b = c.brancos, com = l => l.filter(x => x.n), niveis = com(c.niveis), grupos = com(c.grupos), sem = c.grupos.filter(x => !x.n).map(x => x.nome);
+  return h`<section class="folha"><h2>Certo ou Errado: marcar ou deixar em branco?</h2>
+    <div class="placar"><div><b class="n">${sinal(ce.liquido)}</b><span>nota líquida em ${plural(ce.itens, 'item', 'itens')}</span></div><div><b class="n">${pct(ce.taxaBranco)}</b><span>em branco</span></div>${b.n > 0 && h`<div><b class="n">${sinal(b.saldo)}</b><span>${b.n === 1 ? 'se marcasse o seu palpite' : `se marcasse os seus ${b.n} palpites`}</span></div>`}</div>
+    ${niveis.length ? h`<div class="luzes">${niveis.map(x => conselho(x.nome, x))}</div>` : h`<p class="fraco menor">A partir da próxima questão de Certo ou Errado, diga se você tem certeza, dúvida ou se é chute. Com umas 20 respostas em dúvida já dá para saber se vale marcar.</p>`}
+    ${certeza.n >= 20 && certeza.taxa < .75 && h`<p class="nota-aviso">${icone('alerta')}<span>Você erra ${pct(1 - certeza.taxa)} do que marca com certeza. São conceitos trocados: eles vêm na frente na revisão.</span></p>`}
+    ${grupos.length > 0 && h`<div><h3>Na dúvida, por matéria</h3><p class="fraco menor">Junta o que você respondeu em dúvida e os palpites do que deixou em branco.</p></div>
+    <div class="luzes">${grupos.map(x => conselho(x.nome, x))}</div>${sem.length > 0 && h`<p class="mini">Ainda sem respostas em dúvida: ${sem.join(', ')}.</p>`}`}
+    <details><summary class="menor fraco" style="cursor:pointer">Como ler</summary><p class="menor fraco" style="margin-top:8px">Na Cebraspe, cada erro tira um ponto. Por isso só vale marcar quando você acerta mais da metade. O conselho aparece com 90% de segurança: 14 certas em 20, por exemplo. Conta só a primeira resposta de cada questão.</p></details></section>`;
 }
 
 function porSemana(ts) {

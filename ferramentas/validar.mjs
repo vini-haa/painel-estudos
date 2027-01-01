@@ -19,7 +19,7 @@ export const marcaDaQuestao = q => resumo(JSON.stringify([q.enunciado, q.alterna
 const NOMES = [ // como cada norma do app aparece nos textos
   ['lgpd', /\bLGPD\b|13\.?709/i], ['l12965', /Marco Civil|12\.?965/i], ['l15211', /ECA Digital|15\.?211/i], ['l8112', /8\.?112/], ['l8429', /8\.?429|Improbidade/i], ['l9784', /9\.?784/], ['l12527', /\bLAI\b|12\.?527|Acesso à Informação/i],
   ['l12846', /12\.?846|Lei Anticorrupção/i], ['l12813', /12\.?813/], ['l13848', /13\.?848/], ['l13874', /13\.?874|Liberdade Econômica/i], ['l9986', /9\.?986/], ['lindb', /\bLINDB\b|4\.?657/], ['d10411', /10\.?411/], ['d7724', /7\.?724/], ['d1171', /1\.?171|Código de Ética/i],
-  ['d12880', /12\.?880/], ['d12975', /12\.?975/], ['d12976', /12\.?976/], ['r18-2024', /Resolução[^.;)]{0,40}\b18\b/i]];
+  ['d12880', /12\.?880/], ['d12975', /12\.?975/], ['d12976', /12\.?976/], ['r18-2024', /Resolução[^.;)]{0,40}\b18\b/i], ['r36-2026', /Regimento(?: Interno)? da (?:ANPD|Agência Nacional de Proteção)|Resolução[^.;)]{0,40}\b36\b/i]];
 const OUTRA = /\bConstituição\b|\bCF(?:\/\d+)?\b|\bCRFB\b|\bADCT\b|\bC[óo]digo (?:Civil|Penal|de Processo|Tributário|de Defesa)|\bC(?:C|P|PC|PP|TN|DC|LT|TB)\b|\bECA\b(?! Digital)|\bLGT\b|\b(?:Lei|Decreto(?:-Lei)?|LC|Lei Complementar|Resolução|Portaria|Instrução Normativa|IN|MP|Medida Provisória|EC|Emenda|Súmula|Regimento|Regulamento)\b[^.;]{0,30}?\d/i;
 
 export function carregarContexto() {

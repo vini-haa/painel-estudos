@@ -24,6 +24,14 @@
       { "nome": "Regulação", "itens": 10, "topicos": ["regulacao/teorias", "regulacao/agencias", "regulacao/impacto-regulatorio"] }
     ] }
   ],
+  "grupos_de_risco": [
+    { "nome": "Português", "disciplinas": ["portugues"] },
+    { "nome": "Proteção de dados", "disciplinas": ["protecao-de-dados"] },
+    { "nome": "Direito e ética", "disciplinas": ["direito-administrativo", "etica-servidor"] },
+    { "nome": "Regulação e economia", "disciplinas": ["regulacao", "economia"] },
+    { "nome": "Estatística e IA", "disciplinas": ["estatistica", "ia-ml"] },
+    { "nome": "Dados e programação", "disciplinas": ["banco-dados", "arquitetura-dados", "bi-visualizacao", "governanca", "programacao"] }
+  ],
   "minimo_total": 36,
   "discursiva": { "textos": 2, "linhas": 20, "minutos": 40, "valor": 20, "minimo_total": 20, "peso": 3, "desconto_por_erro": 4, "aviso": "Peso 3 na nota final. É preciso somar 20 pontos nos dois textos." }
 }

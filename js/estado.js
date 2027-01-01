@@ -7,11 +7,12 @@ const { Base, Nuvem } = self;
 
 export const HORAS_PADRAO = [2.5, 2, 2, 2, 2, 2, 3.5]; // domingo a sábado
 export const MOTIVOS_PADRAO = ['Não sabia', 'Confundi conceitos', 'Não lembrei a letra da lei', 'Errei a conta', 'Li com pressa', 'Caí na pegadinha', 'Chutei'];
-const AJUSTES_PADRAO = { horas: HORAS_PADRAO, motivos: MOTIVOS_PADRAO, caracteresPorLinha: 70, metas: { 'bacen-2027': 68, 'anpd-2027': 72 } };
+const AJUSTES_PADRAO = { horas: HORAS_PADRAO, motivos: MOTIVOS_PADRAO, caracteresPorLinha: 70, metas: { 'bacen-2027': 68, 'anpd-2027': 72 }, palpite: true };
 
 export const E = {
   sessoes: new Map(), tentativas: new Map(), erros: new Map(), revisoes: new Map(), discursivas: new Map(), ajustes: new Map(),
   ultima: new Map(), primeira: new Map(), porSessao: new Map(), revisoesPorErro: new Map(),
+  certezas: new Map(),   // 'sessão|questão' -> [nível de certeza, palpite do item em branco]
   pendentes: 0, recusados: 0,
   nuvem: { configurada: false, email: null, estado: 'local', quando: null, erro: null },
 };
@@ -41,6 +42,7 @@ function aplicar(tabela, linha) {
   E[tabela].set(linha.id, linha);
   if (tabela === 'tentativas' && nova) indexarTentativa(linha);
   if (tabela === 'revisoes' && nova) indexarRevisao(linha);
+  if (tabela === 'ajustes' && linha.id.startsWith('certeza:')) { const sessao = linha.id.split(':')[1]; for (const [q, c] of Object.entries(linha.dados || {})) E.certezas.set(sessao + '|' + q, c); }
 }
 
 export async function carregar() {
@@ -69,6 +71,21 @@ async function gravar(pares, oque) {
   agendarSync();
 }
 
+// ---------- certeza e palpite (Certo ou Errado) ----------
+// Ficam na tabela de ajustes, que já sincroniza, numa linha por sessão e por aparelho: um aparelho nunca escreve na linha do outro.
+let aparelho = null;
+async function esteAparelho() {
+  if (!aparelho) { aparelho = await Base.ler('meta', 'aparelho'); if (!aparelho) await Base.gravar('meta', aparelho = uuid().slice(0, 8), 'aparelho'); }
+  return aparelho;
+}
+/** itens: { questao_id: [nível 1 a 3 ou null, palpite 'C', 'E', '-' (não sei) ou null] } */
+async function parDeCerteza(sessao, itens) {
+  const id = `certeza:${sessao.id}:${await esteAparelho()}`;
+  return ['ajustes', { id, dados: { ...E.ajustes.get(id)?.dados, ...itens }, atualizado_em: agora() }];
+}
+/** [nível, palpite] da resposta. Antes desta ferramenta só se sabia quando era chute. */
+export const certezaDa = t => E.certezas.get(t.sessao_id + '|' + t.questao_id) || [t.chute ? 3 : null, null];
+
 // ---------- ações do estudo ----------
 export async function abrirSessao({ tipo, concurso, formato, bloco_id = null, questoes }) {
   const s = { id: uuid(), tipo, concurso, formato, bloco_id, questoes, iniciada_em: agora(), encerrada_em: null, atualizado_em: agora() };
@@ -78,10 +95,11 @@ export async function abrirSessao({ tipo, concurso, formato, bloco_id = null, qu
 export const encerrarSessao = s => gravar([['sessoes', { ...s, encerrada_em: agora(), atualizado_em: agora() }]]);
 
 /** Registra a resposta. Errou ou deixou em branco: já entra no caderno. Em revisão, registra o resultado da revisão. */
-export async function responder({ sessao, questao, resposta, chute = false, tempo_seg = null }) {
+export async function responder({ sessao, questao, resposta, chute = false, nivel = null, palpite = null, tempo_seg = null }) {
   const correta = resposta === null ? null : resposta === questao.gabarito;
   const t = { id: uuid(), sessao_id: sessao.id, questao_id: questao.id, concurso: sessao.concurso, formato: questao.formato, resposta, correta, chute, tempo_seg, respondida_em: agora() };
   const pares = [['tentativas', t]];
+  if (nivel || palpite) pares.push(await parDeCerteza(sessao, { [questao.id]: [nivel, palpite] }));
   const erro = E.erros.get(questao.id);
   if (sessao.tipo === 'revisao' && erro) {
     pares.push(['revisoes', { id: uuid(), erro_id: erro.id, tentativa_id: t.id, acertou: correta === true, feita_em: agora() }]);
@@ -114,13 +132,15 @@ export const feitasNoDia = dia => [...E.tentativas.values()].filter(t => diaDe(t
 export const guardarRascunho = (id, r) => Base.gravar('meta', r, 'rascunho:' + id);
 export const lerRascunho = id => Base.ler('meta', 'rascunho:' + id);
 export async function entregarSimulado(s, rascunho, mapa) {
-  const pares = [], fim = agora(), media = Math.round(rascunho.gasto / Math.max(1, s.questoes.length));
+  const pares = [], certezas = {}, fim = agora(), media = Math.round(rascunho.gasto / Math.max(1, s.questoes.length));
   for (const id of s.questoes) {
     const q = mapa.get(id); if (!q) continue;
     const resposta = rascunho.respostas[id] || null, correta = resposta === null ? null : resposta === q.gabarito;
-    pares.push(['tentativas', { id: uuid(), sessao_id: s.id, questao_id: id, concurso: s.concurso, formato: q.formato, resposta, correta, chute: false, tempo_seg: media, respondida_em: fim }]);
-    if (correta !== true) pares.push(...paresDeErro(q, resposta === null ? 'Não sabia' : null));
+    pares.push(['tentativas', { id: uuid(), sessao_id: s.id, questao_id: id, concurso: s.concurso, formato: q.formato, resposta, correta, chute: !!resposta && rascunho.certeza?.[id] === 3, tempo_seg: media, respondida_em: fim }]);
+    if (q.formato === 'CE') { const nivel = resposta ? rascunho.certeza?.[id] || 1 : null, palpite = resposta ? null : rascunho.palpites?.[id] || null; if (nivel || palpite) certezas[id] = [nivel, palpite]; }
+    if (correta !== true) pares.push(...paresDeErro(q, resposta === null ? 'Não sabia' : rascunho.certeza?.[id] === 3 ? 'Chutei' : null));
   }
+  if (Object.keys(certezas).length) pares.push(await parDeCerteza(s, certezas));
   pares.push(['sessoes', { ...s, encerrada_em: fim, atualizado_em: fim }]);
   await gravar(pares, 'resposta');
   await Base.apagar('meta', 'rascunho:' + s.id);

@@ -24,12 +24,17 @@ Na raiz do projeto, com o painel aberto em `http://localhost:8321`. As do navega
 | `node testes/navegador/fluxos.mjs` | bloco do dia, revisão, simulado, discursiva, backup | 0 falha |
 | `node testes/navegador/varredura.mjs` | fórmulas, fichas e simulados trancados | 0 falha |
 | `node testes/navegador/leituras.mjs` | do erro até a explicação, na ficha e na lei | 0 falha |
+| `node testes/navegador/risco.mjs` | certeza, palpite do em branco, entrega do simulado e painel "marcar ou deixar em branco?" | 0 falha |
+| `node testes/navegador/semaforo.mjs` | mini-simulado da semana, semáforo e resumo da semana | 0 falha |
+| `node testes/navegador/temporada.mjs` | o cronograma inteiro feito dia a dia por um aluno fictício (uns 8 minutos): bloco sem questão, prova incompleta, conta estranha na tela | 0 falha |
 | `node testes/navegador/sincronia.mjs` | dois aparelhos trocando dados, com a nuvem de teste | 0 falha |
 | `node testes/navegador/atualizacao.mjs <cópia do banco antigo>` | ensaio da publicação: aparelhos na versão do ar recebem a nova e as questões corrigidas, sem perder resposta | 0 falha |
 
 As três primeiras também rodam sozinhas antes de cada `git push` (`ferramentas/ganchos/pre-push`).
 
-As duas últimas precisam da nuvem de teste recém-ligada (instruções no topo de `testes/navegador/nuvem-de-teste.mjs`). Antes de mexer no banco, guarde uma cópia da pasta `acervo/banco`: é ela que o ensaio compara. Nenhuma delas usa o Supabase de verdade. Teste nenhum pode depender do dia em que roda: em feriado ou folga a tela Hoje não tem bloco, então o sinal de app pronto é a faixa da semana (`.semana`).
+As duas últimas precisam da nuvem de teste recém-ligada (instruções no topo de `testes/navegador/nuvem-de-teste.mjs`). Antes de mexer no banco, guarde uma cópia da pasta `acervo/banco`: é ela que o ensaio compara. Se a nuvem de teste não abrir a porta 54321, sobrou um processo da vez anterior na 55432: encerre só ele (o PostgreSQL da máquina fica na 5432). Nenhuma delas usa o Supabase de verdade. Teste nenhum pode depender do dia em que roda: em feriado ou folga a tela Hoje não tem bloco, então o sinal de app pronto é a faixa da semana (`.semana`).
+
+Ferramenta nova se faz numa cópia da pasta, para não quebrar o painel que está em uso: `git worktree add <pasta> -b <nome>`, com o `acervo/` copiado, `node ferramentas/servir.mjs 8330` e os testes com `PAINEL=http://localhost:8330/` na frente.
 
 ## 2. Lote de questões
 
@@ -43,6 +48,13 @@ As duas últimas precisam da nuvem de teste recém-ligada (instruções no topo 
 - [ ] **Amostra lida de verdade**: 1 em cada 10, no mínimo 30. Pergunta única: quem errou descobre, só por este comentário, o que decide a questão? Comentário que só repete o item é reescrito.
 - [ ] "Ler agora" abre o artigo que o comentário cita. Lei que não está no app é citada pelo nome e número.
 - [ ] Lei mudou depois da prova? O enunciado fica como está, e o **comentário** avisa.
+
+### Questões inéditas
+
+- [ ] Ordem: escrita pelo `ferramentas/guia-ineditas.md` → `node ferramentas/conferir-ineditas.mjs <arquivo> --pedido=C,E,…` → revisor separado que tenta derrubar cada uma → **conferência final do Claude com a norma aberta** → `agy` resolve **sem ver o gabarito** → leitura independente dos comentários.
+- [ ] O que mudou na conferência final volta para o `agy` resolver de novo, agora com as normas inteiras abertas, e não só o trecho do lote.
+- [ ] O acerto às cegas não basta. Em 01/01/2027, as 151 bateram com o gabarito já na primeira versão, e mesmo assim 53 mudaram de texto: enunciado que se acerta só pela forma, cópia da lei, repetição de outra questão e uma contagem de votos com duas leituras.
+- [ ] Norma nova entra primeiro no app (`leis.json`, `importar-lei.py`). Questão que cita norma ausente do app publicado não pode subir antes dele.
 
 ## 3. Fichas e explicações
 
@@ -91,3 +103,4 @@ Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado
 | Data | Lote | Achados → confirmados | Corrigidos | Pendentes |
 |---|---|---|---|---|
 | 01/01/2027 | 18 explicações, telas de questão, banco e fichas | 153 → 86, mais 2 achados no QA: 0 crítico, 17 médios, 71 estéticos | 87, todos retestados. Os três últimos (largura máxima da ficha, título do texto de apoio preso e alternativa certa junto do gabarito) entraram depois do sim do dono do projeto | 1, mantido como está por decisão dele: estrangeirismos da prova em letra comum |
+| 01/01/2027 | Calibragem de risco, mini-simulado, semáforo, Regimento da ANPD e 151 inéditas (ANPD 56, ECA Digital 78, sobrevivência 17) | Questões: 48 pareceres do revisor, mais os da conferência final. Código: 9 da revisão independente, 0 crítico, 4 médios e 5 leves | 53 questões reescritas e resolvidas às cegas de novo; 8 do código, mais a proteção contra toque duplo no meio do simulado, todos com teste próprio | 1, raro e sem efeito na nota: se os dois aparelhos responderem à mesma questão da mesma sessão, vale a certeza do que sincronizar por último |

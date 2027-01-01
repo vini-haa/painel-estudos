@@ -69,6 +69,9 @@ const SIMULADOS = [
   { id: 'sim-anpd-2', data: '2027-03-27', titulo: 'ANPD 2', concurso: 'anpd-2027', formato: 'CE', detalhe: '120 itens na proporção do edital, 5 horas com os dois textos', minutos: 220 },
   { id: 'sim-bacen-2', data: '2027-04-04', titulo: 'Ensaio geral BACEN', concurso: 'bacen-2027', formato: 'AE', detalhe: '90 questões na proporção do edital, das 8h às 13h; a discursiva é das 16h às 20h', minutos: 300 },
 ];
+// Mini-simulados: nos sábados sem simulado grande, alternando as provas. Ficam abertos até a sexta seguinte e não tiram nada do dia.
+const MINIS = [['2027-01-09', 'anpd', 30], ['2027-01-16', 'bacen', 20], ['2027-01-23', 'anpd', 30], ['2027-01-30', 'bacen', 20], ['2027-02-06', 'anpd', 30], ['2027-02-20', 'bacen', 20], ['2027-02-27', 'anpd', 30], ['2027-03-06', 'bacen', 20]]
+  .map(([data, c, itens]) => ({ id: 'mini-' + data, data, concurso: c + '-2027', itens, minutos: Math.round(itens * (c === 'anpd' ? 1.9 : 3.3)) }));
 const MARCOS = [
   { data: '2027-01-04', texto: 'abre a inscrição do BACEN, às 16h' }, { data: '2027-01-25', texto: 'último dia de inscrição da ANPD, até 18h' }, { data: '2027-02-04', texto: 'último dia de inscrição do BACEN, até 18h' },
   { data: '2027-02-05', texto: 'último dia para pagar o BACEN' }, { data: '2027-02-19', texto: 'último dia para pagar a ANPD' }, { data: '2027-04-02', texto: 'locais de prova da ANPD' }, { data: '2027-04-05', texto: 'locais de prova do BACEN' },
@@ -96,11 +99,12 @@ for (const s of PLANO) {
   }
   soma[s.n] = [ce, ae];
 }
+for (const m of MINIS) { if (new Date(m.data + 'T12:00Z').getUTCDay() !== 6) erros.push(`${m.id}: não é sábado`); if (SIMULADOS.some(s => s.data === m.data)) erros.push(`${m.id}: já há simulado grande no dia`); }
 const faltam = tax.disciplinas.flatMap(d => d.topicos.map(t => `${d.id}/${t.id}`)).filter(t => !cobertos.has(t));
 if (faltam.length) erros.push('tópicos do edital sem nenhum dia: ' + faltam.join(', '));
 for (const t of temas) if (!Object.values(dias).flat().some(b => b.tema === t.id)) erros.push('tema fora do plano: ' + t.id);
 if (erros.length) { console.log(erros.map(e => 'ERRO  ' + e).join('\n')); process.exit(1); }
 const total = Object.values(soma).reduce((s, [a, b]) => s + a + b, 0), cheias = Object.entries(soma).filter(([n]) => n >= 1 && n <= 11).map(([, [a, b]]) => a + b);
-writeFileSync(join(RAIZ, 'conteudo/cronograma/bacen-anpd-2027.json'), JSON.stringify({ id: 'bacen-anpd-2027', inicio: '2026-12-30', inicio_reta: '2027-04-05', meta_semanal: Math.round(cheias.reduce((a, b) => a + b, 0) / cheias.length / 5) * 5, semanas, marcos: MARCOS, simulados: SIMULADOS, dias }));
+writeFileSync(join(RAIZ, 'conteudo/cronograma/bacen-anpd-2027.json'), JSON.stringify({ id: 'bacen-anpd-2027', inicio: '2026-12-30', inicio_reta: '2027-04-05', meta_semanal: Math.round(cheias.reduce((a, b) => a + b, 0) / cheias.length / 5) * 5, semanas, marcos: MARCOS, simulados: SIMULADOS, minis: MINIS, dias }));
 console.log(`${Object.keys(dias).length} dias, ${Object.values(dias).flat().length} blocos, ${total} questões. Todos os ${cobertos.size} tópicos têm dia marcado.`);
 console.log('por semana (C/E + A–E): ' + Object.entries(soma).map(([n, [a, b]]) => `S${n} ${a}+${b}`).join(' · '));

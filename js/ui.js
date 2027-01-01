@@ -42,6 +42,8 @@ export function manterFoco(raiz, redesenhar) {
   if (chave) raiz.querySelector(chave)?.focus({ preventScroll: true });
 }
 export const pct = x => Math.round(x * 100) + '%';
+/** Chance estimada: arredonda para baixo, para 89,6% não virar "90%" em amarelo, e nunca promete 100%. */
+export const chanceEm = x => x < .01 ? 'menos de 1%' : Math.min(99, Math.floor(x * 100 + 1e-9)) + '%';
 export const num = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
 export const plural = (n, um, muitos) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : muitos}`;
 export const selo = formato => h`<span class="selo ${formato === 'CE' ? 'anpd' : 'bacen'}" title="${formato === 'CE' ? 'Certo ou Errado (Cebraspe, ANPD)' : 'A a E (FGV, BACEN)'}">${formato === 'CE' ? 'C/E' : 'A–E'}</span>`;
@@ -53,6 +55,9 @@ export function baixar(nome, texto, tipo = 'application/json') {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+const LUZES = { verde: ['sim', '●', 'verde'], amarelo: ['meio', '▲', 'amarelo'], vermelho: ['nao', '■', 'vermelho'], cinza: ['', '○', 'faltam dados'] };
+/** Luz do semáforo: forma, cor e palavra. Nunca só a cor. */
+export const luz = cor => { const [cls, forma, nome] = LUZES[cor]; return h`<span class="luz ${cls}"><span aria-hidden="true">${forma}</span> ${nome}</span>`; };
 /** Barra de nota com marca do mínimo (traço) e da meta (losango). */
 export function medidor({ valor, maximo, minimo, meta, cor }) {
   const p = x => Math.max(0, Math.min(100, x / maximo * 100));

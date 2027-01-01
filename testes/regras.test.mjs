@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { domingoSeguinte, somaDias, segundaDe, diasEntre } from '../js/regras/datas.js';
-import { contar, pontuar, projetar, parteDoTopico, partesDaProva, notaDiscursiva, pesoDoTopico } from '../js/regras/pontuacao.js';
+import { contar, pontuar, parteDoTopico, partesDaProva, notaDiscursiva, pesoDoTopico } from '../js/regras/pontuacao.js';
 import { situacaoDoErro, filaDeRevisao } from '../js/regras/revisao.js';
 import { sortear, ajustarQuantidade, agruparApoio } from '../js/regras/blocos.js';
 
@@ -50,14 +50,6 @@ test('BACEN: errar não desconta; mínimos 15 e 30', () => {
 test('simulado menor usa mínimo proporcional', () => {
   const r = pontuar(bacen, [...rep(5, { parte: 'gerais', correta: true }), ...rep(5, { parte: 'gerais', correta: false })]);
   assert.equal(r.partes[0].minimo, 5); assert.ok(r.partes[0].passou);
-});
-
-test('projeção ignora grupo com pouca amostra e avisa a cobertura', () => {
-  const t = [...rep(20, { formato: 'AE', topico: 'portugues/coesao', correta: true }), ...rep(3, { formato: 'AE', topico: 'ingles/interpretacao-textos', correta: false }),
-    ...rep(20, { formato: 'CE', topico: 'portugues/coesao', correta: false })];
-  const p = projetar(bacen, t);
-  assert.equal(p.partes[0].nota, 30); assert.ok(Math.abs(p.partes[0].cobertura - 1 / 3) < 1e-9);
-  assert.equal(p.partes[1].nota, null); assert.equal(p.total, null);
 });
 
 test('concursos: itens dos grupos somam a prova e todos os tópicos existem', () => {

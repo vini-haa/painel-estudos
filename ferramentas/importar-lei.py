@@ -42,10 +42,22 @@ def linhas_html(caminho: Path) -> list[str]:
     return [l for l in (re.sub(r"\s+", " ", x).strip() for x in s.split("\n")) if l]
 
 
+def linhas_dou(caminho: Path) -> list[str]:
+    """Página do Diário Oficial: o texto vai até o aviso de versão certificada, e alguma frase vem partida em dois parágrafos."""
+    linhas = linhas_html(caminho)
+    linhas = linhas[:next((i for i, l in enumerate(linhas) if l.startswith("Este conteúdo não substitui")), len(linhas))]
+    linhas[-1] = re.sub(r"\s*\d{5}\.\d{6}/\d{4}-\d{2}$", "", linhas[-1])   # número do processo
+    return juntar(linhas)
+
+
 def linhas_pdf(caminho: Path) -> list[str]:
-    """PDF quebra a linha no meio da frase: junta tudo que não começa com um marcador."""
+    return juntar(caminho.read_text(encoding="utf-8").replace("\f", "\n").split("\n"))
+
+
+def juntar(linhas: list[str]) -> list[str]:
+    """A frase pode vir quebrada no meio: junta tudo que não começa com um marcador."""
     saida: list[str] = []
-    for l in caminho.read_text(encoding="utf-8").replace("\f", "\n").split("\n"):
+    for l in linhas:
         l = re.sub(r"\s+", " ", l).strip()
         if not l:
             continue
@@ -75,7 +87,8 @@ def ordinal(n: str) -> str:
 def importar(lid: str, pasta: Path) -> dict:
     cfg = LEIS[lid]
     d = pasta / lid
-    linhas = descolar(linhas_html(d / "original.html") if (d / "original.html").exists() else linhas_pdf(d / "original.txt"))
+    pagina = d / "original.html"
+    linhas = descolar(linhas_pdf(d / "original.txt") if not pagina.exists() else linhas_dou(pagina) if "in.gov.br" in cfg["fonte"] else linhas_html(pagina))
     if cfg.get("comeca_em"):
         i = max(k for k, l in enumerate(linhas) if l.startswith(cfg["comeca_em"]))
         linhas = linhas[i + 1:]

@@ -2,7 +2,7 @@
 
 A análise de sobrevivência mede o **tempo até um evento**, como inadimplência, saída de cliente ou falha de peça. O desafio é que muitos casos terminam sem o evento, o que se chama **censura**.
 
-Por causa dela, média comum e regressão linear distorcem o resultado. Apesar do nome, o evento não precisa ser ruim: pode ser uma cura ou uma venda.
+Por causa dela, média comum e regressão linear distorcem o resultado. O evento não precisa ser ruim: pode ser uma cura.
 
 ### Um exemplo para acompanhar
 
@@ -16,7 +16,7 @@ Um banco acompanha 5 empréstimos por 12 meses até o primeiro atraso grave:
 | Duda | 9 | atrasou |
 | Eva | 12 | sem atraso no fim |
 
-Caio encerrou o contrato no mês 5 sem atrasar, e Eva chegou ao mês 12 em dia. Só sabemos que eles resistiram **pelo menos** até essas datas.
+De Caio e Eva, só sabemos que resistiram **pelo menos** até essas datas.
 
 ### 1. Censura: por que não excluir Caio e Eva?
 
@@ -48,7 +48,7 @@ Em cada instante $t_i$ com evento, contamos os eventos ($d_i$) e o grupo em risc
 | 9 | $0{,}60 \times \frac{1}{2}$ | 0,30 |
 | 12 (censura) | não muda | 0,30 |
 
-A curva forma **degraus** e só desce quando há **evento**. A censura de Caio no mês 5 não muda $\hat{S}(t)$, mas reduz $n_i$ de 3 para 2 no mês 9.
+A curva forma **degraus** e só desce quando há **evento**. A censura de Caio no mês 5 não muda $\hat{S}(t)$, mas reduz $n_i$ de 3 para 2 no mês 9. Se censura e evento empatam no mesmo mês, o censurado ainda conta em $n_i$.
 
 Para comparar grupos, como empréstimos com e sem garantia, usa-se o teste **log-rank**. A hipótese nula ($H_0$) diz que as curvas são iguais ao longo do tempo.
 
@@ -71,7 +71,7 @@ A hipótese central é a de **riscos proporcionais**: o HR fica **constante** no
 Os modelos **paramétricos** escolhem uma distribuição fixa para o tempo até o evento. Os dois principais variam no formato do risco $h(t)$:
 
 - **Exponencial**: risco **constante** no tempo. A chance instantânea de atrasar no mês 10 é igual à do mês 1.
-- **Weibull**: aceita risco constante, **crescente** ou **decrescente**. Serve quando o risco sobe por desgaste ou cai após os primeiros meses.
+- **Weibull**: o **parâmetro de forma** dita o risco. Maior que 1, ele **cresce**, como no desgaste; menor que 1, **cai**; igual a 1, fica constante, e o modelo vira o exponencial.
 
 ### O que a banca troca
 
