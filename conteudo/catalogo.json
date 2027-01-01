@@ -279,7 +279,10 @@
     "reescrita": "Reescrita e sentido das palavras",
     "redacao-oficial": "Redação oficial"
    },
-   "explicadas": []
+   "explicadas": [
+    "sintaxe",
+    "pontuacao"
+   ]
   },
   {
    "id": "ficha-ingles",
@@ -322,7 +325,13 @@
     "reamostragem-extremos": "Reamostragem e valores extremos"
    },
    "explicadas": [
-    "descritiva"
+    "descritiva",
+    "probabilidade",
+    "modelos-glm",
+    "series-temporais",
+    "sobrevivencia",
+    "inferencia-causal",
+    "reamostragem-extremos"
    ]
   },
   {
@@ -337,7 +346,9 @@
     "r-modelagem": "R para modelagem (tidymodels, forecast, survival)",
     "git-testes-entrega": "Git, testes, CI/CD, Docker e Kubernetes"
    },
-   "explicadas": []
+   "explicadas": [
+    "r-modelagem"
+   ]
   },
   {
    "id": "ficha-banco-dados",
@@ -397,7 +408,9 @@
     "rag-agentes": "RAG, prompts, agentes e segurança",
     "mlops-explicabilidade": "MLOps, drift e explicabilidade"
    },
-   "explicadas": []
+   "explicadas": [
+    "rag-agentes"
+   ]
   },
   {
    "id": "ficha-governanca",
@@ -416,10 +429,20 @@
    "tipo": "ficha",
    "sigla": "Proteção de dados e ambiente digital",
    "partes": {
-    "lgpd-bases-legais": "LGPD: bases legais e consentimento (arts. 7º a 10)"
+    "lgpd-conceitos": "LGPD: âmbito, conceitos e princípios (arts. 1º a 6º)",
+    "lgpd-bases-legais": "LGPD: bases legais e consentimento (arts. 7º a 10)",
+    "lgpd-agentes": "LGPD: agentes, encarregado e responsabilidade (arts. 37 a 45)",
+    "anpd": "ANPD: estrutura, competências e Regimento",
+    "eca-digital": "ECA Digital e Decreto 12.880/2026",
+    "marco-civil": "Marco Civil da Internet e decretos de 2026"
    },
    "explicadas": [
-    "lgpd-bases-legais"
+    "lgpd-conceitos",
+    "lgpd-bases-legais",
+    "lgpd-agentes",
+    "anpd",
+    "eca-digital",
+    "marco-civil"
    ]
   },
   {
@@ -439,9 +462,13 @@
    "tipo": "ficha",
    "sigla": "Regulação",
    "partes": {
-    "teorias": "Papel do Estado e teorias da regulação"
+    "teorias": "Papel do Estado e teorias da regulação",
+    "lindb-liberdade": "LINDB e Lei da Liberdade Econômica"
    },
-   "explicadas": []
+   "explicadas": [
+    "teorias",
+    "lindb-liberdade"
+   ]
   },
   {
    "id": "ficha-economia",
@@ -463,7 +490,9 @@
     "politicas-publicas": "Políticas públicas, indicadores e valor público",
     "projetos-processos": "Projetos, processos e planejamento"
    },
-   "explicadas": []
+   "explicadas": [
+    "decisao-analitica"
+   ]
   }
  ]
 }
