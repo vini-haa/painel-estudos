@@ -27,12 +27,19 @@ async function documentoInteiro(el, id, ancora) {
   docAtual = id;
   const lei = !id.startsWith('ficha-');
   el.innerHTML = h`<div class="cab"><div><p class="menor"><a href="#/ler">Ler</a></p><h1>${doc.sigla || doc.titulo}</h1><p class="fraco menor">${lei ? `${doc.titulo}. ${doc.sobre}.` : doc.itens.some(i => i.explica) ? 'Resumo de cada assunto e, onde já houver, a explicação passo a passo' : 'Ficha de leitura rápida'}</p></div></div>
-    ${lei ? h`<form data-envia="artigo" class="linha solta"><label class="linha cresce"><span class="menor fraco">Artigo</span><input class="solto" name="n" inputmode="numeric" style="max-width:110px" placeholder="nº" autocomplete="off"></label><label class="chute"><input type="checkbox" data-muda="notas" ${localStorage.getItem('notas') === '1' && 'checked'}>Mostrar notas de redação</label></form>`
+    ${lei ? h`<form data-envia="artigo" class="linha solta"><div class="linha" style="flex:1 0 auto;gap:4px"><label class="linha" style="gap:10px"><span class="menor fraco">Artigo</span><input class="solto" name="n" inputmode="numeric" data-muda="artigo" data-digita="artigo" style="width:84px" placeholder="nº" autocomplete="off"></label><button class="icone" aria-label="Ir para o artigo">${icone('busca')}</button></div><label class="chute"><input type="checkbox" data-muda="notas" ${localStorage.getItem('notas') === '1' && 'checked'}>Notas de redação</label><div class="fichas" id="letras" role="group" aria-label="Artigos com letra"></div></form>`
       : h`<div class="fichas">${doc.itens.map(i => h`<button type="button" data-acao="trecho" data-ancora="${i.ancora}">${i.rotulo}</button>`)}</div>`}
     <div class="folha ${localStorage.getItem('notas') === '1' ? '' : 'sem-notas'}" id="doc">${htmlDocumento(doc, ancora, { treinar: true })}</div>
     <div class="acoes"><button type="button" class="bt" data-acao="treinar">Questões sobre este texto</button></div>`.s;
+  el.querySelector('#letras')?.addEventListener('mousedown', ev => ev.preventDefault());   // o toque em 55-J não tira o foco do campo: sairia dele com "55" e iria para o art. 55
   await formulas(el);
   if (ancora) requestAnimationFrame(() => irPara(el.querySelector('#doc'), ancora)); else scrollTo(0, 0);
+}
+/** Vai ao artigo e limpa o campo, pronto para o próximo número. */
+function irAoArtigo(texto) {
+  const n = texto.trim().toLowerCase(), campo = document.querySelector('[data-envia=artigo] [name=n]'); if (!n) return;
+  if (!irPara(document.getElementById('doc'), 'art-' + n)) return aviso(`Não há art. ${n} neste texto.`);
+  campo.value = ''; digitacao.artigo(campo); campo.blur();
 }
 
 const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -45,14 +52,19 @@ export const envios = {
     if (!doc && !direto) return aviso('Não achei esse texto. Tente a sigla ou o número da lei.');
     location.hash = `#/ler/${(doc || direto).id}${doc && m && doc.tipo === 'lei' ? '/art-' + m[2] : ''}`;
   },
-  artigo(f) { const n = f.n.value.trim().toLowerCase(); if (n && !irPara(document.getElementById('doc'), 'art-' + n)) aviso(`Não há art. ${n} neste texto.`); else f.n.blur(); },
+  artigo: f => irAoArtigo(f.n.value),
+};
+/** LGPD, arts. 55-A a 55-M: o teclado numérico do iPhone não tem letras, então os artigos com letra viram botões enquanto se digita o número. */
+export const digitacao = {
+  artigo(i) { const com = C.catalogo.documentos.find(d => d.id === docAtual)?.com_letra || []; document.getElementById('letras').innerHTML = com.filter(a => a.startsWith(`art-${i.value.trim()}-`)).map(a => h`<button type="button" data-acao="letra" data-n="${a.slice(4)}">${a.slice(4).toUpperCase()}</button>`.s).join(''); },
 };
 export const mudancas = {
+  artigo(i) { if (matchMedia('(pointer: coarse)').matches) irAoArtigo(i.value); },   // no iPhone, o OK do teclado numérico não envia o formulário: só sai do campo. No computador vale o Enter
   notas(i) { localStorage.setItem('notas', i.checked ? '1' : '0'); document.getElementById('doc').classList.toggle('sem-notas', !i.checked); },
   async pdf(i) { for (const a of i.files) await guardarPdf(a).catch(e => aviso(e.message)); render(document.getElementById('tela'), {}); },
 };
 export const acoes = {
-  trecho: b => irPara(document.getElementById('doc'), b.dataset.ancora),
+  trecho: b => irPara(document.getElementById('doc'), b.dataset.ancora), letra: b => irAoArtigo(b.dataset.n),
   async treinar(b) {
     const ficha = docAtual.startsWith('ficha-'), d = docAtual.slice(6), so = b.dataset.topico;
     const topicosLei = new Set([...C.topicos.values()].filter(t => t.leitura?.doc === docAtual).map(t => t.id));

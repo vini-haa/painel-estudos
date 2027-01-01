@@ -7,10 +7,11 @@ export const titulo = 'Ajustes';
 let instalar = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; if (location.hash.startsWith('#/ajustes')) render(document.getElementById('tela')); });
 
+const horasPorSemana = l => l.reduce((s, x) => s + x, 0).toLocaleString('pt-BR') + ' h por semana';
 const quando = iso => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'nunca';
 
 export function render(el) {
-  const a = ajustes(), n = E.nuvem, total = a.horas.reduce((s, x) => s + x, 0), tema = localStorage.getItem('tema') || 'auto', conf = JSON.parse(sessionStorage.getItem('conf') || 'null');
+  const a = ajustes(), n = E.nuvem, tema = localStorage.getItem('tema') || 'auto', conf = JSON.parse(sessionStorage.getItem('conf') || 'null');
   const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   el.innerHTML = h`<div class="cab"><h1 class="repete">Ajustes</h1></div>
     <section class="folha"><h2>Conta e sincronização</h2>
@@ -23,13 +24,13 @@ export function render(el) {
     <section class="folha"><h2>Banco de questões</h2><p>${Q.lista.length ? h`<strong class="n">${plural(Q.lista.length, 'questão', 'questões')}</strong> neste aparelho.` : 'Nenhuma questão neste aparelho.'} <span class="fraco menor">${Q.lista.length ? `${Q.lista.filter(q => q.origem === 'prova').length} de provas, ${Q.lista.filter(q => q.origem === 'inedita').length} inéditas, ${Q.lista.filter(q => q.situacao !== 'ok').length} fora do sorteio por dúvida no gabarito.` : ''}</span></p><p class="fraco menor" id="lote-msg"></p>
       <div class="linha solta"><label class="bt">Importar lote<input type="file" accept="application/json,.json" hidden data-muda="lote"></label><button type="button" class="bt" data-acao="procurar">Procurar questões novas</button>${n.email && Q.lista.length > 0 && Q.origem !== 'nuvem' && h`<button type="button" class="bt" data-acao="subir">Enviar para o outro aparelho</button>`}</div></section>
 
-    <section class="folha"><h2>Horas de estudo</h2><p class="fraco menor">O tamanho dos blocos acompanha estas horas. Hoje: <strong class="n">${total.toLocaleString('pt-BR')} h por semana</strong>.</p>
+    <section class="folha"><h2>Horas de estudo</h2><p class="fraco menor">O tamanho dos blocos acompanha estas horas. Hoje: <strong class="n" id="horas-total">${horasPorSemana(a.horas)}</strong>.</p>
       <div class="grade" style="grid-template-columns:repeat(auto-fit,minmax(92px,1fr))">${[1, 2, 3, 4, 5, 6, 0].map(d => h`<label class="campo">${NOMES_DIA[d]}<input type="number" min="0" max="14" step="0.5" data-muda="horas" data-d="${d}" value="${a.horas[d]}"></label>`)}</div>
-      ${a.horas.join() !== HORAS_PADRAO.join() && h`<button type="button" class="liga" data-acao="horas-padrao">Voltar para 16 h</button>`}</section>
+      <button type="button" class="liga" id="horas-volta" data-acao="horas-padrao" ${a.horas.join() === HORAS_PADRAO.join() && 'hidden'}>Voltar para 16 h</button></section>
 
     <section class="folha"><h2>Sua letra na discursiva</h2><p class="fraco menor">Copie este parágrafo à mão, numa folha pautada, e diga quantas linhas ele ocupou. O app usa isso para contar as linhas do texto digitado.</p>
       <blockquote style="margin:0;padding-left:14px;border-left:3px solid var(--linha);font-family:var(--leitura)">${AMOSTRA}</blockquote>
-      <label class="campo" style="max-width:220px">Linhas que ocupou<input type="number" min="2" max="20" step="0.5" data-muda="letra" placeholder="ex.: 5"></label><p class="menor fraco">Hoje: ${a.caracteresPorLinha} caracteres por linha.</p></section>
+      <label class="campo" style="max-width:220px">Linhas que ocupou<input type="number" min="2" max="20" step="0.5" data-muda="letra" placeholder="ex.: 5"></label><p class="menor fraco">Hoje: <span id="letra-hoje">${a.caracteresPorLinha}</span> caracteres por linha.</p></section>
 
     <section class="folha"><h2>Certo ou Errado</h2><label class="linha" style="cursor:pointer"><input type="checkbox" data-muda="palpite" ${a.palpite && 'checked'} style="width:20px;height:20px;accent-color:var(--tinta)"><span class="cresce">Perguntar o meu palpite quando eu deixar em branco</span></label><p class="fraco menor">É um toque a mais. Com ele, o painel sabe se o branco está poupando ou custando pontos.</p></section>
 
@@ -75,11 +76,13 @@ export const acoes = {
   exportar() { baixar(`painel-estudos-${diaDe()}.json`, JSON.stringify(backup())); },
   async apagar(b) { if (!b.dataset.sim) { b.dataset.sim = 1; b.textContent = E.pendentes && E.nuvem.email ? `Confirmar: ${E.pendentes} ainda não enviados` : 'Confirmar: apagar tudo'; return; } await apagarTudo(); location.hash = '#/hoje'; location.reload(); },
 };
+/** Muda só um pedaço da tela: refazer tudo apagaria o que a pessoa já está digitando no campo seguinte. */
+const so = (id, muda) => { const x = document.getElementById(id); if (x) muda(x); };
 export const mudancas = {
   async palpite(i) { await salvarAjustes({ palpite: i.checked }); },
   async lote(i) { try { const n = await importarLote(i.files[0], diz); de(); aviso(`${plural(n, 'questão', 'questões')} no aparelho.`); } catch (e) { diz(''); erro(e); } },
-  async horas(i) { const l = [...ajustes().horas]; l[+i.dataset.d] = Math.max(0, Math.min(14, +i.value.replace(',', '.') || 0)); await salvarAjustes({ horas: l }); de(); },
-  async letra(i) { const n = +i.value; if (n >= 2) { await salvarAjustes({ caracteresPorLinha: Math.max(35, Math.min(110, Math.round(AMOSTRA.length / n))) }); de(); aviso('Guardado.'); } },
+  async horas(i) { const l = [...ajustes().horas]; l[+i.dataset.d] = Math.max(0, Math.min(14, +i.value.replace(',', '.') || 0)); i.value = l[+i.dataset.d]; await salvarAjustes({ horas: l }); so('horas-total', x => { x.textContent = horasPorSemana(l); }); so('horas-volta', x => { x.hidden = l.join() === HORAS_PADRAO.join(); }); },
+  async letra(i) { const n = +i.value; if (n >= 2) { await salvarAjustes({ caracteresPorLinha: Math.max(35, Math.min(110, Math.round(AMOSTRA.length / n))) }); so('letra-hoje', x => { x.textContent = ajustes().caracteresPorLinha; }); aviso('Guardado.'); } },
   async motivos(t) { const l = [...new Set(t.value.split('\n').map(x => x.trim()).filter(Boolean))]; if (l.length) { await salvarAjustes({ motivos: l }); aviso('Motivos guardados.'); } },
   async restaurar(i) { try { const n = await restaurar(JSON.parse(await i.files[0].text())); de(); aviso(n ? `${plural(n, 'registro restaurado', 'registros restaurados')}.` : 'O aparelho já tinha tudo desse backup.'); } catch (e) { erro(e instanceof SyntaxError ? new Error('Este arquivo não é um backup do painel.') : e); } },
 };

@@ -26,11 +26,12 @@ function lista(el) {
       return h`<a class="bloco ${d?.encerrada_em ? 'pronto' : ''}" href="#/discursivas/${t.id}"><span class="cresce"><strong>${t.titulo}</strong><small>${TIPO[t.tipo]}${t.dia ? ` · prevista para ${diaMes(t.dia)}` : ''}</small></span><span class="fim">${d ? d.encerrada_em ? h`<b class="n">${nota === null ? 'feita' : num(nota)}</b>` : h`<b>continuar</b>` : ''}</span></a>`; })}</div></section>`)}`.s;
 }
 
+const linhasDe = r => r ? r.meio === 'papel' ? r.linhas : contarLinhas(r.texto, ajustes().caracteresPorLinha) : 0;
 function tema(el, id) {
   const t = C.temas.find(x => x.id === id);
   if (!t) { el.innerHTML = vazio('Tema não encontrado', 'Ele pode ter saído do cronograma.', h`<a class="bt" href="#/discursivas">Ver os temas</a>`).s; return; }
   if (v?.tema.id !== id) { sair(); v = { tema: t, reg: doTema(id).at(-1) || null, rodando: false }; }
-  const c = concurso(t.concurso), D = c.discursiva, r = v.reg, fim = !!r?.encerrada_em, linhas = r ? r.meio === 'papel' ? r.linhas : contarLinhas(r.texto, ajustes().caracteresPorLinha) : 0;
+  const c = concurso(t.concurso), D = c.discursiva, r = v.reg, fim = !!r?.encerrada_em, linhas = linhasDe(r);
   el.innerHTML = h`<div class="cab"><div><p class="menor"><a href="#/discursivas">Discursivas</a> · ${c.nome}, ${TIPO[t.tipo].toLowerCase()}</p><h1>${t.titulo}</h1></div></div>
     <section class="folha questao" style="font-size:1rem">${formatar(t.comando)}<p class="menor fraco">Até ${D.linhas} linhas. ${D.aviso}</p></section>
     ${!r && h`<section class="folha"><h2>Como você vai escrever?</h2><p class="fraco menor">A prova é manuscrita. No papel você treina a mão; na tela é mais rápido de corrigir.</p><div class="linha solta"><button type="button" class="bt cheio" data-acao="comecar" data-meio="digitado">Digitar aqui</button><button type="button" class="bt" data-acao="comecar" data-meio="papel">Escrever no papel</button></div></section>`}
@@ -42,22 +43,27 @@ function tema(el, id) {
     ${t.refs?.length > 0 && (fim || !r) && h`<section class="folha"><h2>${fim ? 'Para conferir' : 'Se precisar revisar antes'}</h2><div class="linha solta">${t.refs.map(x => h`<button type="button" class="bt pequeno" data-acao="ler" data-doc="${x.doc}" data-ancora="${x.ancora}">${icone('ler')}${rotuloLeitura(x)}</button>`)}</div></section>`}`.s;
 }
 
+/** Nota, mínimo e desconto: mudam sozinhos com a nota e os erros, sem refazer os campos em que a pessoa está digitando. */
+function conta(c, r, linhas) {
+  const D = c.discursiva, nota = notaDiscursiva(c, { ...r, linhas: Math.min(linhas || 0, D.linhas) });
+  return h`${nota !== null && h`<div class="placar"><div><b class="n">${num(nota)}</b><span>nota do texto, de ${D.valor}</span></div>${D.peso > 1 && h`<div><b class="n">${num(nota * D.peso)}</b><span>pontos na nota final</span></div>`}<div><b class="n">${linhas || '–'}</b><span>linhas</span></div><div><b class="n">${tempo(r.tempo_seg)}</b><span>de ${D.minutos}:00</span></div></div>`}
+    ${nota !== null && D.minimo_por_texto && nota < D.minimo_por_texto && h`<p class="nota-aviso">${icone('alerta')}<span>Abaixo de ${D.minimo_por_texto}, o candidato é eliminado nesta questão.</span></p>`}
+    ${D.desconto_por_erro && h`<p class="mini">Desconto do edital: 4 × erros ÷ linhas escritas. Com ${Math.min(linhas || D.linhas, D.linhas)} linhas, cada erro tira ${num(4 / Math.min(linhas || D.linhas, D.linhas) * D.peso * 10) / 10 || (4 / (linhas || D.linhas) * D.peso).toFixed(1).replace('.', ',')} da nota final.</p>`}`;
+}
 function avaliacao(t, c, r, linhas) {
-  const D = c.discursiva, nota = notaDiscursiva(c, { ...r, linhas: Math.min(linhas || 0, D.linhas) }), soma = t.espelho.reduce((s, x) => s + x.pontos, 0);
+  const D = c.discursiva, soma = t.espelho.reduce((s, x) => s + x.pontos, 0);
   const sugerida = Math.round(t.espelho.reduce((s, x, i) => s + x.pontos * (r.checklist?.[i] ?? 0), 0) / soma * D.valor * 2) / 2;
   return h`<section class="folha"><h2>Avaliação</h2><p class="fraco menor">Marque o que o seu texto trouxe. O espelho foi escrito para este tema; não é da banca.</p>
     ${t.espelho.map((x, i) => h`<div class="linha solta" style="border-top:1px solid var(--linha);padding-top:10px"><span class="cresce" style="flex-basis:240px">${x.item}</span><div class="fichas" role="group" aria-label="${x.item}">${[[1, 'Sim'], [.5, 'Em parte'], [0, 'Não']].map(([n, tx]) => h`<button type="button" data-acao="item" data-i="${i}" data-n="${n}" aria-pressed="${r.checklist?.[i] === n}">${tx}</button>`)}</div></div>`)}
     <div class="grade"><label class="campo">Nota de conteúdo (0 a ${D.valor})<input type="number" min="0" max="${D.valor}" step="0.5" data-muda="nota" value="${r.nota_conteudo ?? ''}" placeholder="sugestão: ${num(sugerida)}"></label>
       ${D.desconto_por_erro && h`<label class="campo">Erros de português<input type="number" min="0" max="99" data-muda="erros" value="${r.erros_lingua ?? ''}" placeholder="0"></label>`}</div>
-    ${nota !== null && h`<div class="placar"><div><b class="n">${num(nota)}</b><span>nota do texto, de ${D.valor}</span></div>${D.peso > 1 && h`<div><b class="n">${num(nota * D.peso)}</b><span>pontos na nota final</span></div>`}<div><b class="n">${linhas || '–'}</b><span>linhas</span></div><div><b class="n">${tempo(r.tempo_seg)}</b><span>de ${D.minutos}:00</span></div></div>`}
-    ${nota !== null && D.minimo_por_texto && nota < D.minimo_por_texto && h`<p class="nota-aviso">${icone('alerta')}<span>Abaixo de ${D.minimo_por_texto}, o candidato é eliminado nesta questão.</span></p>`}
-    ${D.desconto_por_erro && h`<p class="mini">Desconto do edital: 4 × erros ÷ linhas escritas. Com ${Math.min(linhas || D.linhas, D.linhas)} linhas, cada erro tira ${num(4 / Math.min(linhas || D.linhas, D.linhas) * D.peso * 10) / 10 || (4 / (linhas || D.linhas) * D.peso).toFixed(1).replace('.', ',')} da nota final.</p>`}
+    <div id="conta">${conta(c, r, linhas)}</div>
     ${r.texto && h`<details><summary class="menor fraco" style="cursor:pointer">Reler o seu texto</summary><div style="margin-top:8px;white-space:pre-wrap;line-height:1.6">${r.texto}</div></details>`}
     <div class="linha solta">${r.texto && h`<button type="button" class="bt" data-acao="copiar">${icone('copiar')}Copiar para correção</button>`}<button type="button" class="bt" data-acao="de-novo">Escrever de novo</button></div></section>`;
 }
 
 const de = () => tema(document.getElementById('tela'), v.tema.id);
-async function guardar(d) { v.reg = { ...v.reg, ...d }; await salvarDiscursiva(v.reg); v.reg = E.discursivas.get(v.reg.id); }
+async function guardar(d) { const eu = v, reg = eu.reg = { ...eu.reg, ...d }; await salvarDiscursiva(reg); if (eu.reg === reg) eu.reg = E.discursivas.get(reg.id); }   // enquanto grava, a pessoa pode sair da tela ou recomeçar o texto
 function tique() {
   if (!v?.rodando) return;
   v.reg.tempo_seg++;
@@ -95,10 +101,13 @@ export const digitacao = {
   },
 };
 const numero = (el, max) => el.value === '' ? null : Math.max(0, Math.min(max, +el.value.replace(',', '.')));
+async function avaliar(el, campo, max) {
+  const eu = v, n = numero(el, max); el.value = n ?? ''; await guardar({ [campo]: n });
+  const alvo = v === eu && document.getElementById('conta'); if (alvo) alvo.innerHTML = conta(concurso(v.tema.concurso), v.reg, linhasDe(v.reg)).s;
+}
 export const mudancas = {
   linhas(el) { guardar({ linhas: numero(el, 60) }); const D = concurso(v.tema.concurso).discursiva; document.getElementById('excesso').hidden = (+el.value || 0) <= D.linhas; },
-  async nota(el) { const y = scrollY; await guardar({ nota_conteudo: numero(el, 20) }); de(); scrollTo(0, y); },
-  async erros(el) { const y = scrollY; await guardar({ erros_lingua: numero(el, 99) }); de(); scrollTo(0, y); },
+  nota: el => avaliar(el, 'nota_conteudo', 20), erros: el => avaliar(el, 'erros_lingua', 99),
 };
 export function sair() { if (!v) return; clearInterval(v.relogio); clearTimeout(espera); if (v.reg && !v.reg.encerrada_em && E.discursivas.has(v.reg.id)) salvarDiscursiva(v.reg); v = null; }
 export const quandoFoi = d => diaMes(diaDe(d.encerrada_em));
