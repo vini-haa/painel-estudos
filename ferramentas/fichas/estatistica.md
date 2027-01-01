@@ -39,7 +39,8 @@ $P(A|B)$ e $P(B|A)$ são coisas diferentes: trocar uma pela outra é a pegadinha
 | Uniforme $(a,b)$ | tudo igualmente provável | $\frac{a+b}{2}$ | $\frac{(b-a)^2}{12}$ |
 | Exponencial | tempo entre eventos | $1/\lambda$ | $1/\lambda^2$ |
 
-**Binomial**: $P(X=k)=\binom nk p^k(1-p)^{n-k}$, tentativas independentes com o mesmo $p$; sem reposição vira hipergeométrica.\n**Normal**: simétrica, média = mediana = moda. Padronize: $Z=\frac{X-\mu}{\sigma}$. Entre ±1, ±2 e ±3 desvios: 68%, 95% e 99,7%.
+**Binomial**: $P(X=k)=\binom nk p^k(1-p)^{n-k}$, tentativas independentes com o mesmo $p$; sem reposição vira hipergeométrica.
+**Normal**: simétrica, média = mediana = moda. Padronize: $Z=\frac{X-\mu}{\sigma}$. Entre ±1, ±2 e ±3 desvios: 68%, 95% e 99,7%.
 **t de Student**: parecida com a normal, cauda mais pesada; com muitos graus de liberdade vira normal. **Qui-quadrado**: soma dos quadrados de $k$ normais padrão independentes ($k$ = graus de liberdade); média $k$, variância $2k$; só valores positivos.
 
 **Poisson**: $P(X=k)=\frac{e^{-\lambda}\lambda^k}{k!}$. Mudou o intervalo, mude o $\lambda$ na mesma proporção. **Exponencial não tem memória**. Em variável contínua, $P(X=a)=0$; logo $P(X\le a)=P(X<a)$, e a densidade $f(x)$ pode passar de 1.

@@ -53,6 +53,7 @@ A de sincronia precisa da nuvem de teste ligada (instruções no topo de `testes
 - [ ] **Leitura de aluno** (`agy`): o que trava quem não sabe o assunto, onde falta exemplo ou a pegadinha clássica. Limite de achados por arquivo e trecho citado palavra por palavra. Na primeira rodada, metade caiu na revisão, inclusive três marcados como críticos: sempre conferir.
 - [ ] Resumo é denso de propósito, para a véspera. A explicação do zero fica em `ferramentas/explicacoes/`.
 - [ ] `node ferramentas/montar-fichas.mjs`, depois `node ferramentas/indexar.mjs`.
+- [ ] Ficha mudada por script se confere **na tela**, não só no arquivo. Em 01/01/2027, uma troca deixou a marca de quebra de linha escrita no meio do texto e passou por todos os testes. O `montar-fichas.mjs` agora acusa.
 
 ## 4. Visuais (olhar as capturas, não só o resultado do teste)
 

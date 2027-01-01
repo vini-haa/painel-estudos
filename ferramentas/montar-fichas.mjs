@@ -24,6 +24,7 @@ for (const d of tax.disciplinas) {
     const tudo = i.texto + '\n\n' + (i.explica || '');
     if ((tudo.match(/```/g) || []).length % 2) erros.push(`${d.id} ${i.ancora}: bloco de código sem fechar`);
     if ((tudo.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').replace(/(^|[^A-Za-z])(R|US)[$] /g, '').match(/\$/g) || []).length % 2) erros.push(`${d.id} ${i.ancora}: fórmula sem fechar`);
+    if (/\\n/.test(tudo.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').replace(/\$\$[\s\S]*?\$\$/g, '').replace(/\$[^$\n]+\$/g, ''))) erros.push(`${d.id} ${i.ancora}: "\\n" escrito por extenso no lugar da quebra de linha`);
   }
   saida.push([d.id, JSON.stringify({ id: 'ficha-' + d.id, titulo: cab.match(/^# (.+)$/m)[1], itens })]); n += itens.length;
 }
