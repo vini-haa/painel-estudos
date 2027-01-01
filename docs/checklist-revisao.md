@@ -26,6 +26,7 @@ Na raiz do projeto, com o painel aberto em `http://localhost:8321`. As do navega
 | `node testes/navegador/leituras.mjs` | do erro até a explicação, na ficha e na lei | 0 falha |
 | `node testes/navegador/risco.mjs` | certeza, palpite do em branco, entrega do simulado e painel "marcar ou deixar em branco?" | 0 falha |
 | `node testes/navegador/semaforo.mjs` | mini-simulado da semana, semáforo e resumo da semana | 0 falha |
+| `node testes/navegador/assuntos.mjs` | Assuntos do dia: data da régua, diagnóstico, Ficha e Questões, progresso, cores, erros pendentes, de 320 a 440 px e no computador | 0 falha |
 | `node testes/navegador/temporada.mjs` | o cronograma inteiro feito dia a dia por um aluno fictício (uns 8 minutos): bloco sem questão, prova incompleta, conta estranha na tela | 0 falha |
 | `node testes/navegador/sincronia.mjs` | dois aparelhos trocando dados, com a nuvem de teste | 0 falha |
 | `node testes/navegador/atualizacao.mjs <cópia do banco antigo>` | ensaio da publicação: aparelhos na versão do ar recebem a nova e as questões corrigidas, sem perder resposta | 0 falha |
@@ -104,3 +105,4 @@ Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado
 |---|---|---|---|---|
 | 01/01/2027 | 18 explicações, telas de questão, banco e fichas | 153 → 86, mais 2 achados no QA: 0 crítico, 17 médios, 71 estéticos | 87, todos retestados. Os três últimos (largura máxima da ficha, título do texto de apoio preso e alternativa certa junto do gabarito) entraram depois do sim do dono do projeto | 1, mantido como está por decisão dele: estrangeirismos da prova em letra comum |
 | 01/01/2027 | Calibragem de risco, mini-simulado, semáforo, Regimento da ANPD e 151 inéditas (ANPD 56, ECA Digital 78, sobrevivência 17) | Questões: 48 pareceres do revisor, mais os da conferência final. Código: 9 da revisão independente, 0 crítico, 4 médios e 5 leves | 53 questões reescritas e resolvidas às cegas de novo; 8 do código, mais a proteção contra toque duplo no meio do simulado, todos com teste próprio | 1, raro e sem efeito na nota: se os dois aparelhos responderem à mesma questão da mesma sessão, vale a certeza do que sincronizar por último |
+| 01/01/2027 | Assuntos do dia na tela Hoje, e o sorteio do diagnóstico | 6 da revisão independente (0 crítico, 2 médios, 4 leves), 1 da temporada simulada e 1 defeito antigo que a seção deixou à vista: o diagnóstico de 20 assuntos cobrava só 4 | todos, cada um com teste próprio | nenhum |

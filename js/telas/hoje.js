@@ -1,8 +1,11 @@
 import { h, chanceEm, icone, luz, num, selo, vazio, plural, pct } from '../ui.js';
 import { E } from '../estado.js';
-import { C, Q, nomeTopico } from '../dados/conteudo.js';
-import { assuntosDaSemana, blocosDe, calibragem, comecarBloco, comecarMini, comecarRevisao, fila, atrasados, miniDe, semaforo, semanaDe, situacaoDoBloco, situacaoDoMini, hoje } from '../plano.js';
+import { C, Q, concurso, nomeTopico } from '../dados/conteudo.js';
+import { assuntosDaSemana, assuntosDoDia, blocosDe, calibragem, comecarAssunto, comecarBloco, comecarMini, comecarRevisao, fila, atrasados, gruposDaProva, miniDe, semaforo, semanaDe, situacaoDoBloco, situacaoDoMini, hoje } from '../plano.js';
+import { abrirLeitura } from '../leitura.js';
 import { comFiltro } from './questoes.js';
+import { TIPO } from './discursivas.js';
+import { faixaDoAssunto } from '../regras/assuntos.js';
 import { minutosDo } from '../regras/blocos.js';
 import { diasEntre, somaDias, segundaDe, SIGLAS_DIA, diaSemana, porExtenso, diaDe, diaMes } from '../regras/datas.js';
 
@@ -44,6 +47,50 @@ function planoDeMarcacao(agora) {
   return h`<section class="folha"><h2>Seu plano de marcação na ANPD</h2><div class="luzes">${[['Na dúvida, marque em', marque, 'sim'], ['Na dúvida, deixe em branco em', branco, 'nao']].filter(x => x[1]).map(([t, l]) => h`<div><strong>${t}</strong><small>${l}</small></div>`)}${!marque && !branco && h`<div><strong>Nenhuma matéria pende para um lado</strong><small>${c.duvida.veredito === 'cedo' ? 'Ainda há poucas respostas em dúvida para um conselho.' : `No geral, na dúvida: ${c.duvida.veredito === 'branco' ? 'deixe em branco' : c.duvida.veredito === 'marque' ? 'marque' : 'marcar e deixar em branco valem o mesmo'}.`}</small></div>`}</div><a class="bt pequeno" href="#/desempenho">Ver os números</a></section>`;
 }
 
+// ---------- assuntos do dia ----------
+/** Onde ler sobre o assunto: a ficha, que já traz a explicação passo a passo, ou a lei, quando não há ficha. */
+function leituraDoAssunto(id) {
+  const [d, t] = id.split('/'), temFicha = C.catalogo.documentos.find(x => x.id === 'ficha-' + d)?.partes?.[t];
+  return temFicha ? { doc: 'ficha-' + d, ancora: t, nome: 'Ficha' } : { ...C.topicos.get(id).leitura, nome: 'Lei' };
+}
+/** "Novo", "2 de 3 certas" (pouco para uma porcentagem) ou "64% de acerto", com uma cor discreta. */
+function desempenho(x) {
+  const f = faixaDoAssunto(x);
+  return f === 'novo' ? h`<span class="novo">Novo</span>` : f === 'cedo' ? h`<span>${x.certas} de ${x.n} ${x.n === 1 ? 'certa' : 'certas'}</span>` : h`<span class="${f}">${pct(x.certas / x.n)} de acerto</span>`;
+}
+const cartao = ({ nome, foco, parte = 0, dados, botoes }) => h`<article class="assunto ${parte === 100 ? 'pronto' : ''}"><h3>${nome}</h3><p class="foco">${foco}</p><div class="pe"><p class="dados">${dados}</p>${botoes}</div>${parte > 0 && h`<i class="fio" style="width:${parte}%"></i>`}</article>`;
+function cartaoDeAssunto(x) {
+  const t = C.topicos.get(x.topico), nome = t.nome.replace(/\(arts?\. [^)]*\)/, m => m.replaceAll(' ', '\u00a0')),   // "(arts. 1º a 6º)" não quebra no meio
+    parte = x.total ? Math.round(100 * x.feitas / x.total) : 0, ler = leituraDoAssunto(x.topico).nome;
+  return cartao({ nome, foco: t.foco, parte,
+    dados: h`${x.total > 0 && h`<span class="n feitas">${parte === 100 && icone('certo')}${x.feitas}/${x.total} ${x.total === 1 ? 'questão' : 'questões'}</span>`}<span class="historico">${desempenho(x)}${x.erros > 0 && h`<span class="pendentes" title="Erros deste assunto para revisar">${icone('erros')}${plural(x.erros, 'erro', 'erros')}<span class="so-leitor"> para revisar</span></span>`}</span>`,
+    botoes: h`<button type="button" class="rapido" data-acao="ficha" data-t="${x.topico}" aria-label="${ler}: ${t.nome}">${ler}</button><button type="button" class="rapido" data-acao="assunto" data-t="${x.topico}" aria-label="Questões: ${t.nome}">Questões</button>` });
+}
+/** Simulado, mini-simulado e discursiva: não têm um assunto só, mas fazem parte do dia. */
+function cartaoDeProva(b) {
+  const s = situacaoDoBloco(b), texto = b.tipo === 'discursiva', botao = { novo: texto ? 'Escrever' : 'Começar', meio: 'Continuar', pronto: texto ? 'Ver texto' : 'Ver resultado' }[s.estado]; let nome, foco, quanto;
+  if (texto) {
+    const tema = C.temas.find(t => t.id === b.tema), c = concurso(tema.concurso);
+    nome = tema.titulo; foco = `Discursiva ${c.nome === 'ANPD' ? 'da ANPD' : 'do BACEN'}: ${TIPO[tema.tipo].toLowerCase()} de até ${c.discursiva.linhas} linhas.`; quanto = duracao(minutosDo(b));
+  } else {
+    const g = gruposDaProva(b), n = g.reduce((x, y) => x + y.itens, 0);
+    nome = rotulo(b); foco = g.length ? `Mais questões de: ${g.slice(0, 3).map(x => `${x.nome} (${x.itens})`).join(' · ')}${g.length > 3 ? ` · mais ${plural(g.length - 3, 'matéria', 'matérias')}` : ''}.` : b.detalhe; quanto = `${n ? plural(n, 'questão', 'questões') + ', ' : ''}${duracao(minutosDo(b))}`;
+  }
+  return cartao({ nome, foco, parte: s.estado === 'pronto' ? 100 : 0, dados: h`<span class="n feitas">${s.estado === 'pronto' ? h`${icone('certo')}${texto ? 'Feita' : 'Feito'}` : s.estado === 'meio' ? 'Em andamento' : quanto}</span>`, botoes: h`<button type="button" class="rapido" data-acao="bloco" data-id="${b.id}" aria-label="${botao}: ${nome}">${botao}</button>` });
+}
+/** Diagnóstico e pontos fracos: os assuntos principais em cartões, e o resto numa lista recolhida. */
+function blocoMisto({ bloco: b, questoes, assuntos, principais, outros }, dia) {
+  const onde = b.formato === 'CE' ? 'na ANPD' : 'no BACEN', fracos = `assuntos em que você mais perde pontos ${onde}`;
+  const intro = b.adaptativo ? `os ${fracos}.${b.comecou || dia === hoje() ? '' : dia > hoje() ? ' A escolha é refeita no dia; hoje seriam estes.' : ' Começando agora, seriam estes.'}` : `${plural(questoes, 'questão', 'questões')} de ${assuntos} assuntos.${outros.length ? ` Estes são os que mais pesam ${onde}.` : ''}`;
+  return h`<p class="menor fraco"><strong>${rotulo(b)}</strong>: ${intro}</p><div class="cartoes">${principais.map(cartaoDeAssunto)}</div>
+    ${outros.length > 0 && h`<details class="outros"><summary>Ver os outros ${outros.length} assuntos</summary><ul>${outros.map(x => h`<li><button type="button" data-acao="ficha" data-t="${x.topico}"><span class="cresce">${nomeTopico(x.topico)}</span><span class="dados">${x.total > 0 && x.feitas >= x.total && icone('certo', 'Respondido')}${desempenho(x)}</span>${icone('ler')}<span class="so-leitor">Abrir ${leituraDoAssunto(x.topico).nome === 'Lei' ? 'a lei' : 'a ficha'}</span></button></li>`)}</ul></details>`}`;
+}
+function secaoDeAssuntos(dia) {
+  const { normais, mistos, outros } = assuntosDoDia(dia), n = normais.length + mistos.reduce((s, m) => s + m.assuntos, 0), grade = l => l.length > 0 && h`<div class="cartoes">${l}</div>`, provas = outros.map(cartaoDeProva); if (!n && !outros.length) return '';
+  return h`<section class="assuntos" aria-labelledby="t-assuntos"><div class="linha"><h2 class="cresce" id="t-assuntos">Assuntos do dia</h2><span class="mini n">${SIGLAS_DIA[diaSemana(dia)]} ${+dia.slice(8)}${n > 0 && ` · ${plural(n, 'assunto', 'assuntos')}`}</span></div>
+    ${mistos.length ? h`${grade(normais.map(cartaoDeAssunto))}${mistos.map(m => blocoMisto(m, dia))}${grade(provas)}` : grade([...normais.map(cartaoDeAssunto), ...provas])}</section>`;
+}
+
 function semana(dia) {
   const seg = segundaDe(dia), agora = hoje();
   return h`<nav class="semana" aria-label="Dias da semana">${[...Array(7)].map((_, i) => {
@@ -77,7 +124,8 @@ export function render(el, { p1 }) {
       : vazio(dia < C.cronograma.inicio ? 'O cronograma ainda não começou' : 'Nada marcado para este dia', eHoje && rev.hoje.length ? 'Aproveite para revisar os erros.' : 'Use o dia para descansar ou treinar por conta própria.', h`<a class="bt" href="#/questoes">Escolher questões</a>`)}
     ${atras.length > 0 && h`<details class="folha"><summary class="linha" style="cursor:pointer"><h2 class="cresce">Ficou para trás</h2><span class="fraco menor">${plural(atras.length, 'bloco', 'blocos')}</span></summary>
       <div class="blocos" style="margin-top:12px">${atras.slice(-12).reverse().map(linhaBloco)}</div></details>`}
-    <p class="mini">Nesta semana: ${plural(naSemana, 'questão respondida', 'questões respondidas')}. A meta do cronograma é de ${C.cronograma.meta_semanal} novas por semana.</p>`.s;
+    <p class="mini">Nesta semana: ${plural(naSemana, 'questão respondida', 'questões respondidas')}. A meta do cronograma é de ${C.cronograma.meta_semanal} novas por semana.</p>
+    ${secaoDeAssuntos(dia)}`.s;
 }
 
 export const acoes = {
@@ -86,6 +134,8 @@ export const acoes = {
     const url = await comecarBloco(lista.find(x => x.id === b.dataset.id));
     if (url) location.hash = url;
   },
+  ficha(b) { const r = leituraDoAssunto(b.dataset.t); return abrirLeitura(r.doc, r.ancora); },
+  async assunto(b) { const url = await comecarAssunto(location.hash.split('/')[2] || hoje(), b.dataset.t); if (url) location.hash = url; },
   async revisar() { const url = await comecarRevisao(); if (url) location.hash = url; },
   async mini() { const url = await comecarMini(miniDe(hoje())); if (url) location.hash = url; },
   treinar: b => comFiltro({ disciplina: b.dataset.t.split('/')[0], topico: b.dataset.t, formato: b.dataset.f, situacao: 'todas' }),

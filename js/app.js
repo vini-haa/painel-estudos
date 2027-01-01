@@ -1,5 +1,5 @@
 // Entrada do app: rotas, navegação, atalhos e ligação com o service worker.
-import { h, icone, aviso } from './ui.js';
+import { h, icone, aviso, manterFoco } from './ui.js';
 import { E, carregar, aoMudar, avisar, sincronizar, agendarSync, configurarNuvem } from './estado.js';
 import { carregarConteudo, carregarQuestoes, atualizarQuestoes, enviarSeMudou, explicacaoDe, Q } from './dados/conteudo.js';
 import { abrirLeitura, fecharLeitura, menuPrendido } from './leitura.js';
@@ -21,20 +21,24 @@ const TELAS = { hoje, questoes, sessao, erros, ler, pdf, discursivas, simulados,
 const PRINCIPAIS = ['hoje', 'questoes', 'erros', 'ler'], OUTRAS = ['discursivas', 'simulados', 'desempenho', 'cronograma', 'ajustes'];
 const DONA = { sessao: 'questoes', pdf: 'ler' };
 const $ = id => document.getElementById(id);
-let atual = null, pronto = false;   // antes de carregar os dados, trocar de tela não faz nada
+let atual = null, pronto = false, atrasada = false;   // antes de carregar os dados, trocar de tela não faz nada
 
 function rota() { const [nome, p1, p2] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { nome: TELAS[nome] ? nome : 'hoje', p1, p2 }; }
 
-async function mostrar() {
+/** noLugar: a tela se refaz sem voltar ao topo (chegaram respostas do outro aparelho enquanto a pessoa lia). */
+async function mostrar(noLugar = false) {
   const r = rota(), tela = TELAS[r.nome], mudou = atual?.nome !== r.nome;
   if (atual && (mudou || (r.nome === 'sessao' && atual.p1 !== r.p1))) TELAS[atual.nome].sair?.();
-  atual = r; fecharLeitura(); $('menu').open && $('menu').close();
+  atual = r; atrasada = false; fecharLeitura(); $('menu').open && $('menu').close();
   document.body.classList.toggle('focado', ['sessao', 'pdf'].includes(r.nome));
   navegacao();
-  await tela.render($('tela'), r);
+  if (noLugar) {
+    const listas = () => [...$('tela').querySelectorAll('details')], abertas = new Set(listas().map((d, i) => d.open && i + d.className)); let pronta;
+    manterFoco($('tela'), () => { pronta = tela.render($('tela'), r); listas().forEach((d, i) => { if (abertas.has(i + d.className)) d.open = true; }); }); await pronta;
+  } else await tela.render($('tela'), r);
   document.title = `${tela.titulo} · Painel de Estudos`; $('titulo').textContent = tela.titulo;
   const h1 = $('tela').querySelector('.cab h1'); h1?.classList.toggle('repete', h1.textContent.trim() === tela.titulo);   // no celular o título já está no topo
-  if (!(r.nome === 'ler' && r.p2) && !(r.nome === 'cronograma')) scrollTo(0, 0);
+  if (!noLugar && !(r.nome === 'ler' && r.p2) && !(r.nome === 'cronograma')) scrollTo(0, 0);
   if (mudou) $('tela').focus({ preventScroll: true });
 }
 
@@ -62,9 +66,12 @@ function abrirMenu() {
   $('menu').showModal();
 }
 
+/** Fechou a ficha ou a lei: se algo chegou do outro aparelho durante a leitura, a tela se atualiza agora. */
+function fechouLeitura() { const fechou = fecharLeitura(); if (fechou && atrasada) mostrar(true); return fechou; }
+
 // ---------- eventos: cada tela declara o que faz ----------
 const GERAIS = {
-  menu: recolherMenu, 'fecha-menu': () => $('menu').close(), 'fecha-leitura': fecharLeitura, 'leitura-inteira': null,
+  menu: recolherMenu, 'fecha-menu': () => $('menu').close(), 'fecha-leitura': fechouLeitura, 'leitura-inteira': null,
   // com o painel de leitura aberto, a explicação troca o conteúdo dele; na página inteira, o link segue normal
   explicacao(b, ev) { if ($('leitura').hidden) return; ev.preventDefault(); const e = explicacaoDe(b.dataset.topico); return abrirLeitura(e.doc, e.ancora); },
 };
@@ -79,7 +86,7 @@ document.addEventListener('input', ev => { const el = ev.target.closest('[data-d
 document.addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target.closest('[data-envia]'); if (f) Promise.resolve(TELAS[atual.nome].envios?.[f.dataset.envia]?.(f)).catch(falhou); });
 document.addEventListener('keydown', ev => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if (ev.key === 'Escape' && fecharLeitura()) return ev.preventDefault();
+  if (ev.key === 'Escape' && fechouLeitura()) return ev.preventDefault();
   if (ev.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable]') || $('menu').open) return;
   if (ev.key === 'Enter' && ev.target.closest('a, summary, .fichas button, header button, .lateral button, [data-acao="ler"], [data-acao="ler-ref"], [data-acao="fechar"]')) return;
   if (ev.key.toLowerCase() === 'm' && !ev.repeat && matchMedia('(min-width: 900px)').matches) return recolherMenu();
@@ -92,7 +99,7 @@ aoMudar(oque => {
   if (!atual) return;
   navegacao();
   // chegou coisa do outro aparelho: atualiza a tela, menos no meio de uma questão ou de um texto
-  if (oque === 'remoto' && !['sessao', 'pdf', 'ajustes'].includes(atual.nome) && !(atual.nome === 'discursivas' && atual.p1)) mostrar();
+  if (oque === 'remoto' && !['sessao', 'pdf', 'ajustes'].includes(atual.nome) && !(['discursivas', 'ler'].includes(atual.nome) && atual.p1)) $('leitura').hidden ? mostrar(true) : atrasada = true;
 });
 document.addEventListener('menu-mudou', () => atual && navegacao());
 addEventListener('hashchange', () => { if (pronto) mostrar().catch(falhou); });

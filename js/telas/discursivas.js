@@ -7,7 +7,7 @@ import { abrirLeitura } from '../leitura.js';
 import { diaDe, diaMes } from '../regras/datas.js';
 
 export const titulo = 'Discursivas';
-const TIPO = { redacao: 'Redação', situacao_problema: 'Situação-problema', questao: 'Questão' };
+export const TIPO = { redacao: 'Redação', situacao_problema: 'Situação-problema', questao: 'Questão' };
 let v = null; // { tema, reg, rodando, relogio, sujo }
 
 const doTema = id => [...E.discursivas.values()].filter(d => d.tema_id === id && !d.excluido).sort((a, b) => a.iniciada_em.localeCompare(b.iniciada_em));

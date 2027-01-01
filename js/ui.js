@@ -37,7 +37,7 @@ export function aviso(texto, { acao, aoAcao, tempo = 3500 } = {}) {
 export const tempo = s => { s = Math.max(0, Math.round(s)); const hh = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (hh ? hh + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 /** Redesenha uma tela de filtros e devolve o foco ao controle equivalente (mesmo botão ou campo), sem rolar: quem usa o teclado não volta ao começo da página. */
 export function manterFoco(raiz, redesenhar) {
-  const a = document.activeElement, d = a?.dataset, chave = raiz.contains(a) && a !== raiz && [a.tagName, d.acao && `[data-acao="${d.acao}"]`, d.muda && `[data-muda="${d.muda}"]`, a.name && `[name="${a.name}"]`, d.campo && `[data-campo="${d.campo}"][data-valor="${d.valor}"]`].filter(Boolean).join('');
+  const a = document.activeElement, d = a?.dataset, chave = raiz.contains(a) && a !== raiz && [a.tagName, d.acao && `[data-acao="${d.acao}"]`, d.muda && `[data-muda="${d.muda}"]`, a.name && `[name="${a.name}"]`, d.campo && `[data-campo="${d.campo}"][data-valor="${d.valor}"]`, d.t && `[data-t="${d.t}"]`, d.id && `[data-id="${d.id}"]`].filter(Boolean).join('');
   redesenhar();
   if (chave) raiz.querySelector(chave)?.focus({ preventScroll: true });
 }

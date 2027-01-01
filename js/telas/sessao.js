@@ -20,13 +20,14 @@ const riscadas = () => (v.rascunho || v).riscadas ||= {};
 /** Minutos do simulado: os do cronograma ou, no montado na hora, o tempo por questão de cada banca. */
 const limiteDe = s => C.cronograma?.simulados.find(x => x.id === s.bloco_id)?.minutos || Math.round(s.questoes.reduce((t, id) => t + (Q.mapa.get(id)?.formato === 'CE' ? 1.9 : 3.3), 0));
 
-export async function render(el, { p1 }) {
+/** p2: número de uma questão do assunto por onde começar (vem dos Assuntos do dia). As dele vão primeiro; as outras do bloco, depois. */
+export async function render(el, { p1, p2 }) {
   const s = E.sessoes.get(p1);
   if (!s) { el.innerHTML = vazio('Sessão não encontrada', 'Ela pode estar em outro aparelho que ainda não sincronizou.', h`<a class="bt" href="#/hoje">Voltar para hoje</a>`).s; return; }
   if (!v || v.id !== p1) {
     sair();
-    const r = respostasDa(s), primeira = r.findIndex(x => !x);
-    v = { id: p1, i: Math.max(0, primeira), escolha: null, chute: false, nivel: 1, perguntando: false, desde: Date.now(), resumo: !!s.encerrada_em || primeira < 0, rascunho: null };
+    const r = respostasDa(s), primeira = r.findIndex(x => !x), assunto = Q.mapa.get(s.questoes[+p2 - 1])?.topico, dele = assunto ? r.findIndex((x, i) => !x && Q.mapa.get(s.questoes[i])?.topico === assunto) : -1;
+    v = { id: p1, i: Math.max(0, dele < 0 ? primeira : dele), assunto: dele < 0 ? null : assunto, escolha: null, chute: false, nivel: 1, perguntando: false, desde: Date.now(), resumo: !!s.encerrada_em || primeira < 0, rascunho: null };
     if (eSimulado(s)) {
       v.rascunho = (await lerRascunho(s.id)) || { respostas: {}, gasto: 0, i: 0, limite: limiteDe(s) };
       const br = v.rascunho.brancos;   // já entregou e parou nos palpites dos brancos
@@ -135,7 +136,7 @@ function perguntaPronta(q, t) {
 }
 
 function depois(q, t, s) {
-  const refs = leituraDe(q), ultima = v.i === s.questoes.length - 1;
+  const refs = leituraDe(q), ultima = respostasDa(s).every((x, k) => x || !Q.mapa.has(s.questoes[k]));
   const nome = refs.length ? rotuloLeitura(refs[0]) : '';
   return h`<div class="dupla">${refs.length > 0 && h`<button type="button" class="bt ${t.correta === true ? '' : 'ler'}" data-acao="ler" title="${nome}">${icone('ler')}${t.correta === true ? 'Referência' : 'Ler agora'} <span class="tecla">L</span></button>`}
     <button type="button" class="bt cheio" data-acao="seguir">${ultima ? 'Ver resultado' : 'Próxima'} <span class="tecla">Enter</span></button></div>`;
@@ -181,10 +182,12 @@ async function dar(letra, palpite = null) {
   document.querySelector('.retorno')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 function ir(i) { if (Q.mapa.get(sessao().questoes[i])?.topico !== questao()?.topico) fecharLeitura(); Object.assign(v, { i, escolha: null, chute: false, nivel: v.rascunho?.certeza?.[sessao().questoes[i]] || 1, perguntando: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); (document.getElementById('palpite') || document.getElementById('tela')).focus({ preventScroll: true }); }
+/** A próxima sem resposta depois desta; se não houver, a primeira que ficou para trás. Com um assunto escolhido, as dele primeiro. */
 function seguir() {
-  const s = sessao(), r = respostasDa(s);
+  const s = sessao(), r = respostasDa(s), livre = k => !r[k] && k !== v.i && Q.mapa.has(s.questoes[k]), proxima = serve => { const i = s.questoes.findIndex((_, k) => k > v.i && livre(k) && serve(k)); return i >= 0 ? i : s.questoes.findIndex((_, k) => livre(k) && serve(k)); };
   if (v.revendo) { v.revendo = false; v.resumo = true; desenhar(); scrollTo(0, 0); return; }
-  let i = s.questoes.findIndex((_, k) => k > v.i && !r[k]); if (i < 0) i = s.questoes.findIndex((id, k) => !r[k] && Q.mapa.has(id) && k !== v.i);
+  let i = v.assunto ? proxima(k => Q.mapa.get(s.questoes[k])?.topico === v.assunto) : -1;
+  if (i < 0) { i = proxima(() => true); if (v.assunto && i >= 0) aviso('Este assunto acabou. Agora, as outras questões do bloco.', { tempo: 4500 }); v.assunto = null; }
   if (i < 0) { v.resumo = true; desenhar(); scrollTo(0, 0); } else ir(i);
 }
 function tique() {

@@ -46,6 +46,7 @@ Antes de publicar qualquer lote, siga `docs/checklist-revisao.md`. Para achar ne
 ## Mudar textos
 
 - Fichas: o resumo de cada assunto fica em `ferramentas/fichas/<disciplina>.md`.
+- Foco de cada assunto, a linha que aparece em "Assuntos do dia": campo `foco` em `conteudo/taxonomia.json`. De 25 a 90 caracteres, condensado da ficha ou da lei; assunto novo precisa do seu.
 - Explicações passo a passo: um arquivo por assunto, `ferramentas/explicacoes/<disciplina>.<assunto>.md`, seguindo `ferramentas/guia-explicacoes.md`. Na explicação, `?> pergunta :: resposta` vira um "Teste-se" com a resposta escondida. Rode `node ferramentas/montar-fichas.mjs`, que também não grava nada se houver erro.
 - Leis: `python -I ferramentas/importar-lei.py <pasta com os originais>`. A data da conferência fica em `ferramentas/leis.json`.
 - Cronograma: edite o plano em `ferramentas/gerar-cronograma.mjs` e rode o arquivo. Ele avisa se algum tópico do edital ficar sem dia. As datas dos mini-simulados também ficam lá (`minis`).
@@ -59,6 +60,12 @@ Antes de publicar qualquer lote, siga `docs/checklist-revisao.md`. Para achar ne
 - **Marcar ou deixar em branco?** (`js/regras/risco.js`, em Desempenho): compara o acerto em cada nível com os 50% que empatam quando o erro desconta 1 ponto. Só aconselha com pelo menos 8 respostas e 90% de segurança. As matérias são agrupadas em `grupos_de_risco`, no arquivo do concurso.
 - **Mini-simulado** (`js/plano.js`): aos sábados, uma prova curta na proporção do edital, com questões ainda não vistas. Fica aberta até a sexta seguinte.
 - **Semáforo** (`js/regras/chance.js`): a chance de alcançar cada mínimo do edital se a prova fosse hoje. Verde a partir de 90%, amarelo a partir de 60%, cinza com poucas respostas. A resposta antiga pesa menos: metade a cada 42 dias.
+
+## Assuntos do dia
+
+Na tela Hoje, abaixo do resumo da semana, os assuntos da data escolhida na régua (`js/regras/assuntos.js` e `js/plano.js`). Antes de o bloco começar, a conta por assunto vem do mesmo sorteio que ele vai usar. A cor do histórico: verde a partir de 70% (a linha em que o app já manda ler antes de seguir), âmbar de 50% a 69%, vermelho abaixo de 50% (onde a Cebraspe deixa de dar ponto e onde fica o mínimo do BACEN). Com menos de 5 respostas não há porcentagem. Bloco com 5 assuntos ou mais mostra os 4 que mais pesam na prova e guarda os outros numa lista.
+
+O sorteio junta no bloco as questões do mesmo texto de apoio, mas nunca à custa de um assunto que ainda não entrou: é isso que faz o diagnóstico cobrar 20 assuntos em 20 questões.
 
 ## Validação automática
 
@@ -95,6 +102,7 @@ node testes/navegador/todas.mjs      cada questão do banco na tela de verdade, 
 node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na lei
 node testes/navegador/risco.mjs      certeza, palpite e "marcar ou deixar em branco?"
 node testes/navegador/semaforo.mjs   mini-simulado, semáforo e resumo da semana
+node testes/navegador/assuntos.mjs   assuntos do dia: régua, atalhos, progresso, iPhone e computador
 node testes/navegador/temporada.mjs  o cronograma inteiro feito por um aluno fictício (uns 8 minutos)
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)
 node testes/navegador/atualizacao.mjs ensaio da publicação: aparelhos na versão do ar recebem a desta pasta (precisa da nuvem de teste)

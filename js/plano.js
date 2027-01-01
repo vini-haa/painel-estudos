@@ -2,7 +2,8 @@
 import { E, ajustes, HORAS_PADRAO, abrirSessao, sessaoDoBloco, respostasDa, certezaDa } from './estado.js';
 import { C, Q, concurso } from './dados/conteudo.js';
 import { ajustarQuantidade, agruparApoio, embaralhar, sortear, minutosDo } from './regras/blocos.js';
-import { filaDeRevisao } from './regras/revisao.js';
+import { filaDeRevisao, situacaoDoErro } from './regras/revisao.js';
+import { reunirAssuntos } from './regras/assuntos.js';
 import { calibrar } from './regras/risco.js';
 import { combina, contar, notaDiscursiva, pesoDoTopico } from './regras/pontuacao.js';
 import { chances, luzDaDiscursiva } from './regras/chance.js';
@@ -79,6 +80,60 @@ export function topicosFracos(id, formato, n = 6) {
   return [...temQuestao].map(t => { const [f, ok] = feito.get(t) || [0, 0]; return { t, v: pesoDoTopico(c, t) * (1 - (ok + 1) / (f + 2)) }; }).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, n).map(x => x.t);
 }
 
+// ---------- assuntos do dia ----------
+/** Em cada assunto: respostas (a primeira de cada questão), quantas certas e quantos erros ainda estão abertos no caderno. */
+function historicoPorAssunto() {
+  const m = new Map(), de = t => m.get(t) || m.set(t, { n: 0, certas: 0, erros: 0 }).get(t), regra = { provas: provas(), inicioReta: C.cronograma.inicio_reta };
+  for (const t of E.primeira.values()) { const topico = Q.mapa.get(t.questao_id)?.topico; if (!topico) continue; const x = de(topico); x.n++; if (t.correta) x.certas++; }
+  for (const e of E.erros.values()) if (!e.excluido && e.topico && situacaoDoErro(e, E.revisoesPorErro.get(e.id) || [], regra).etapa) de(e.topico).erros++;
+  return m;
+}
+/** "Seus pontos fracos" só sabe os assuntos na hora: antes de começar, mostra os que entrariam agora. */
+const comAssuntos = b => b.adaptativo ? { ...b, concurso: b.adaptativo, topicos: topicosFracos(b.adaptativo, b.formato) } : b;
+/** O que o bloco traria se começasse agora. */
+const sorteado = b => sortear(b, Q.lista, E.ultima, emAberto());
+/** O que o dia cobra, por assunto. Antes de começar, a conta vem do mesmo sorteio que o bloco vai usar. */
+export function assuntosDoDia(dia = hoje()) {
+  const deQuestoes = [], outros = [];
+  for (const bloco of blocosDe(dia)) {
+    if (bloco.tipo !== 'questoes') { outros.push(bloco); continue; }
+    const s = sessaoDoBloco(bloco.id), b = s && bloco.adaptativo ? bloco : comAssuntos(bloco), r = s && respostasDa(s);
+    const ids = s ? s.questoes : Q.lista.length ? sorteado(b) : [], questoes = ids.map((id, i) => ({ topico: Q.mapa.get(id)?.topico, feita: !!r?.[i] })).filter(q => q.topico);
+    deQuestoes.push({ ...b, questoes: questoes.length || Q.lista.length ? questoes : null, comecou: !!s, naOrdem: !!b.adaptativo });   // null: o banco ainda não chegou a este aparelho
+  }
+  const { normais, mistos } = reunirAssuntos(deQuestoes, (b, t) => pesoDoTopico(concurso(b.formato === 'CE' ? 'anpd-2027' : 'bacen-2027'), t)), hist = historicoPorAssunto();
+  const completo = x => ({ ...x, ...(hist.get(x.topico) || { n: 0, certas: 0, erros: 0 }) });
+  return { normais: normais.map(completo), mistos: mistos.map(m => ({ ...m, principais: m.principais.map(completo), outros: m.outros.map(completo) })), outros };
+}
+/** Treino livre: até 15 questões da lista, primeiro as que a pessoa nunca viu. Devolve o endereço da sessão. */
+export async function treinar(qs, semNada = 'Ainda não há questões deste assunto no banco.') {
+  if (!qs.length) { aviso(semNada); return null; }
+  const novas = qs.filter(q => !E.ultima.has(q.id)), base = embaralhar(novas.length ? novas : qs, String(Date.now())).slice(0, 15), f = new Set(base.map(q => q.formato));
+  const s = await abrirSessao({ tipo: 'livre', concurso: 'comum', formato: f.size > 1 ? 'misto' : [...f][0], questoes: agruparApoio(base).map(q => q.id) });
+  return '#/sessao/' + s.id;
+}
+/** Questões de um assunto do dia: as do bloco, começando na primeira dele que falta. Acabou o bloco? Treino livre, no mesmo formato. */
+export async function comecarAssunto(dia, topico) {
+  if (!Q.lista.length) { aviso('O banco de questões ainda não está neste aparelho. Veja em Ajustes.'); return null; }
+  const doTopico = id => Q.mapa.get(id)?.topico === topico, formatos = new Set();
+  for (const b of blocosDe(dia)) {
+    if (b.tipo !== 'questoes') continue;
+    const ja = sessaoDoBloco(b.id), ids = ja ? ja.questoes : sorteado(comAssuntos(b)); if (!ids.some(doTopico)) continue;
+    formatos.add(b.formato); if (ja && !ids.some((id, i) => doTopico(id) && !respostasDa(ja)[i])) continue;
+    const url = await comecarBloco(b); if (!url) return null;
+    const s = sessaoDoBloco(b.id), r = respostasDa(s), i = s.questoes.findIndex((id, k) => doTopico(id) && !r[k]); if (i >= 0) return `${url}/${i + 1}`;
+  }
+  const aberto = emAberto(), qs = Q.lista.filter(q => q.topico === topico && q.situacao === 'ok' && !q.reservada && (!aberto.has(q.id) || E.ultima.has(q.id))), doDia = qs.filter(q => formatos.has(q.formato));   // só fica de fora a que espera resposta em outra sessão
+  return treinar(doDia.length ? doDia : qs, 'Não há outra questão deste assunto por enquanto.');
+}
+/** O que um simulado mais cobra: grupos do edital (ou disciplinas, no bloco comum) e quantas questões cada um tem, do maior para o menor. */
+export function gruposDaProva(b) {
+  const c = concurso(b.mini?.concurso || C.cronograma.simulados.find(s => s.id === b.simulado)?.concurso), grupos = c?.partes.flatMap(p => p.grupos); let lista;
+  if (b.mini) { const n = repartir(grupos, b.mini.itens); lista = grupos.map((g, i) => ({ nome: g.nome, itens: n[i] })); }
+  else { const m = new Map(); for (const q of Q.lista) if (q.reservada === b.simulado) { const nome = c ? grupos.find(g => combina(q.topico, g.topicos))?.nome : C.topicos.get(q.topico)?.disciplina.nome; if (nome) m.set(nome, (m.get(nome) || 0) + 1); } lista = [...m].map(([nome, itens]) => ({ nome, itens })); }
+  return lista.sort((a, b) => b.itens - a.itens);
+}
+
 // ---------- semáforo ----------
 const primeiras = () => [...E.primeira.values()].map(t => ({ ...t, topico: Q.mapa.get(t.questao_id)?.topico })).filter(t => t.topico);
 const notasDe = c => [...E.discursivas.values()].filter(d => d.concurso === c.id && d.encerrada_em && !d.excluido && d.nota_conteudo != null).sort((a, b) => a.encerrada_em.localeCompare(b.encerrada_em)).map(d => notaDiscursiva(c, d));
@@ -103,8 +158,8 @@ export async function comecarBloco(b) {
   if (b.tipo === 'mini') return comecarMini(b.mini);
   const ja = sessaoDoBloco(b.id);
   if (ja) return '#/sessao/' + ja.id;
-  if (b.adaptativo) b = { ...b, concurso: b.adaptativo, topicos: topicosFracos(b.adaptativo, b.formato) };
-  const ids = sortear(b, Q.lista, E.ultima, emAberto());
+  b = comAssuntos(b);
+  const ids = sorteado(b);
   if (!Q.lista.length) { aviso('O banco de questões ainda não está neste aparelho. Veja em Ajustes.'); return null; }
   if (!ids.length) { aviso('Ainda não há questões destes tópicos no banco. Elas entram no próximo lote.'); return null; }
   const outras = ids.filter(id => Q.mapa.get(id).formato !== b.formato).length;

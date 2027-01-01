@@ -29,7 +29,8 @@ export function embaralhar(lista, semente) {
 }
 
 /**
- * Escolhe as questões do bloco: primeiro as inéditas para a pessoa, alternando os tópicos e juntando as do mesmo texto;
+ * Escolhe as questões do bloco: primeiro as inéditas para a pessoa, alternando os tópicos e juntando as do mesmo texto,
+ * mas sem deixar de fora um tópico que ainda tem questão (o diagnóstico cobra 20 assuntos em 20 questões);
  * se faltar em bloco A–E, completa com C/E inéditas do mesmo assunto;
  * depois volta às que errou ou deixou em branco e, por fim, às mais antigas.
  * `ultima` é um Map questão -> última tentativa. `usadas` são as já sorteadas em sessões abertas.
@@ -37,16 +38,17 @@ export function embaralhar(lista, semente) {
 export function sortear(bloco, questoes, ultima, usadas = new Set()) {
   const doAssunto = questoes.filter(q => bloco.topicos.includes(q.topico) && q.situacao === 'ok' && !q.reservada && !usadas.has(q.id));
   const vale = doAssunto.filter(q => q.formato === bloco.formato);
-  const escolhidas = [], dentro = new Set();
-  const pegar = q => { if (escolhidas.length < bloco.qtd && !dentro.has(q.id)) { dentro.add(q.id); escolhidas.push(q); } };
+  const escolhidas = [], dentro = new Set(), cobertos = new Set();
   const alternar = lista => {
     const novas = lista.filter(q => !ultima.has(q.id)), filas = bloco.topicos.map(t => embaralhar(novas.filter(q => q.topico === t), bloco.id + t)).filter(f => f.length);
+    if (filas.length > bloco.qtd) { const feitas = new Map(filas.map(f => [f, doAssunto.filter(q => q.topico === f[0].topico && ultima.has(q.id)).length])); filas.sort((a, b) => feitas.get(a) - feitas.get(b)); }   // não cabe um de cada: começa pelos menos respondidos
+    const esperando = () => filas.filter(f => f.length && !cobertos.has(f[0].topico)).length;
+    const pegar = q => { const vagas = bloco.qtd - escolhidas.length; if (vagas > 0 && !dentro.has(q.id) && (!cobertos.has(q.topico) || vagas > esperando())) { dentro.add(q.id); escolhidas.push(q); cobertos.add(q.topico); return true; } };
     while (escolhidas.length < bloco.qtd && filas.some(f => f.length)) {
       for (const f of filas) {
         while (f.length && dentro.has(f[0].id)) f.shift();
-        const q = f.shift(); if (!q) continue;
-        pegar(q);
-        if (q.apoio) novas.filter(x => x.apoio === q.apoio).forEach(pegar); // já leu o texto: responde as irmãs no mesmo bloco
+        const q = f[0]; if (!q || !pegar(q)) continue;
+        f.shift(); if (q.apoio) novas.filter(x => x.apoio === q.apoio).forEach(pegar); // já leu o texto: responde as irmãs no mesmo bloco
       }
     }
   };

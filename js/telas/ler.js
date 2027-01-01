@@ -2,8 +2,7 @@ import { h, icone, vazio, plural, aviso } from '../ui.js';
 import { formulas } from '../texto.js';
 import { C, Q, documento } from '../dados/conteudo.js';
 import { htmlDocumento, irPara } from '../leitura.js';
-import { abrirSessao, E } from '../estado.js';
-import { embaralhar, agruparApoio } from '../regras/blocos.js';
+import { treinar } from '../plano.js';
 import { listarPdfs, guardarPdf, apagarPdf } from '../dados/pdfs.js';
 
 export const titulo = 'Ler';
@@ -58,11 +57,7 @@ export const acoes = {
     const ficha = docAtual.startsWith('ficha-'), d = docAtual.slice(6), so = b.dataset.topico;
     const topicosLei = new Set([...C.topicos.values()].filter(t => t.leitura?.doc === docAtual).map(t => t.id));
     const qs = Q.lista.filter(q => q.situacao === 'ok' && !q.reservada && (so ? q.topico === so : ficha ? q.topico.startsWith(d + '/') : q.refs.some(r => r.doc === docAtual) || topicosLei.has(q.topico)));
-    if (!qs.length) return aviso('Ainda não há questões ligadas a este texto.');
-    const novas = qs.filter(q => !E.ultima.has(q.id)), base = embaralhar(novas.length ? novas : qs, String(Date.now())).slice(0, 15);
-    const f = new Set(base.map(q => q.formato));
-    const s = await abrirSessao({ tipo: 'livre', concurso: 'comum', formato: f.size > 1 ? 'misto' : [...f][0], questoes: agruparApoio(base).map(q => q.id) });
-    location.hash = '#/sessao/' + s.id;
+    const url = await treinar(qs, 'Ainda não há questões ligadas a este texto.'); if (url) location.hash = url;
   },
   async 'apagar-pdf'(b) { if (!b.dataset.sim) { b.dataset.sim = 1; aviso('Toque de novo para apagar este PDF.'); setTimeout(() => delete b.dataset.sim, 4000); return; } await apagarPdf(b.dataset.id); render(document.getElementById('tela'), {}); },
 };

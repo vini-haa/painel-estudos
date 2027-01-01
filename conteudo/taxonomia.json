@@ -8,131 +8,131 @@
   },
   "disciplinas": [
     { "id": "portugues", "nome": "Português", "topicos": [
-      { "id": "interpretacao", "nome": "Interpretação de textos" },
-      { "id": "coesao", "nome": "Coesão, referência e conectores" },
-      { "id": "classes-verbos", "nome": "Classes de palavras e tempos verbais" },
-      { "id": "sintaxe", "nome": "Coordenação, subordinação e termos da oração" },
-      { "id": "pontuacao", "nome": "Pontuação" },
-      { "id": "concordancia-regencia", "nome": "Concordância e regência" },
-      { "id": "crase-pronomes", "nome": "Crase e colocação pronominal" },
-      { "id": "reescrita", "nome": "Reescrita e sentido das palavras" },
-      { "id": "redacao-oficial", "nome": "Redação oficial" }
+      { "id": "interpretacao", "nome": "Interpretação de textos", "foco": "Separar o que o texto diz do que dá para concluir dele com segurança." },
+      { "id": "coesao", "nome": "Coesão, referência e conectores", "foco": "Achar o que cada palavra retoma e o sentido exato dos conectores." },
+      { "id": "classes-verbos", "nome": "Classes de palavras e tempos verbais", "foco": "A classe muda com o papel na frase, e o tempo verbal muda o sentido." },
+      { "id": "sintaxe", "nome": "Coordenação, subordinação e termos da oração", "foco": "Achar o verbo e o sujeito e ver que papel cada termo cumpre." },
+      { "id": "pontuacao", "nome": "Pontuação", "foco": "Onde a vírgula é proibida, obrigatória ou opcional, e o que ela muda." },
+      { "id": "concordancia-regencia", "nome": "Concordância e regência", "foco": "Com quem o verbo concorda e que preposição ele pede." },
+      { "id": "crase-pronomes", "nome": "Crase e colocação pronominal", "foco": "Quando há crase e onde o pronome fica na frase." },
+      { "id": "reescrita", "nome": "Reescrita e sentido das palavras", "foco": "Ver se a troca continua correta e se mantém o sentido: são duas perguntas." },
+      { "id": "redacao-oficial", "nome": "Redação oficial", "foco": "Padrão ofício, fecho e tratamento, pelo Manual da Presidência." }
     ] },
     { "id": "ingles", "nome": "Inglês", "topicos": [
-      { "id": "interpretacao-textos", "nome": "Interpretação de textos em inglês" },
-      { "id": "vocabulario-gramatica", "nome": "Vocabulário e gramática no texto" }
+      { "id": "interpretacao-textos", "nome": "Interpretação de textos em inglês", "foco": "Achar no texto a ideia principal, o detalhe pedido e o que se pode concluir." },
+      { "id": "vocabulario-gramatica", "nome": "Vocabulário e gramática no texto", "foco": "Conectores, verbos modais e sinônimos pelo contexto da frase." }
     ] },
     { "id": "raciocinio-logico", "nome": "Raciocínio lógico", "topicos": [
-      { "id": "proposicoes", "nome": "Proposições, equivalências e quantificadores" },
-      { "id": "conjuntos-contagem", "nome": "Conjuntos, contagem e probabilidade básica" },
-      { "id": "aritmetica", "nome": "Aritmética, proporção, porcentagem e juros" },
-      { "id": "situacoes-logicas", "nome": "Relações arbitrárias, sequências e deduções" },
-      { "id": "geometria-graficos", "nome": "Geometria, plano cartesiano, gráficos e tabelas" }
+      { "id": "proposicoes", "nome": "Proposições, equivalências e quantificadores", "foco": "Negar e trocar por frase equivalente, com cuidado no “se… então”." },
+      { "id": "conjuntos-contagem", "nome": "Conjuntos, contagem e probabilidade básica", "foco": "Diagrama de conjuntos, contagem e probabilidade simples." },
+      { "id": "aritmetica", "nome": "Aritmética, proporção, porcentagem e juros", "foco": "Porcentagens em sequência, proporção e juros simples e compostos." },
+      { "id": "situacoes-logicas", "nome": "Relações arbitrárias, sequências e deduções", "foco": "Montar a tabela de quem tem o quê e achar a regra da sequência." },
+      { "id": "geometria-graficos", "nome": "Geometria, plano cartesiano, gráficos e tabelas", "foco": "Áreas, distâncias no plano e leitura de gráficos e tabelas." }
     ] },
     { "id": "estatistica", "nome": "Estatística", "topicos": [
-      { "id": "descritiva", "nome": "Estatística descritiva" },
-      { "id": "probabilidade", "nome": "Probabilidade e teorema de Bayes" },
-      { "id": "distribuicoes", "nome": "Variáveis aleatórias e distribuições" },
-      { "id": "estimacao", "nome": "Amostragem, estimação e intervalos de confiança" },
-      { "id": "testes-hipoteses", "nome": "Testes de hipóteses" },
-      { "id": "correlacao-regressao", "nome": "Correlação, regressão linear e ANOVA" },
-      { "id": "modelos-glm", "nome": "Regressão logística, GLM e dados em painel", "reforco": ["estatistica-avancada"] },
-      { "id": "series-temporais", "nome": "Séries temporais e ARIMA", "reforco": ["estatistica-avancada"] },
-      { "id": "sobrevivencia", "nome": "Análise de sobrevivência", "reforco": ["estatistica-avancada"] },
-      { "id": "inferencia-causal", "nome": "Inferência causal e experimentos", "reforco": ["estatistica-avancada"] },
-      { "id": "reamostragem-extremos", "nome": "Reamostragem e valores extremos", "reforco": ["estatistica-avancada"] }
+      { "id": "descritiva", "nome": "Estatística descritiva", "foco": "Média, mediana e desvio-padrão: o que cada um mostra e quando engana." },
+      { "id": "probabilidade", "nome": "Probabilidade e teorema de Bayes", "foco": "Como a chance muda com informação nova: condicional e Bayes." },
+      { "id": "distribuicoes", "nome": "Variáveis aleatórias e distribuições", "foco": "Esperança e variância, e quando usar binomial, Poisson ou normal." },
+      { "id": "estimacao", "nome": "Amostragem, estimação e intervalos de confiança", "foco": "Tipos de amostra, erro-padrão e como ler o intervalo de confiança." },
+      { "id": "testes-hipoteses", "nome": "Testes de hipóteses", "foco": "O que o teste rejeita, o que o p-valor diz e os dois tipos de erro." },
+      { "id": "correlacao-regressao", "nome": "Correlação, regressão linear e ANOVA", "foco": "Ler coeficientes, R² e testes. Correlação não prova causa." },
+      { "id": "modelos-glm", "nome": "Regressão logística, GLM e dados em painel", "foco": "Ler a regressão logística em chances e escolher efeitos fixos ou aleatórios.", "reforco": ["estatistica-avancada"] },
+      { "id": "series-temporais", "nome": "Séries temporais e ARIMA", "foco": "Tendência, sazonalidade, estacionariedade e a leitura de um ARIMA.", "reforco": ["estatistica-avancada"] },
+      { "id": "sobrevivencia", "nome": "Análise de sobrevivência", "foco": "Tempo até o evento com censura: Kaplan-Meier e modelo de Cox.", "reforco": ["estatistica-avancada"] },
+      { "id": "inferencia-causal", "nome": "Inferência causal e experimentos", "foco": "Medir o efeito de uma ação contra o que teria ocorrido sem ela.", "reforco": ["estatistica-avancada"] },
+      { "id": "reamostragem-extremos", "nome": "Reamostragem e valores extremos", "foco": "Bootstrap quando falta fórmula, e o risco dos eventos raros.", "reforco": ["estatistica-avancada"] }
     ] },
     { "id": "programacao", "nome": "Programação", "topicos": [
-      { "id": "algoritmos", "nome": "Lógica, algoritmos e estruturas de dados" },
-      { "id": "python", "nome": "Python: linguagem" },
-      { "id": "python-dados", "nome": "Python para dados (NumPy, pandas, scikit-learn)" },
-      { "id": "r-tidyverse", "nome": "R e tidyverse", "reforco": ["r"] },
-      { "id": "r-modelagem", "nome": "R para modelagem (tidymodels, forecast, survival)", "reforco": ["r"] },
-      { "id": "git-testes-entrega", "nome": "Git, testes, CI/CD, Docker e Kubernetes" }
+      { "id": "algoritmos", "nome": "Lógica, algoritmos e estruturas de dados", "foco": "Complexidade e que estrutura de dados serve a cada caso." },
+      { "id": "python", "nome": "Python: linguagem", "foco": "Ler o código e dizer o resultado: listas, cópias, fatias e funções." },
+      { "id": "python-dados", "nome": "Python para dados (NumPy, pandas, scikit-learn)", "foco": "Ler código de NumPy, pandas e scikit-learn e prever o resultado." },
+      { "id": "r-tidyverse", "nome": "R e tidyverse", "foco": "Ler código com dplyr e saber o que o NA faz com a conta.", "reforco": ["r"] },
+      { "id": "r-modelagem", "nome": "R para modelagem (tidymodels, forecast, survival)", "foco": "Ler fórmulas e saídas de modelos em R e o fluxo do tidymodels.", "reforco": ["r"] },
+      { "id": "git-testes-entrega", "nome": "Git, testes, CI/CD, Docker e Kubernetes", "foco": "O que cada comando do Git faz, tipos de teste, CI/CD e contêineres." }
     ] },
     { "id": "banco-dados", "nome": "Bancos de dados e SQL", "topicos": [
-      { "id": "sql-consultas", "nome": "SQL: consultas, junções e agregação" },
-      { "id": "sql-avancado", "nome": "SQL: janelas, CTEs e subconsultas" },
-      { "id": "sql-ddl-dml", "nome": "SQL: criação, alteração e permissões" },
-      { "id": "modelagem-relacional", "nome": "Modelagem relacional e normalização" },
-      { "id": "transacoes-indices", "nome": "Transações, índices e planos de execução" },
-      { "id": "nosql", "nome": "Bancos NoSQL" },
-      { "id": "modelagem-dimensional", "nome": "Modelagem dimensional" }
+      { "id": "sql-consultas", "nome": "SQL: consultas, junções e agregação", "foco": "A ordem em que o banco executa a consulta, junções e agregação." },
+      { "id": "sql-avancado", "nome": "SQL: janelas, CTEs e subconsultas", "foco": "Função de janela, CTE e subconsulta: o que cada uma devolve." },
+      { "id": "sql-ddl-dml", "nome": "SQL: criação, alteração e permissões", "foco": "Criar, alterar e dar permissão. DELETE, TRUNCATE e DROP não são iguais." },
+      { "id": "modelagem-relacional", "nome": "Modelagem relacional e normalização", "foco": "Chaves, cardinalidade e formas normais." },
+      { "id": "transacoes-indices", "nome": "Transações, índices e planos de execução", "foco": "ACID, isolamento e bloqueios, e quando o índice ajuda." },
+      { "id": "nosql", "nome": "Bancos NoSQL", "foco": "Que tipo de banco serve a cada caso e o que o CAP obriga a escolher." },
+      { "id": "modelagem-dimensional", "nome": "Modelagem dimensional", "foco": "Fato, dimensão e grão, e a diferença entre estrela e floco de neve." }
     ] },
     { "id": "arquitetura-dados", "nome": "Arquitetura e engenharia de dados", "topicos": [
-      { "id": "dw-datamart", "nome": "Data warehouse, data mart, OLTP e OLAP" },
-      { "id": "lake-mesh", "nome": "Data lake, lakehouse e data mesh" },
-      { "id": "big-data", "nome": "Big Data, Hadoop e Spark" },
-      { "id": "integracao-etl", "nome": "ETL, ELT, CDC e orquestração (Airflow)" },
-      { "id": "streaming", "nome": "Mensageria e streaming (Kafka)" },
-      { "id": "nuvem", "nome": "Computação em nuvem" }
+      { "id": "dw-datamart", "nome": "Data warehouse, data mart, OLTP e OLAP", "foco": "Operar ou analisar: OLTP e OLAP, data warehouse e data mart." },
+      { "id": "lake-mesh", "nome": "Data lake, lakehouse e data mesh", "foco": "Lake, lakehouse e mesh: o que cada um guarda e quem cuida." },
+      { "id": "big-data", "nome": "Big Data, Hadoop e Spark", "foco": "Os Vs do Big Data e como o Hadoop e o Spark dividem o trabalho." },
+      { "id": "integracao-etl", "nome": "ETL, ELT, CDC e orquestração (Airflow)", "foco": "Transformar antes ou depois de carregar, CDC e tarefas no Airflow." },
+      { "id": "streaming", "nome": "Mensageria e streaming (Kafka)", "foco": "Fila ou tópico, partições e grupos de consumidores no Kafka." },
+      { "id": "nuvem", "nome": "Computação em nuvem", "foco": "IaaS, PaaS e SaaS, tipos de nuvem e quem cuida de cada parte." }
     ] },
     { "id": "bi-visualizacao", "nome": "BI e visualização", "topicos": [
-      { "id": "analise-exploratoria", "nome": "Análise exploratória e preparação de dados" },
-      { "id": "visualizacao", "nome": "Visualização de dados" },
-      { "id": "indicadores-paineis", "nome": "BI, indicadores e painéis" },
-      { "id": "power-bi", "nome": "Power BI e DAX" }
+      { "id": "analise-exploratoria", "nome": "Análise exploratória e preparação de dados", "foco": "Conhecer os dados antes de tratar: ausentes, repetidos e extremos." },
+      { "id": "visualizacao", "nome": "Visualização de dados", "foco": "Que gráfico responde a cada pergunta e o que distorce a leitura." },
+      { "id": "indicadores-paineis", "nome": "BI, indicadores e painéis", "foco": "Eficiência, eficácia e efetividade, e que painel serve a cada público." },
+      { "id": "power-bi", "nome": "Power BI e DAX", "foco": "Power Query, modelo e DAX: coluna calculada ou medida." }
     ] },
     { "id": "ia-ml", "nome": "Aprendizado de máquina e IA", "topicos": [
-      { "id": "fundamentos", "nome": "Tipos de aprendizado e preparação dos dados" },
-      { "id": "supervisionado", "nome": "Modelos supervisionados" },
-      { "id": "metricas-validacao", "nome": "Métricas, validação e sobreajuste" },
-      { "id": "nao-supervisionado", "nome": "Agrupamento, associação, PCA e mineração" },
-      { "id": "redes-neurais", "nome": "Redes neurais e aprendizado profundo" },
-      { "id": "pln-llm", "nome": "Linguagem natural, embeddings e LLMs" },
-      { "id": "rag-agentes", "nome": "RAG, prompts, agentes e segurança" },
-      { "id": "mlops-explicabilidade", "nome": "MLOps, drift e explicabilidade" }
+      { "id": "fundamentos", "nome": "Tipos de aprendizado e preparação dos dados", "foco": "Supervisionado ou não, e como preparar os dados sem vazamento." },
+      { "id": "supervisionado", "nome": "Modelos supervisionados", "foco": "A ideia de cada modelo e o cuidado que ele pede." },
+      { "id": "metricas-validacao", "nome": "Métricas, validação e sobreajuste", "foco": "Precisão, revocação e F1 na matriz de confusão, e sinais de sobreajuste." },
+      { "id": "nao-supervisionado", "nome": "Agrupamento, associação, PCA e mineração", "foco": "k-means, regras de associação e PCA: para que serve cada um." },
+      { "id": "redes-neurais", "nome": "Redes neurais e aprendizado profundo", "foco": "Camadas, ativação e treino, e que arquitetura serve a cada dado." },
+      { "id": "pln-llm", "nome": "Linguagem natural, embeddings e LLMs", "foco": "Do texto ao vetor: tokens, embeddings e como o LLM responde." },
+      { "id": "rag-agentes", "nome": "RAG, prompts, agentes e segurança", "foco": "Quando buscar fora do modelo, como instruir e como se proteger." },
+      { "id": "mlops-explicabilidade", "nome": "MLOps, drift e explicabilidade", "foco": "Levar o modelo à produção, notar o drift e explicar a decisão." }
     ] },
     { "id": "governanca", "nome": "Governança e segurança de dados", "topicos": [
-      { "id": "qualidade-metadados", "nome": "Qualidade de dados, metadados e linhagem" },
-      { "id": "dama-papeis", "nome": "Governança, DAMA-DMBOK e papéis" },
-      { "id": "seguranca-informacao", "nome": "Segurança da informação e controle de acesso" },
-      { "id": "ia-responsavel", "nome": "Ética e IA responsável" }
+      { "id": "qualidade-metadados", "nome": "Qualidade de dados, metadados e linhagem", "foco": "Dimensões da qualidade, metadados e linhagem do dado." },
+      { "id": "dama-papeis", "nome": "Governança, DAMA-DMBOK e papéis", "foco": "Quem decide e quem executa: governança, gestão e cada papel." },
+      { "id": "seguranca-informacao", "nome": "Segurança da informação e controle de acesso", "foco": "Confidencialidade, integridade, disponibilidade e controle de acesso." },
+      { "id": "ia-responsavel", "nome": "Ética e IA responsável", "foco": "De onde vem o viés, como medir a justiça e o papel da supervisão humana." }
     ] },
     { "id": "protecao-de-dados", "nome": "Proteção de dados e ambiente digital", "topicos": [
-      { "id": "lgpd-conceitos", "nome": "LGPD: âmbito, conceitos e princípios (arts. 1º a 6º)", "leitura": { "doc": "lgpd", "ancora": "art-1" } },
-      { "id": "lgpd-bases-legais", "nome": "LGPD: bases legais e consentimento (arts. 7º a 10)", "leitura": { "doc": "lgpd", "ancora": "art-7" } },
-      { "id": "lgpd-sensiveis-criancas", "nome": "LGPD: dados sensíveis, crianças e término (arts. 11 a 16)", "leitura": { "doc": "lgpd", "ancora": "art-11" } },
-      { "id": "lgpd-direitos", "nome": "LGPD: direitos do titular (arts. 17 a 22)", "leitura": { "doc": "lgpd", "ancora": "art-17" } },
-      { "id": "lgpd-poder-publico", "nome": "LGPD: poder público (arts. 23 a 32)", "leitura": { "doc": "lgpd", "ancora": "art-23" } },
-      { "id": "lgpd-transferencia", "nome": "LGPD: transferência internacional (arts. 33 a 36)", "leitura": { "doc": "lgpd", "ancora": "art-33" } },
-      { "id": "lgpd-agentes", "nome": "LGPD: agentes, encarregado e responsabilidade (arts. 37 a 45)", "leitura": { "doc": "lgpd", "ancora": "art-37" } },
-      { "id": "lgpd-seguranca-sancoes", "nome": "LGPD: segurança, boas práticas e sanções (arts. 46 a 54)", "leitura": { "doc": "lgpd", "ancora": "art-46" } },
-      { "id": "anpd", "nome": "ANPD: estrutura, competências e Regimento", "leitura": { "doc": "lgpd", "ancora": "art-55-a" }, "reforco": ["normas-anpd"] },
-      { "id": "eca-digital", "nome": "ECA Digital e Decreto 12.880/2026", "leitura": { "doc": "l15211", "ancora": "art-1" }, "reforco": ["normas-anpd"] },
-      { "id": "marco-civil", "nome": "Marco Civil da Internet e decretos de 2026", "leitura": { "doc": "l12965", "ancora": "art-1" }, "reforco": ["normas-anpd"] }
+      { "id": "lgpd-conceitos", "nome": "LGPD: âmbito, conceitos e princípios (arts. 1º a 6º)", "foco": "A quem a lei se aplica, tipos de dado e os princípios.", "leitura": { "doc": "lgpd", "ancora": "art-1" } },
+      { "id": "lgpd-bases-legais", "nome": "LGPD: bases legais e consentimento (arts. 7º a 10)", "foco": "Qual das dez bases cabe no caso. O consentimento é só uma delas.", "leitura": { "doc": "lgpd", "ancora": "art-7" } },
+      { "id": "lgpd-sensiveis-criancas", "nome": "LGPD: dados sensíveis, crianças e término (arts. 11 a 16)", "foco": "Quando tratar dado sensível ou de criança, e quando o tratamento acaba.", "leitura": { "doc": "lgpd", "ancora": "art-11" } },
+      { "id": "lgpd-direitos", "nome": "LGPD: direitos do titular (arts. 17 a 22)", "foco": "O que o titular pode pedir, a quem e em que prazo.", "leitura": { "doc": "lgpd", "ancora": "art-17" } },
+      { "id": "lgpd-poder-publico", "nome": "LGPD: poder público (arts. 23 a 32)", "foco": "Como o poder público trata e compartilha dados pessoais.", "leitura": { "doc": "lgpd", "ancora": "art-23" } },
+      { "id": "lgpd-transferencia", "nome": "LGPD: transferência internacional (arts. 33 a 36)", "foco": "Em que casos os dados pessoais podem ir para outro país.", "leitura": { "doc": "lgpd", "ancora": "art-33" } },
+      { "id": "lgpd-agentes", "nome": "LGPD: agentes, encarregado e responsabilidade (arts. 37 a 45)", "foco": "Controlador, operador e encarregado: quem decide e quem responde.", "leitura": { "doc": "lgpd", "ancora": "art-37" } },
+      { "id": "lgpd-seguranca-sancoes", "nome": "LGPD: segurança, boas práticas e sanções (arts. 46 a 54)", "foco": "Medidas de segurança, incidente e as sanções da lei.", "leitura": { "doc": "lgpd", "ancora": "art-46" } },
+      { "id": "anpd", "nome": "ANPD: estrutura, competências e Regimento", "foco": "Quem dirige a agência, como ela decide e o que cabe ao CNPD.", "leitura": { "doc": "lgpd", "ancora": "art-55-a" }, "reforco": ["normas-anpd"] },
+      { "id": "eca-digital", "nome": "ECA Digital e Decreto 12.880/2026", "foco": "Idade, contas de menores, retirada de conteúdo e quem aplica cada sanção.", "leitura": { "doc": "l15211", "ancora": "art-1" }, "reforco": ["normas-anpd"] },
+      { "id": "marco-civil", "nome": "Marco Civil da Internet e decretos de 2026", "foco": "Guarda de registros e responsabilidade por conteúdo de terceiros.", "leitura": { "doc": "l12965", "ancora": "art-1" }, "reforco": ["normas-anpd"] }
     ] },
     { "id": "etica-servidor", "nome": "Ética, Lei 8.112 e improbidade", "topicos": [
-      { "id": "lei-8112-regime", "nome": "Lei 8.112: provimento, vacância e direitos", "leitura": { "doc": "l8112", "ancora": "art-5" } },
-      { "id": "lei-8112-disciplina", "nome": "Lei 8.112: deveres, proibições, penalidades e PAD", "leitura": { "doc": "l8112", "ancora": "art-116" } },
-      { "id": "codigo-etica", "nome": "Código de Ética (Decreto 1.171/1994)", "leitura": { "doc": "d1171", "ancora": "anexo-i" } },
-      { "id": "conflito-interesses", "nome": "Conflito de interesses (Lei 12.813/2013)", "leitura": { "doc": "l12813", "ancora": "art-3" } },
-      { "id": "improbidade", "nome": "Improbidade administrativa (Lei 8.429/1992)", "leitura": { "doc": "l8429", "ancora": "art-1" } },
-      { "id": "anticorrupcao", "nome": "Lei Anticorrupção (Lei 12.846/2013)", "leitura": { "doc": "l12846", "ancora": "art-1" } }
+      { "id": "lei-8112-regime", "nome": "Lei 8.112: provimento, vacância e direitos", "foco": "Como se entra e se sai do cargo, vantagens, licenças e férias.", "leitura": { "doc": "l8112", "ancora": "art-5" } },
+      { "id": "lei-8112-disciplina", "nome": "Lei 8.112: deveres, proibições, penalidades e PAD", "foco": "Que falta leva a que penalidade, a prescrição e o processo disciplinar.", "leitura": { "doc": "l8112", "ancora": "art-116" } },
+      { "id": "codigo-etica", "nome": "Código de Ética (Decreto 1.171/1994)", "foco": "Deveres e vedações do servidor e o papel da Comissão de Ética.", "leitura": { "doc": "d1171", "ancora": "anexo-i" } },
+      { "id": "conflito-interesses", "nome": "Conflito de interesses (Lei 12.813/2013)", "foco": "O que é proibido no cargo e nos seis meses depois dele.", "leitura": { "doc": "l12813", "ancora": "art-3" } },
+      { "id": "improbidade", "nome": "Improbidade administrativa (Lei 8.429/1992)", "foco": "Os três tipos de ato, a exigência de dolo e as sanções.", "leitura": { "doc": "l8429", "ancora": "art-1" } },
+      { "id": "anticorrupcao", "nome": "Lei Anticorrupção (Lei 12.846/2013)", "foco": "Responsabilidade objetiva da empresa, multa e acordo de leniência.", "leitura": { "doc": "l12846", "ancora": "art-1" } }
     ] },
     { "id": "direito-administrativo", "nome": "Direito Administrativo", "topicos": [
-      { "id": "principios-organizacao", "nome": "Princípios e organização administrativa" },
-      { "id": "atos", "nome": "Atos administrativos" },
-      { "id": "poderes", "nome": "Poderes administrativos" },
-      { "id": "controle", "nome": "Controle da administração" },
-      { "id": "processo-9784", "nome": "Processo administrativo (Lei 9.784/1999)", "leitura": { "doc": "l9784", "ancora": "art-1" } },
-      { "id": "lai", "nome": "Lei de Acesso à Informação", "leitura": { "doc": "l12527", "ancora": "art-1" } }
+      { "id": "principios-organizacao", "nome": "Princípios e organização administrativa", "foco": "Princípios do art. 37 e o que separa autarquia, fundação e empresa pública." },
+      { "id": "atos", "nome": "Atos administrativos", "foco": "Elementos do ato, e quando anular, revogar ou convalidar." },
+      { "id": "poderes", "nome": "Poderes administrativos", "foco": "Poder hierárquico, disciplinar, regulamentar e de polícia." },
+      { "id": "controle", "nome": "Controle da administração", "foco": "Quem controla quem: interno, externo, judicial e social." },
+      { "id": "processo-9784", "nome": "Processo administrativo (Lei 9.784/1999)", "foco": "Direitos do interessado, impedimento, recurso e prazos.", "leitura": { "doc": "l9784", "ancora": "art-1" } },
+      { "id": "lai", "nome": "Lei de Acesso à Informação", "foco": "O que é público, prazo de resposta e graus de sigilo.", "leitura": { "doc": "l12527", "ancora": "art-1" } }
     ] },
     { "id": "regulacao", "nome": "Regulação", "topicos": [
-      { "id": "teorias", "nome": "Papel do Estado e teorias da regulação", "reforco": ["regulacao"] },
-      { "id": "agencias", "nome": "Agências reguladoras (Leis 13.848/2019 e 9.986/2000)", "leitura": { "doc": "l13848", "ancora": "art-1" }, "reforco": ["regulacao"] },
-      { "id": "impacto-regulatorio", "nome": "Impacto regulatório, agenda e estratégias", "leitura": { "doc": "d10411", "ancora": "art-1" }, "reforco": ["regulacao"] },
-      { "id": "lindb-liberdade", "nome": "LINDB e Lei da Liberdade Econômica", "leitura": { "doc": "lindb", "ancora": "art-20" }, "reforco": ["regulacao"] }
+      { "id": "teorias", "nome": "Papel do Estado e teorias da regulação", "foco": "Por que o Estado regula e o que cada teoria da regulação diz.", "reforco": ["regulacao"] },
+      { "id": "agencias", "nome": "Agências reguladoras (Leis 13.848/2019 e 9.986/2000)", "foco": "Autonomia, mandato dos dirigentes e prestação de contas.", "leitura": { "doc": "l13848", "ancora": "art-1" }, "reforco": ["regulacao"] },
+      { "id": "impacto-regulatorio", "nome": "Impacto regulatório, agenda e estratégias", "foco": "Quando fazer a análise de impacto regulatório e quando ela é dispensada.", "leitura": { "doc": "d10411", "ancora": "art-1" }, "reforco": ["regulacao"] },
+      { "id": "lindb-liberdade", "nome": "LINDB e Lei da Liberdade Econômica", "foco": "Decidir pesando as consequências, e os limites ao abuso regulatório.", "leitura": { "doc": "lindb", "ancora": "art-20" }, "reforco": ["regulacao"] }
     ] },
     { "id": "economia", "nome": "Economia", "topicos": [
-      { "id": "microeconomia", "nome": "Fundamentos de microeconomia", "reforco": ["economia"] },
-      { "id": "mercados-falhas", "nome": "Estruturas e falhas de mercado", "reforco": ["economia"] },
-      { "id": "setor-publico", "nome": "Economia do setor público", "reforco": ["economia"] }
+      { "id": "microeconomia", "nome": "Fundamentos de microeconomia", "foco": "Oferta, demanda, elasticidade e custo de oportunidade.", "reforco": ["economia"] },
+      { "id": "mercados-falhas", "nome": "Estruturas e falhas de mercado", "foco": "Da concorrência ao monopólio, e as falhas que justificam intervir.", "reforco": ["economia"] },
+      { "id": "setor-publico", "nome": "Economia do setor público", "foco": "Funções do governo, política fiscal e monetária e por que o gasto cresce.", "reforco": ["economia"] }
     ] },
     { "id": "gestao-decisao", "nome": "Decisão e gestão pública", "topicos": [
-      { "id": "decisao-analitica", "nome": "Decisão sob incerteza, otimização e simulação" },
-      { "id": "politicas-publicas", "nome": "Políticas públicas, indicadores e valor público" },
-      { "id": "projetos-processos", "nome": "Projetos, processos e planejamento" }
+      { "id": "decisao-analitica", "nome": "Decisão sob incerteza, otimização e simulação", "foco": "Escolher com método: valor esperado, otimização e simulação." },
+      { "id": "politicas-publicas", "nome": "Políticas públicas, indicadores e valor público", "foco": "O ciclo da política pública e como ler seus indicadores." },
+      { "id": "projetos-processos", "nome": "Projetos, processos e planejamento", "foco": "Projeto, processo, programa e portfólio, e os três níveis de planejamento." }
     ] }
   ]
 }
