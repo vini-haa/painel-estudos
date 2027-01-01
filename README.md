@@ -80,6 +80,7 @@ node --test testes/*.test.mjs        regras de nota, revisão, sorteio e do vali
 python -I acervo/ineditas/conferir.py  questões inéditas de SQL e de conta, por execução
 node testes/cobertura.mjs            em que blocos do cronograma faltam questões
 node testes/navegador/fluxos.mjs     uso real no Chrome (precisa de: npm i --no-save playwright-core)
+node testes/navegador/questao.mjs    citação em bloco, riscar alternativa, menu recolhido e largura da leitura (computador e celular)
 node testes/navegador/varredura.mjs  todas as questões, fichas e simulados em tela de celular
 node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na lei
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)

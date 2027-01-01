@@ -8,12 +8,14 @@ import { abrirLeitura } from '../leitura.js';
 
 const PALAVRA = { C: 'Certo', E: 'Errado' };
 const dizer = (q, r) => r === null || r === undefined ? 'em branco' : q.formato === 'CE' ? PALAVRA[r] : r;
-let v = null; // o que está na tela: { id, i, escolha, chute, desde, resumo, rascunho, relogio }
+let v = null; // o que está na tela: { id, i, escolha, chute, desde, resumo, rascunho, relogio, riscadas }
 
 export const titulo = 'Questões';
 const sessao = () => E.sessoes.get(v.id);
 const questao = () => Q.mapa.get(sessao().questoes[v.i]);
 const eSimulado = s => s.tipo === 'simulado' && !s.encerrada_em;
+/** Alternativas riscadas, por questão ({ id: 'AC' }). Ficam só neste aparelho (no simulado, dentro do rascunho) e não contam como resposta. */
+const riscadas = () => (v.rascunho || v).riscadas ||= {};
 /** Minutos do simulado: os do cronograma ou, no montado na hora, o tempo por questão de cada banca. */
 const limiteDe = s => C.cronograma?.simulados.find(x => x.id === s.bloco_id)?.minutos || Math.round(s.questoes.reduce((t, id) => t + (Q.mapa.get(id)?.formato === 'CE' ? 1.9 : 3.3), 0));
 
@@ -38,27 +40,41 @@ function desenhar(el = document.getElementById('tela')) {
   if (v.resumo) return resumo(el, s);
   const q = questao();
   if (!q) { el.innerHTML = vazio('Questão fora do banco', 'Ela foi retirada ou ainda não baixou neste aparelho.', h`<button type="button" class="bt" data-acao="seguir">Pular</button>`).s; return; }
-  const sim = eSimulado(s), resp = respostasDa(s), dada = sim ? null : resp[v.i], escolhida = sim ? v.rascunho.respostas[q.id] : v.escolha;
+  const sim = eSimulado(s), resp = respostasDa(s), dada = sim ? null : resp[v.i];
   const anterior = v.i > 0 && Q.mapa.get(s.questoes[v.i - 1]);
-  const apoio = q.apoio && Q.apoios.get(q.apoio);
+  const apoio = q.apoio && Q.apoios.get(q.apoio), antes = el.querySelector(`#questao[data-id="${q.id}"] .apoio`), aberto = antes ? antes.open : !(anterior && anterior.apoio === q.apoio);
   el.innerHTML = h`
     <div class="sessao-topo"><button type="button" class="icone" data-acao="fechar" aria-label="Sair" style="margin-left:-12px">${icone('fechar')}</button>
       <h1>${s.tipo === 'revisao' ? 'Revisão de erros' : s.tipo === 'simulado' ? 'Simulado' : nomeTopico(q.topico)}</h1>
       ${sim && h`<span class="relogio" id="relogio">${tempo(v.rascunho.limite * 60 - v.rascunho.gasto)}</span>`}<span class="n">${v.i + 1}/${s.questoes.length}</span></div>
     ${s.questoes.length <= 60 && h`<div class="trilho" aria-hidden="true">${s.questoes.map((id, i) => { const r = resp[i]; return h`<i class="${sim ? (v.rascunho.respostas[id] ? 'dada' : '') : r ? r.correta === null ? 'vago' : r.correta ? 'sim' : 'nao' : ''} ${i === v.i ? 'aqui' : ''}"></i>`; })}</div>`}
-    <article class="questao" id="questao">
+    <article class="questao" id="questao" data-id="${q.id}">
       <p class="mini linha" style="gap:8px">${selo(q.formato)}<span>${q.prova ? `${q.prova.orgao} ${q.prova.ano}, ${q.formato === 'CE' ? 'item' : 'questão'} ${q.prova.numero}` : 'Questão inédita'}${s.tipo !== 'bloco' ? ' · ' + nomeTopico(q.topico) : ''}</span></p>
-      ${apoio && h`<details class="apoio" ${!(anterior && anterior.apoio === q.apoio) && 'open'}><summary>Texto de apoio</summary><div>${formatar(apoio)}</div></details>`}
-      ${q.comando && h`<p class="comando">${formatar(q.comando)}</p>`}
-      <div>${formatar(q.enunciado)}</div>
+      ${apoio && h`<details class="apoio" ${aberto && 'open'}><summary>Texto de apoio</summary><div>${formatar(apoio)}</div></details>`}
+      ${q.comando && h`<div class="comando">${formatar(q.comando)}</div>`}
+      <div>${formatar(q.enunciado, { citar: true })}</div>
       ${q.alternativas && h`<div class="opcoes" role="group" aria-label="Alternativas">${q.alternativas.map((a, i) => {
         const L = 'ABCDE'[i], cls = dada ? (L === q.gabarito ? 'gabarito' : '') + (L === dada.resposta ? ' minha' : '') : '';
-        return h`<button type="button" class="opcao ${cls}" data-acao="escolher" data-letra="${L}" aria-pressed="${(dada ? dada.resposta : escolhida) === L}" ${dada && 'disabled'}><b>${L}</b><span>${formatar(a)}</span></button>`;
+        return h`<div class="alt"><button type="button" class="opcao ${cls}" data-acao="escolher" data-letra="${L}" aria-pressed="${dada?.resposta === L}" ${dada && 'disabled'}><b>${L}</b><span>${formatar(a)}</span></button>
+          ${!dada && h`<button type="button" class="risca" data-acao="riscar" data-letra="${L}" aria-label="Riscar a alternativa ${L}">${icone('fechar')}</button>`}</div>`;
       })}</div>`}
     </article>
     ${dada && retorno(q, dada, s)}
-    <div class="acoes">${dada ? depois(q, dada, s) : sim ? controlesSimulado(q, s, escolhida) : controles(q)}</div>`.s;
+    <div class="acoes">${dada && depois(q, dada, s)}</div>`.s;
+  if (!dada) pintar();
   formulas(el);
+}
+
+/** Mostra a escolha, as riscadas e os botões sem redesenhar a questão: o texto de apoio e a rolagem ficam como estavam. */
+function pintar() {
+  const s = sessao(), q = questao(), sim = eSimulado(s), escolhida = sim ? v.rascunho.respostas[q.id] : v.escolha, fora = riscadas()[q.id] || '';
+  for (const { children: [op, x] } of document.querySelectorAll('#questao .alt')) {
+    const L = op.dataset.letra, r = fora.includes(L);
+    op.parentElement.classList.toggle('fora', r); op.setAttribute('aria-pressed', L === escolhida);
+    x.setAttribute('aria-pressed', r); x.title = `${r ? 'Restaurar' : 'Riscar'} (Shift+${L})`;
+  }
+  if (sim) document.querySelectorAll('.trilho i')[v.i]?.classList.toggle('dada', !!escolhida);
+  document.querySelector('.acoes').innerHTML = (sim ? controlesSimulado(q, s, escolhida) : controles(q)).s;
 }
 
 function controles(q) {
@@ -164,10 +180,18 @@ function tique() {
 
 export const acoes = {
   escolher(b) {
-    const q = questao();
-    if (eSimulado(sessao())) { v.rascunho.respostas[q.id] = v.rascunho.respostas[q.id] === b.dataset.letra ? null : b.dataset.letra; guardarRascunho(v.id, v.rascunho); }
-    else v.escolha = b.dataset.letra;
-    const y = scrollY; desenhar(); scrollTo(0, y);
+    const q = questao(), L = b.dataset.letra, r = riscadas();
+    if (r[q.id]) r[q.id] = r[q.id].replace(L, '');   // escolher uma riscada restaura
+    if (v.rascunho) { v.rascunho.respostas[q.id] = v.rascunho.respostas[q.id] === L ? null : L; guardarRascunho(v.id, v.rascunho); }
+    else v.escolha = L;
+    pintar();
+  },
+  riscar(b) {
+    const q = questao(), L = b.dataset.letra, r = riscadas(), tem = r[q.id]?.includes(L);
+    r[q.id] = tem ? r[q.id].replace(L, '') : (r[q.id] || '') + L;
+    if (!tem && v.escolha === L) v.escolha = null;
+    if (v.rascunho) { if (!tem && v.rascunho.respostas[q.id] === L) v.rascunho.respostas[q.id] = null; guardarRascunho(v.id, v.rascunho); }
+    pintar();
   },
   marcar(b) { const q = questao(); v.rascunho.respostas[q.id] = b.dataset.letra || null; (v.rascunho.vistas ||= {})[q.id] = 1; guardarRascunho(v.id, v.rascunho); v.i < sessao().questoes.length - 1 ? ir(v.i + 1) : desenhar(); },
   responder: b => dar(b.dataset.letra),
@@ -208,6 +232,7 @@ export function tecla(ev) {
   if (!v || v.resumo) return;
   const s = sessao(), q = questao(); if (!q) return;
   const k = ev.key.toLowerCase(), dada = respostasDa(s)[v.i], sim = eSimulado(s);
+  if (k === 'enter' && ev.target.closest('.risca') && !(sim ? v.rascunho.respostas[q.id] : v.escolha)) return;   // sem nada escolhido, Enter em cima do × risca
   if (k === 'enter') { ev.preventDefault(); if (sim) return v.i < s.questoes.length - 1 ? ir(v.i + 1) : null; return dada ? seguir() : q.formato === 'AE' && v.escolha ? dar(v.escolha) : null; }
   if (k === 'l' && dada) return acoes.ler();
   if (sim && k === 'arrowleft' && v.i) return ir(v.i - 1);
@@ -215,5 +240,5 @@ export function tecla(ev) {
   if (dada) return;
   if (q.formato === 'CE') { const m = { c: 'C', e: 'E', b: '' }[k]; if (m !== undefined) { ev.preventDefault(); sim ? acoes.marcar({ dataset: { letra: m } }) : dar(m); } return; }
   const L = '12345'.includes(k) && k ? 'ABCDE'[+k - 1] : 'abcde'.includes(k) && k.length === 1 ? k.toUpperCase() : null;
-  if (L) { ev.preventDefault(); acoes.escolher({ dataset: { letra: L } }); }
+  if (L) { ev.preventDefault(); acoes[ev.shiftKey ? 'riscar' : 'escolher']({ dataset: { letra: L } }); }
 }

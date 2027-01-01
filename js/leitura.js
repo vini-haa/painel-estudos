@@ -29,6 +29,22 @@ export function irPara(raiz, ancora, topo = 12) {
   return true;
 }
 
+/** Computador: a borda esquerda do painel muda a largura (arrastar, ou setas com ela em foco); dois cliques voltam ao padrão. Fica guardada neste navegador. Os limites se repetem no CSS. */
+function ligarBorda(borda) {
+  const painel = borda.parentElement, estilo = document.documentElement.style, largura = () => Math.round(painel.getBoundingClientRect().width), maxima = () => Math.round(innerWidth * .55);
+  const dizer = () => { borda.setAttribute('aria-valuenow', largura()); borda.setAttribute('aria-valuemax', maxima()); };
+  const mudar = px => { estilo.setProperty('--larg-leitura', Math.round(Math.min(maxima(), Math.max(260, px))) + 'px'); dizer(); };
+  const guardar = () => localStorage.setItem('larg-leitura', largura());
+  let x0 = null, soma = 0, mexeu = false;   // soma = largura + posição do ponteiro ao pegar: a borda não pula no começo
+  borda.onmousedown = ev => ev.preventDefault();   // não seleciona texto nem tira o foco da leitura
+  borda.onpointerdown = ev => { if (ev.button) return; borda.setPointerCapture(ev.pointerId); x0 = ev.clientX; soma = largura() + x0; borda.classList.add('puxando'); };
+  borda.onpointermove = ev => { if (x0 === null) return; mexeu ||= Math.abs(ev.clientX - x0) > 2; if (mexeu) mudar(soma - ev.clientX); };
+  borda.onpointerup = borda.onpointercancel = () => { if (mexeu) guardar(); x0 = null; mexeu = false; borda.classList.remove('puxando'); };
+  borda.ondblclick = () => { estilo.removeProperty('--larg-leitura'); localStorage.removeItem('larg-leitura'); dizer(); };
+  borda.onkeydown = ev => { const passo = { ArrowLeft: 32, ArrowRight: -32 }[ev.key]; if (!passo) return; ev.preventDefault(); ev.stopPropagation(); mudar(largura() + passo); guardar(); };
+  dizer();
+}
+
 let aberto = null, volta = null;
 export async function abrirLeitura(id, ancora) {
   const el = document.getElementById('leitura');
@@ -38,8 +54,9 @@ export async function abrirLeitura(id, ancora) {
       const info = C.catalogo.documentos.find(d => d.id === id);
       el.innerHTML = h`<header><div><strong>${doc.sigla || doc.titulo}</strong><span>${info?.tipo === 'ficha' ? 'Ficha de leitura' : `${doc.titulo} · ${doc.sobre}`}</span></div>
         <a class="icone" href="#/ler/${id}/${ancora || ''}" data-acao="leitura-inteira" title="Abrir em página inteira" aria-label="Abrir em página inteira">${icone('seguir')}</a><button type="button" class="icone" data-acao="fecha-leitura" aria-label="Fechar leitura">${icone('fechar')}</button></header>
-        <div class="corpo" tabindex="0">${htmlDocumento(doc, ancora)}</div>`.s;
-      volta = document.activeElement; el.hidden = false; document.body.classList.add('lendo'); aberto = id;
+        <div class="corpo" tabindex="0">${htmlDocumento(doc, ancora)}</div>
+        <div class="borda" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Largura da leitura" aria-valuemin="260" title="Arraste para mudar a largura. Dois cliques voltam ao padrão."></div>`.s;
+      volta = document.activeElement; el.hidden = false; document.body.classList.add('lendo'); aberto = id; ligarBorda(el.querySelector('.borda'));
       const corpo = el.querySelector('.corpo'); await formulas(corpo);
       irPara(corpo, ancora); corpo.focus({ preventScroll: true });
     } else irPara(el.querySelector('.corpo'), ancora);

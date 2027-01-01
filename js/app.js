@@ -38,12 +38,19 @@ async function mostrar() {
   if (mudou) $('tela').focus({ preventScroll: true });
 }
 
+const menuCurto = () => document.documentElement.classList.contains('menu-curto');
 function navegacao() {
-  const dona = DONA[atual.nome] || atual.nome, vencidas = E.erros.size ? fila().hoje.length : 0;
-  const item = n => h`<a href="#/${n}" ${dona === n && h`aria-current="page"`}>${icone(n)}<span>${TELAS[n].titulo}</span>${n === 'erros' && vencidas > 0 && h`<span class="conta" aria-label="${vencidas} para revisar">${vencidas}</span>`}</a>`;
+  const dona = DONA[atual.nome] || atual.nome, vencidas = E.erros.size ? fila().hoje.length : 0, curto = menuCurto();
+  const item = n => h`<a href="#/${n}" title="${curto && TELAS[n].titulo}" ${dona === n && h`aria-current="page"`}>${icone(n)}<span>${TELAS[n].titulo}</span>${n === 'erros' && vencidas > 0 && h`<span class="conta" aria-label="${vencidas} para revisar">${vencidas}</span>`}</a>`;
   $('barra').innerHTML = PRINCIPAIS.map(item).join('');
-  $('lateral').innerHTML = h`<p class="marca">Painel de Estudos</p>${PRINCIPAIS.map(item)}<hr>${OUTRAS.map(item)}<footer>${estadoNuvem(true)}</footer>`.s;
+  $('lateral').innerHTML = h`<div class="marca"><span>Painel de Estudos</span><button type="button" class="icone" data-acao="menu" aria-expanded="${!curto}" aria-label="Menu" title="${curto ? 'Abrir' : 'Recolher'} o menu (M)">${icone('painel')}</button></div>${PRINCIPAIS.map(item)}<hr>${OUTRAS.map(item)}<footer>${estadoNuvem(true)}</footer>`.s;
   $('nuvem-topo').innerHTML = estadoNuvem(false).s;
+}
+/** Computador: recolhe o menu para só ícones, ou abre de novo. A escolha fica guardada neste navegador. */
+function recolherMenu() {
+  const comFoco = $('lateral').contains(document.activeElement);
+  localStorage.setItem('menu', document.documentElement.classList.toggle('menu-curto') ? 'curto' : 'largo'); navegacao();
+  if (comFoco) $('lateral').querySelector('button').focus();
 }
 function estadoNuvem(comTexto) {
   const n = E.nuvem, [ic, t] = !n.email ? ['aparelho', 'Só neste aparelho'] : n.estado === 'offline' ? ['nuvem', E.pendentes ? `Offline, ${E.pendentes} para enviar` : 'Offline'] : n.estado === 'erro' ? ['alerta', 'Falha no envio'] : n.estado === 'enviando' ? ['nuvem', 'Sincronizando…'] : E.pendentes ? ['nuvem', `${E.pendentes} para enviar`] : ['nuvem', 'Sincronizado'];
@@ -56,7 +63,7 @@ function abrirMenu() {
 
 // ---------- eventos: cada tela declara o que faz ----------
 const GERAIS = {
-  'fecha-menu': () => $('menu').close(), 'fecha-leitura': fecharLeitura, 'leitura-inteira': null,
+  menu: recolherMenu, 'fecha-menu': () => $('menu').close(), 'fecha-leitura': fecharLeitura, 'leitura-inteira': null,
   // com o painel de leitura aberto, a explicação troca o conteúdo dele; na página inteira, o link segue normal
   explicacao(b, ev) { if ($('leitura').hidden) return; ev.preventDefault(); const e = explicacaoDe(b.dataset.topico); return abrirLeitura(e.doc, e.ancora); },
 };
@@ -73,7 +80,8 @@ document.addEventListener('keydown', ev => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (ev.key === 'Escape' && fecharLeitura()) return ev.preventDefault();
   if (ev.target.closest('input:not([type=checkbox]), textarea, select, [contenteditable]') || $('menu').open) return;
-  if (ev.key === 'Enter' && ev.target.closest('a, summary, .fichas button, header button, [data-acao="ler"], [data-acao="ler-ref"], [data-acao="fechar"]')) return;
+  if (ev.key === 'Enter' && ev.target.closest('a, summary, .fichas button, header button, .lateral button, [data-acao="ler"], [data-acao="ler-ref"], [data-acao="fechar"]')) return;
+  if (ev.key.toLowerCase() === 'm' && !ev.repeat && matchMedia('(min-width: 900px)').matches) return recolherMenu();
   TELAS[atual.nome].tecla?.(ev);
 });
 $('abre-menu').innerHTML = icone('mais').s; $('abre-menu').onclick = abrirMenu;

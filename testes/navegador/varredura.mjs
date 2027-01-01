@@ -10,7 +10,7 @@ const r = await p.evaluate(async () => {
   const caixa = document.createElement('div'); caixa.style.cssText = 'position:absolute;left:0;top:0;width:328px;visibility:hidden'; caixa.className = 'questao'; document.body.append(caixa);
   const sai = { questoes: 0, formulas: 0, quebradas: [], sobras: [], largas: [], semApoio: [] };
   const ver = async (id, partes) => {
-    caixa.innerHTML = partes.filter(Boolean).map(x => '<div>' + (formatar(x).s ?? formatar(x)) + '</div>').join(''); await formulas(caixa);
+    caixa.innerHTML = partes.filter(Boolean).map((x, i) => '<div>' + formatar(x, { citar: !i }).s + '</div>').join(''); await formulas(caixa);
     sai.formulas += caixa.querySelectorAll('.katex').length;
     if (caixa.querySelector('.katex-error')) sai.quebradas.push(id);
     const so = caixa.cloneNode(true); so.querySelectorAll('.tex,.katex,pre,code').forEach(x => x.remove()); const txt = so.textContent;
@@ -22,7 +22,7 @@ const r = await p.evaluate(async () => {
   return sai;
 });
 console.log(`${r.questoes} questões, ${r.formulas} fórmulas`);
-t('nenhuma fórmula quebrada', !r.quebradas.length, r.quebradas); t('nenhuma sobra de marcação', !r.sobras.length, r.sobras); t('nada estoura em 360 px', !r.largas.length, r.largas);
+t('as fórmulas foram desenhadas', r.formulas > 500, r.formulas); t('nenhuma fórmula quebrada', !r.quebradas.length, r.quebradas); t('nenhuma sobra de marcação', !r.sobras.length, r.sobras); t('nada estoura em 360 px', !r.largas.length, r.largas);
 
 const apoios = await p.evaluate(async () => {
   const { Q } = await import('./js/dados/conteudo.js'), { formatar, formulas } = await import('./js/texto.js'); const ruins = [], vistos = new Set(); const caixa = document.createElement('div'); document.body.append(caixa);

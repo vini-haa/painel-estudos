@@ -18,7 +18,7 @@ const TRACOS = {
   desempenho: '<path d="M4 20V4M4 20h16.5"/><path d="M8.5 16v-4M13 16V7.5M17.5 16v-6"/>',
   cronograma: '<path d="M4 6.5h9M4 12h13M4 17.5h7"/><circle cx="17.5" cy="6.5" r="1.8"/><circle cx="15.5" cy="17.5" r="1.8"/>',
   ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
-  mais: '<path d="M4 7h16M4 12h16M4 17h16"/>', fechar: '<path d="m6 6 12 12M18 6 6 18"/>', voltar: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>', seguir: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+  mais: '<path d="M4 7h16M4 12h16M4 17h16"/>', painel: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>', fechar: '<path d="m6 6 12 12M18 6 6 18"/>', voltar: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>', seguir: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
   certo: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', branco: '<circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/>', pausa: '<path d="M8.5 5.5v13M15.5 5.5v13"/>', tocar: '<path d="M7.5 5v14l11-7z"/>',
   nuvem: '<path d="M7 18.5h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6 9.8a4.4 4.4 0 0 0 1 8.7z"/>', aparelho: '<rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M10.8 18h2.4"/>',
   conversa: '<path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L7 20v-3.5H6a2 2 0 0 1-2-2z"/><path d="M8.5 9.2h7M8.5 12.2h4.5"/>',

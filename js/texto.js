@@ -1,5 +1,6 @@
 // Texto das questões e fichas: um Markdown pequeno, com código, tabela e fórmula (KaTeX só quando precisa).
 import { esc, bruto } from './ui.js';
+import { separarCitacoes } from './regras/citacao.js';
 
 const RESERVADAS = {
   sql: /\b(select|from|where|group|by|having|order|join|inner|left|right|full|outer|on|as|and|or|not|in|exists|between|like|is|null|union|all|distinct|insert|into|values|update|set|delete|create|table|view|index|alter|drop|primary|key|foreign|references|constraint|unique|check|default|with|over|partition|rows|range|case|when|then|else|end|limit|asc|desc|grant|revoke|to|begin|commit|rollback|count|sum|avg|min|max|rank|row_number|dense_rank|coalesce)\b/gi,
@@ -44,26 +45,32 @@ function corrido(ls) {
   return partes.map(g => item(g[0]) ? `<ul>${g.map(l => `<li>${linha(l.replace(/^\s*[-•] /, ''))}</li>`).join('')}</ul>` : `<p>${g.map(linha).join('<br>')}</p>`).join('');
 }
 
-export function formatar(txt) {
-  if (!txt) return bruto('');
-  const saida = [];
-  for (const [i, parte] of txt.replace(/\r/g, '').split(/```/).entries()) {
-    if (i % 2) { const m = parte.match(/^([a-zA-Z]*)[ \t]*\n?([\s\S]*)$/); saida.push(codigo(m[2], m[1].toLowerCase())); continue; }
-    for (const p of parte.split(/\n{2,}/)) {
-      const ls = p.split('\n').filter(l => l.trim());
-      if (!ls.length) continue;
-      const it = ls.findIndex((l, k) => /^\s*\|/.test(l) && /^\s*\|?\s*:?-{2,}/.test(ls[k + 1] || ''));
-      if (it >= 0) {
-        let f = it; while (f < ls.length && /^\s*\|/.test(ls[f])) f++;
-        if (it) saida.push(corrido(ls.slice(0, it)));
-        saida.push(tabela(ls.slice(it, f)));
-        if (f < ls.length) saida.push(corrido(ls.slice(f)));
-      } else if (ls.every(l => /^\?> /.test(l))) saida.push(ls.map(l => { const [p, r = ''] = l.slice(3).split(' :: '); return `<details class="pergunta"><summary>${linha(p)}</summary><p>${linha(r)}</p></details>`; }).join(''));
-      else if (/^#{2,4} /.test(ls[0])) saida.push(`<h4>${linha(ls[0].replace(/^#+ /, ''))}</h4>`, corrido(ls.slice(1)));
-      else saida.push(corrido(ls));
-    }
+function paragrafo(p) {
+  const ls = p.split('\n').filter(l => l.trim()), it = ls.findIndex((l, k) => /^\s*\|/.test(l) && /^\s*\|?\s*:?-{2,}/.test(ls[k + 1] || ''));
+  if (it >= 0) {
+    let f = it; while (f < ls.length && /^\s*\|/.test(ls[f])) f++;
+    return corrido(ls.slice(0, it)) + tabela(ls.slice(it, f)) + corrido(ls.slice(f));
   }
-  return bruto(saida.join(''));
+  if (ls.every(l => /^\?> /.test(l))) return ls.map(l => { const [p, r = ''] = l.slice(3).split(' :: '); return `<details class="pergunta"><summary>${linha(p)}</summary><p>${linha(r)}</p></details>`; }).join('');
+  if (/^#{2,4} /.test(ls[0])) return `<h4>${linha(ls[0].replace(/^#+ /, ''))}</h4>` + corrido(ls.slice(1));
+  return corrido(ls);
+}
+
+/** Com citar (enunciado de questão), a citação, o poema ou o texto-base vai para um bloco separado da pergunta. */
+export function formatar(txt, { citar = false } = {}) {
+  if (!txt) return bruto('');
+  const ps = [], codigos = {};   // parágrafos na ordem; no lugar de cada código fica '¤'
+  for (const [i, parte] of txt.replace(/\r/g, '').split(/```/).entries()) {
+    if (i % 2) { const m = parte.match(/^([a-zA-Z]*)[ \t]*\n?([\s\S]*)$/); codigos[ps.push('¤') - 1] = codigo(m[2], m[1].toLowerCase()); }
+    else ps.push(...parte.split(/\n{2,}/).filter(p => p.trim()));
+  }
+  let s = '', dentro = false;
+  for (const { t, de, citado, fonte } of citar ? separarCitacoes(ps) : ps.map((t, de) => ({ t, de, citado: /^> /.test(t) }))) {
+    if (!!citado !== dentro) { s += citado ? '<blockquote class="citacao">' : '</blockquote>'; dentro = !dentro; }
+    const x = codigos[de] ?? paragrafo(citado ? t.replace(/^> ?/gm, '') : t);
+    s += fonte ? x.replace('<p>', '<p class="fonte">') : x;
+  }
+  return bruto(s + (dentro ? '</blockquote>' : ''));
 }
 /** Texto corrido, sem marcação, para resumos em lista. */
 export const resumo = (txt, n = 160) => { const s = (txt || '').replace(/```[\s\S]*?```/g, ' [código] ').replace(/[*_`$|]/g, '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n).replace(/\s\S*$/, '') + '…' : s; };
