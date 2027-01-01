@@ -7,7 +7,7 @@ Primeiro **entenda**, depois trate: tipos, faixas, distribuição, ausentes, rep
 - **MCAR**: ao acaso total; excluir não vicia. **MAR**: depende de outra variável observada; dá para imputar com ela. **MNAR**: depende do próprio valor que falta (renda alta que não responde); é o caso difícil.
 - Média ou mediana é simples, mas **reduz a variância**. Em série no tempo, use o **último valor observado** ou interpolação. **Imputação múltipla** e **EM** preservam a incerteza.
 
-**Extremos**: detecte por $1{,}5\times AIQ$ ou $|z|>3$. Extremo **não é sinônimo de erro**: investigue antes de tirar.
+**Extremos**: detecte abaixo de $Q_1-1{,}5\,AIQ$, acima de $Q_3+1{,}5\,AIQ$ ou por $|z|>3$. Extremo **não é sinônimo de erro**: investigue antes de tirar.
 
 **Escalas**
 - **Normalização min-max**: $\frac{x-\min}{\max-\min}$, entre 0 e 1; sensível a extremos.
@@ -64,7 +64,7 @@ Total SP = CALCULATE([Total], Lojas[UF] = "SP")
 % do Total = DIVIDE([Total], CALCULATE([Total], ALL(Lojas)))
 Ano anterior = CALCULATE([Total], SAMEPERIODLASTYEAR(Calendario[Data]))
 ```
-- **`CALCULATE`** muda o contexto de filtro: é a função mais cobrada. **`ALL`** remove filtros. **`DIVIDE`** evita erro na divisão por zero.
+- **`CALCULATE`** muda o contexto de filtro: é a função mais cobrada. **`ALL`** remove filtros (até de *slicers*); **`ALLSELECTED`** respeita os filtros externos. **`DIVIDE`** evita erro na divisão por zero.
 - **`SUMX`** percorre linha a linha e soma a expressão; `SUM` soma a coluna. **`RELATED`** busca do lado 1.
 - **Relações**: 1 para muitos, filtro da dimensão para o fato; só **uma ativa** entre duas tabelas (`USERELATIONSHIP` usa a inativa).
 - Modele em **estrela** e tenha **tabela de datas** marcada. **RLS** limita as linhas por usuário.

@@ -1,7 +1,7 @@
 # Raciocínio lógico
 
 ## proposicoes | Proposições, equivalências e quantificadores
-Proposição é frase declarativa com valor V ou F. Pergunta, ordem e exclamação não são.
+Proposição é frase declarativa com valor V ou F. Pergunta, ordem e exclamação não são, nem frase aberta ("$x+2=5$", "Ele é fiscal").
 
 | | Só é… | Negação |
 |---|---|---|
@@ -58,8 +58,8 @@ Sem reposição, o total diminui a cada retirada.
 
 ## geometria-graficos | Geometria, plano cartesiano, gráficos e tabelas
 - **Áreas**: triângulo $\frac{bh}{2}$; trapézio $\frac{(B+b)h}{2}$; círculo $\pi r^2$; equilátero $\frac{l^2\sqrt3}{4}$. **Circunferência**: $2\pi r$.
-- **Pitágoras**: $a^2=b^2+c^2$. Ternas: 3-4-5, 5-12-13, 8-15-17.
-- **Ângulos internos** de um polígono: $(n-2)\cdot 180°$.
+- **Pitágoras** (só em triângulo retângulo; $a$ = hipotenusa): $a^2=b^2+c^2$. Ternas: 3-4-5, 5-12-13, 8-15-17.
+- **Soma dos ângulos internos** de um polígono de $n$ lados: $(n-2)\cdot 180°$; no regular, cada ângulo = essa soma $\div n$.
 - **Semelhança**: se os lados aumentam $k$ vezes, a área aumenta $k^2$ e o volume, $k^3$.
 - **Distância entre pontos**: $\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$. **Inclinação** da reta: $\frac{y_2-y_1}{x_2-x_1}$. **Ponto médio**: média das coordenadas.
 

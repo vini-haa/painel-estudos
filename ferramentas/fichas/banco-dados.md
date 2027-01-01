@@ -48,10 +48,10 @@ FROM funcionario;
 | **DCL** (permissão) | `GRANT`, `REVOKE` |
 | **TCL** (transação) | `COMMIT`, `ROLLBACK`, `SAVEPOINT` |
 
-- `DELETE` apaga linhas, aceita `WHERE` e dispara gatilho; `TRUNCATE` esvazia a tabela de uma vez; `DROP` remove a tabela.
+- `DELETE` apaga linhas, aceita `WHERE` e dispara gatilho; `TRUNCATE` (DDL) esvazia a tabela de uma vez, sem `WHERE`, mantendo a estrutura; `DROP` remove a tabela.
 - `UPDATE` ou `DELETE` **sem `WHERE`** atinge tudo. `UPDATE` com subconsulta que não acha linha grava **`NULL`**.
 
-**Restrições**: `PRIMARY KEY` (única e não nula, uma por tabela), `UNIQUE` (pode haver várias), `FOREIGN KEY`, `CHECK`, `NOT NULL`, `DEFAULT`.
+**Restrições**: `PRIMARY KEY` (única e não nula, uma por tabela), `UNIQUE` (pode haver várias e aceita `NULL`), `FOREIGN KEY`, `CHECK`, `NOT NULL`, `DEFAULT`.
 **Chave estrangeira**: `ON DELETE CASCADE` apaga os filhos; `SET NULL` anula; `RESTRICT`/`NO ACTION` impede.
 
 **View** guarda a **consulta**, não os dados; **view materializada** guarda o resultado e precisa ser atualizada. **Procedimento** executa ações; **função** devolve valor; **gatilho** (*trigger*) dispara com o evento.
@@ -66,12 +66,12 @@ FROM funcionario;
 - **1:1**: a chave vai para um dos lados, de preferência o de participação total.
 - **Atributo multivalorado** vira tabela. **Entidade fraca** depende da forte: a chave dela inclui a da forte.
 
-**Chaves**: superchave (identifica), **candidata** (superchave mínima), primária (a escolhida), estrangeira (aponta para outra tabela, pode ser nula e repetir), substituta (*surrogate*, artificial).
+**Chaves**: superchave (identifica), **candidata** (superchave mínima), primária (a escolhida), estrangeira (aponta para a chave de outra tabela ou da própria, pode ser nula e repetir), substituta (*surrogate*, artificial).
 **Integridade**: de entidade (chave primária não nula); **referencial** (o valor da estrangeira existe na outra tabela ou é nulo).
 
 **Normalização**: cada forma exige a anterior
 - **1FN**: valores atômicos, sem grupos repetidos.
-- **2FN**: nenhum atributo depende de **parte** da chave. Só pode falhar com chave composta.
+- **2FN**: nenhum atributo **não chave** depende de **parte** da chave. Só pode falhar com chave composta.
 - **3FN**: nenhum atributo não chave depende de **outro não chave** (sem dependência transitiva).
 - **FNBC**: todo determinante é chave candidata. **4FN**: sem dependência multivalorada.
 
@@ -88,7 +88,7 @@ Normalizar evita redundância e anomalias de inserção, alteração e exclusão
 | Serializable | não | não | não |
 
 **Leitura suja**: ver dado não confirmado. **Não repetível**: a mesma linha muda entre duas leituras. **Fantasma**: aparecem linhas novas.
-**Bloqueios**: compartilhado (leitura) convive com compartilhado; exclusivo (escrita) não convive com nada. **Deadlock**: uma espera a outra; o banco cancela uma. **Bloqueio em duas fases**: adquire tudo antes de liberar. **MVCC**: guarda versões, e leitura não trava escrita. **WAL/log**: grava o log antes do dado, para recuperar.
+**Bloqueios**: compartilhado (leitura) convive com compartilhado; exclusivo (escrita) não convive com nada. **Deadlock**: uma espera a outra; o banco cancela uma. **Bloqueio em duas fases**: adquire tudo antes de liberar; garante seriabilidade, mas não evita *deadlock*. **MVCC**: guarda versões, e leitura não trava escrita. **WAL/log**: grava o log antes do dado, para recuperar.
 
 **Índices** aceleram leitura e **atrasam escrita**; ocupam espaço.
 - **B-tree**: igualdade, faixa e ordenação. **Hash**: só igualdade. **Bitmap**: poucos valores distintos, comum em DW.

@@ -34,7 +34,7 @@ A resposta está no texto. Pergunte primeiro o que o comando quer: **compreensã
 A classe depende do papel na frase: "o **jovem** falou" (substantivo), "homem **jovem**" (adjetivo).
 
 - **Advérbio não varia**: "estavam **meio** cansadas". "**Bastante**" varia quando equivale a *muitos*: "bastantes provas".
-- **Que**: relativo (= o qual) ou conjunção integrante (a oração equivale a *isso*). **Se**: condição, integrante ("não sei **se** vem"), apassivador ("vendem-**se** casas"), indeterminador ("precisa-**se** de técnicos").
+- **Que**: relativo (= o qual) ou conjunção integrante (a oração equivale a *isso*). **Se**: condição, integrante ("não sei **se** vem"), apassivador ("vendem-**se** casas"), indeterminador ("precisa-**se** de técnicos"). Teste: se passa para a passiva ("casas são vendidas"), é apassivador; com preposição, é indeterminador e o verbo fica no singular.
 
 **Tempos do indicativo**: pretérito perfeito (acabou), imperfeito (durava ou se repetia), mais-que-perfeito (antes de outro passado: *fizera = tinha feito*), futuro do pretérito (hipótese ou cortesia: *faria*).
 **Subjuntivo** marca dúvida, desejo ou condição: *se eu fizesse*, *quando eu fizer*.
@@ -47,7 +47,7 @@ Comece pelo verbo. Quem pratica ou é o assunto é o **sujeito**, que nunca come
 
 - **Objeto direto** não pede preposição; **indireto** pede. Troque por *o/a* (direto) ou *lhe* (indireto, pessoa).
 - **Adjunto adnominal** caracteriza substantivo concreto ou é o agente ("a crítica **do autor**"). **Complemento nominal** é o alvo de nome abstrato, adjetivo ou advérbio ("a crítica **ao autor**").
-- **Aposto** explica; **vocativo** chama. Os dois vêm entre vírgulas.
+- **Aposto** explica; **vocativo** chama. Aposto explicativo e vocativo vêm entre vírgulas; o especificativo (*o rio Amazonas*) não.
 
 **Orações subordinadas**
 - **Substantivas**: trocam por *isso*. "Espero **que venha**" (objetiva direta); "é preciso **que venha**" (subjetiva).
@@ -95,13 +95,13 @@ Com relativo, a preposição vem antes: "o filme **a que** assisti", "a lei **de
 **Crase** = preposição *a* + artigo *a*. Teste: troque a palavra feminina por uma masculina. Se virar *ao*, há crase: "vou **à** escola" (vou ao colégio).
 
 - **Não há** antes de masculino, verbo, pronome pessoal, *ela, esta, essa, quem, cuja*, nem entre palavras repetidas (*cara a cara*).
-- **Há** em locuções femininas (*às vezes, à medida que, à noite, às pressas*), em horas (*às 8h*) e com *àquele, àquela*.
+- **Há** em locuções femininas (*às vezes, à medida que, à noite, às pressas*), em horas (*às 8h*), salvo depois de outra preposição (*desde as 8h*, *após as 8h*), e com *àquele, àquela* se o termo anterior pede *a*.
 - **É facultativa** antes de possessivo no singular ("a/à minha irmã"), de nome próprio feminino e depois de *até*.
 - *A* no singular antes de plural não leva crase: "a pessoas". Com plural: "**às** pessoas".
 
 **Colocação do pronome átono**
 - **Próclise** (antes) quando há palavra que atrai: negação, advérbio sem vírgula, pronome relativo, indefinido ou interrogativo, conjunção subordinativa (*que, se, quando*), *em* + gerúndio.
-- **Ênclise** (depois) no começo da frase: "**Informaram-me**". Não se começa frase com pronome átono.
+- **Ênclise** (depois) no começo da frase: "**Informaram-me**". Não se começa frase com pronome átono. Com sujeito expresso e sem palavra que atrai, próclise e ênclise valem.
 - **Mesóclise** só com futuro do presente ou do pretérito, sem palavra que atrai: "**Dar-se-á**". Ênclise com futuro ou com particípio é erro.
 
 ## reescrita | Reescrita e sentido das palavras
@@ -116,7 +116,7 @@ O item faz duas perguntas ao mesmo tempo: **continua correto?** e **mantém o se
 
 **Sinônimo depende do contexto.** *Ratificar* confirma, *retificar* corrige. *Eminente* é ilustre, *iminente* está para acontecer. *Descriminar* tira o crime, *discriminar* distingue. *Infligir* aplica pena, *infringir* desrespeita. *Mandato* é o período, *mandado* é a ordem.
 
-**Nominalização** (FGV gosta): trocar verbo por substantivo mudando a preposição junto: "obedecer à lei", "obediência **à** lei".
+**Nominalização** (FGV gosta): trocar verbo por substantivo mudando a preposição junto: "analisar o dado", "análise **do** dado".
 
 ## redacao-oficial | Redação oficial
 Base: **Manual de Redação da Presidência da República**, 3ª edição (2018).

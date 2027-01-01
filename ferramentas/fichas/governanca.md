@@ -58,12 +58,12 @@ Pegadinha: um CPF no formato certo é **válido**, mas pode não ser **exato**.
 - **Assinatura digital**: assina com a **privada** do autor; confere com a pública. Dá autenticidade, integridade e não repúdio, **não** sigilo.
 - **Hash** (SHA-256): resumo de tamanho fixo, **sem volta**. MD5 e SHA-1 estão quebrados. Senha se guarda com hash lento e *salt*.
 
-**Privacidade técnica**: **anonimizar** é tirar a ligação com a pessoa sem volta razoável; **pseudonimizar** troca o identificador e guarda a chave à parte (**continua** dado pessoal); **mascarar** esconde parte; **tokenizar** troca por um código sem valor fora do cofre. **Privacidade desde a concepção e por padrão**: a opção mais protetiva já vem ligada.
+**Privacidade técnica**: **anonimizar** é tirar a ligação com a pessoa sem volta razoável; **pseudonimizar** troca o identificador e guarda a chave à parte (**continua** dado pessoal); **mascarar** esconde parte; **tokenizar** troca por um código sem valor fora do cofre. **Privacidade desde a concepção** (*by design*): proteção prevista já no projeto. **Por padrão** (*by default*): a opção mais protetiva já vem ligada.
 
-**Ameaças**: *phishing* (engana), *ransomware* (sequestra dados), *worm* (se espalha sozinho), *trojan* (disfarça), DDoS (derruba), *SQL injection* (evita-se com parâmetros), XSS.
+**Ameaças**: *phishing* (engana), *ransomware* (sequestra dados), *worm* (se espalha sozinho), *trojan* (disfarça), DDoS (derruba), *SQL injection* (comando malicioso em campo de entrada; evita-se com parâmetros), XSS (*script* malicioso em página web).
 **Risco** = ameaça que explora **vulnerabilidade** e causa impacto. Trate: mitigar, transferir, aceitar ou evitar.
 **ISO 27001**: requisitos do sistema de gestão, **certificável**. **ISO 27002**: guia dos controles, em quatro temas desde 2022: organizacionais, de pessoas, físicos e tecnológicos.
-**Backup**: completo; incremental (desde o último de qualquer tipo); diferencial (desde o último **completo**). Regra 3-2-1.
+**Backup**: completo; incremental (desde o último de qualquer tipo); diferencial (desde o último **completo**). Regra 3-2-1: 3 cópias, 2 mídias, 1 fora do local.
 
 ## ia-responsavel | Ética e IA responsável
 **Princípios**: justiça e não discriminação, transparência, **explicabilidade**, robustez, segurança, privacidade, **supervisão humana** e prestação de contas.

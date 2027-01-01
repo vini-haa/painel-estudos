@@ -47,14 +47,14 @@
 **Valor público** (Moore): **valor** para a sociedade, **legitimidade e apoio**, **capacidade** de operar. Os três precisam se sustentar.
 **Governança pública** (Decreto 9.203/2017): mecanismos de **liderança, estratégia e controle**. Princípios: capacidade de resposta, integridade, confiabilidade, melhoria regulatória, prestação de contas e responsabilidade, transparência.
 **Governo digital** (Lei 14.129/2021): serviço digital e simples, dados reaproveitados entre órgãos, **não pedir** ao cidadão o que o governo já tem.
-**Planejamento e orçamento**: **PPA** (4 anos), **LDO** (metas e prioridades do ano), **LOA** (orçamento do ano).
+**Planejamento e orçamento**: **PPA** (4 anos), **LDO** (metas e prioridades que orientam a LOA do ano seguinte), **LOA** (orçamento do ano).
 **Gestão de riscos**: identificar, analisar (probabilidade e impacto), tratar, monitorar. **Três linhas**: quem executa, quem orienta e supervisiona, auditoria interna.
 
 ## projetos-processos | Projetos, processos e planejamento
 **Projeto** é temporário e entrega algo único. **Processo** é contínuo e repetitivo. **Programa** reúne projetos ligados; **portfólio** reúne tudo o que a organização decide fazer pela estratégia.
 
 **PMBOK**: grupos de processos: iniciação, planejamento, execução, monitoramento e controle, encerramento. **Termo de abertura** autoriza; **EAP** (WBS) divide o **escopo** em entregas; **caminho crítico** é a sequência mais longa: atraso nele atrasa tudo, folga zero. Restrições: escopo, prazo, custo, qualidade. A 7ª edição passou a **princípios** e domínios de desempenho.
-**Valor agregado**: variação de custo é $VA-CR$ e de prazo é $VA-VP$; negativo é custo acima ou atraso. $IDC=\frac{VA}{CR}$ e $IDP=\frac{VA}{VP}$: abaixo de 1 é ruim.
+**Valor agregado** (VA; CR = custo real; VP = valor planejado): variação de custo é $VA-CR$ e de prazo é $VA-VP$; negativo é custo acima ou atraso. $IDC=\frac{VA}{CR}$ e $IDP=\frac{VA}{VP}$: abaixo de 1 é ruim.
 
 **Ágil**: **Scrum** tem papéis (*Product Owner*, *Scrum Master*, *Developers*), eventos (*sprint* de até 1 mês, planejamento, diária de 15 min, revisão, retrospectiva) e artefatos (*backlog* do produto, da *sprint*, incremento). O PO ordena o *backlog*. **Kanban**: quadro, fluxo puxado e **limite de trabalho em andamento**; não exige *sprint*.
 

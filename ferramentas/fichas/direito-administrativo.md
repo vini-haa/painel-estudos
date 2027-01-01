@@ -15,7 +15,7 @@
 | **Autarquia** | direito público | **lei** cria |
 | Fundação pública | público ou privado | lei cria ou autoriza |
 | **Empresa pública** | privado, capital 100% público | lei **autoriza** |
-| **Soc. de economia mista** | privado, S.A., maioria pública | lei **autoriza** |
+| **Soc. de economia mista** | privado, S.A., maioria das ações com voto em mãos públicas | lei **autoriza** |
 
 **Agência reguladora**: autarquia de regime especial. Controle do ministério é **finalístico** (supervisão), não hierárquico.
 **Responsabilidade civil do Estado** (art. 37, § 6º): objetiva, por risco administrativo; o agente responde em regresso, com dolo ou culpa.
@@ -23,7 +23,7 @@
 ## atos | Atos administrativos
 **Elementos**: competência, finalidade, forma, motivo e objeto. Vinculados sempre: competência, finalidade e forma. Pode haver discricionariedade em **motivo e objeto** (é o **mérito**).
 
-**Atributos**: **presunção de legitimidade** (relativa; o ônus da prova é de quem contesta), **imperatividade** (impõe), **autoexecutoriedade** (executa sem juiz, quando a lei prevê ou há urgência), **tipicidade**. A cobrança de multa **não** é autoexecutória.
+**Atributos**: **presunção de legitimidade** (relativa; o ônus da prova é de quem contesta), **imperatividade** (impõe), **autoexecutoriedade** (executa sem juiz, quando a lei prevê ou há urgência), **tipicidade** (o ato segue figura prevista em lei). Nem todo ato tem imperatividade ou autoexecutoriedade. A cobrança de multa **não** é autoexecutória.
 
 | | Anulação | Revogação |
 |---|---|---|
@@ -39,9 +39,9 @@
 
 ## poderes | Poderes administrativos
 - **Vinculado** e **discricionário**: margem nenhuma ou alguma, sempre dentro da lei.
-- **Hierárquico**: dar ordens, fiscalizar, rever, **delegar e avocar**. Só dentro da mesma pessoa jurídica.
+- **Hierárquico**: dar ordens, fiscalizar, rever, **delegar e avocar** (chamar para si competência de subordinado). Delegar pode ocorrer sem hierarquia (Lei 9.784, art. 12); avocar, não (art. 15). Só dentro da mesma pessoa jurídica.
 - **Disciplinar**: punir servidores e particulares com **vínculo** (contratado, aluno). Sem vínculo, é polícia.
-- **Regulamentar**: detalhar a lei para cumprir. Decreto **não inova** na ordem jurídica, salvo o autônomo do art. 84, VI, da CF.
+- **Regulamentar**: detalhar a lei para cumprir. Decreto **não inova** na ordem jurídica, salvo o autônomo do art. 84, VI, da CF (organizar a administração sem aumentar despesa nem criar ou extinguir órgão; extinguir cargo vago).
 - **De polícia**: limitar direitos em favor do interesse público (CTN, art. 78). Atributos: discricionariedade, autoexecutoriedade e **coercibilidade**. Ciclo: ordem, consentimento, fiscalização, sanção. O STF admite delegar consentimento, fiscalização e sanção a estatal que preste serviço público próprio do Estado, em regime não concorrencial (Tema 532); a **ordem** não se delega.
 
 **Abuso de poder**
@@ -58,5 +58,5 @@ Delegação (Lei 9.784): **não** se delega edição de ato normativo, decisão 
 
 **Momento**: prévio, concomitante, posterior. **Hierárquico** (pleno, mesma pessoa) é diferente de **finalístico** (sobre a administração indireta, nos limites da lei).
 
-**Ações**: mandado de segurança (direito líquido e certo, **120 dias**), ação popular (qualquer **cidadão**), ação civil pública (MP, associações e outros), *habeas data* (dados do próprio impetrante), mandado de injunção (falta de norma).
+**Ações**: mandado de segurança (direito líquido e certo, **120 dias**), ação popular (qualquer **cidadão**, isto é, eleitor; não pessoa jurídica), ação civil pública (MP, associações e outros), *habeas data* (dados do próprio impetrante), mandado de injunção (falta de norma).
 **Improbidade** (Lei 8.429): exige **dolo** desde a Lei 14.230/2021. As esferas penal, civil e administrativa são independentes; a absolvição penal por inexistência do fato ou negativa de autoria vincula as outras.

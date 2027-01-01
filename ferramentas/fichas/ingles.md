@@ -7,7 +7,7 @@ Leia primeiro o comando e as alternativas; depois procure no texto. A ordem das 
 - **According to the text**: precisa estar escrito, com outras palavras. **It can be inferred**: conclui-se com segurança.
 - **True/False em sequência**: resolva a afirmação de que você tem certeza e elimine alternativas.
 - Palavras absolutas (*always, never, only, all, none*) pedem prova no texto. *May, might, could* indicam possibilidade, não fato.
-- **Reference**: *it, they, which, this, such* retomam o nome mais próximo que combine em número e sentido. Troque e releia.
+- **Reference**: *it, they, which, this, such* retomam o nome mais próximo que combine em número e sentido; *this*, *it* e *which* também podem retomar a ideia inteira. Troque e releia.
 
 **Falsos cognatos comuns**: *actually* (na verdade), *eventually* (por fim), *currently* (atualmente), *assume* (supor), *pretend* (fingir), *support* (apoiar), *policy* (política pública ou norma), *issue* (questão, problema), *resume* (retomar), *comprehensive* (abrangente), *notice* (perceber).
 
@@ -24,7 +24,7 @@ Leia primeiro o comando e as alternativas; depois procure no texto. A ordem das 
 
 *Although* pede oração; *despite* pede nome ou *-ing*. *Yet* no fim ou na negativa é "ainda"; no começo é "contudo". *Since* pode ser causa ou tempo.
 
-**Verbos modais**: *must* (obrigação ou certeza), *should* (conselho), *may/might* (possibilidade), *can* (capacidade), *would* (hipótese). *Must have* + particípio: dedução sobre o passado.
+**Verbos modais**: *must* (obrigação ou certeza), *should* (conselho), *may/might* (possibilidade), *can* (capacidade), *would* (hipótese). *Must have* + particípio: dedução sobre o passado. *Must not* é proibição; 'não precisa' é *don't have to*.
 
 **Voz passiva**: *be* + particípio. **Phrasal verbs** úteis: *carry out* (executar), *set up* (montar), *rule out* (descartar), *point out* (destacar), *rely on* (depender de), *come up with* (propor), *deal with* (lidar), *turn down* (recusar).
 

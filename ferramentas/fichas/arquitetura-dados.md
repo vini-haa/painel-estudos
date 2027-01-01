@@ -1,7 +1,7 @@
 # Arquitetura e engenharia de dados
 
 ## dw-datamart | Data warehouse, data mart, OLTP e OLAP
-**Data warehouse** (Inmon): orientado a **assunto**, **integrado**, **não volátil** e **variável no tempo**. Serve para analisar, não para operar.
+**Data warehouse** (Inmon): orientado a **assunto**, **integrado**, **não volátil** (só carrega e lê, não apaga) e **variável no tempo** (guarda histórico datado). Serve para analisar, não para operar.
 
 | | OLTP | OLAP |
 |---|---|---|
@@ -26,7 +26,7 @@
 ## big-data | Big Data, Hadoop e Spark
 **Vs**: volume, velocidade, variedade; depois veracidade e valor.
 
-**Hadoop**: **HDFS** guarda (blocos de 128 MB, 3 cópias; *NameNode* guarda metadados, *DataNode* guarda blocos), **YARN** distribui recursos, **MapReduce** processa em disco (*map*, *shuffle*, *reduce*). **Hive**: SQL sobre o Hadoop. **HBase**: família de colunas sobre o HDFS. **Sqoop**: troca dados entre relacional e Hadoop. **Flume**: logs.
+**Hadoop**: **HDFS** guarda (blocos de 128 MB, 3 cópias; *NameNode* guarda metadados, *DataNode* guarda blocos; muitos arquivos pequenos sobrecarregam o *NameNode*; o *Secondary NameNode* não é backup dele), **YARN** distribui recursos, **MapReduce** processa em disco (*map*, *shuffle*, *reduce*). **Hive**: SQL sobre o Hadoop. **HBase**: família de colunas sobre o HDFS. **Sqoop**: troca dados entre relacional e Hadoop. **Flume**: logs.
 
 **Spark**: processa **em memória**, bem mais rápido que MapReduce em tarefas repetidas.
 - **RDD**: coleção distribuída, **imutável**, refeita pela linhagem se um nó cai. **DataFrame**: com esquema e otimizador (Catalyst); prefira.
@@ -61,7 +61,7 @@
 **Garantia de entrega**: *no máximo uma vez* (pode perder), *pelo menos uma vez* (pode duplicar: trate com **idempotência**), *exatamente uma vez* (mais cara).
 
 **Lote** processa um conjunto fechado, com mais atraso. **Fluxo** processa evento a evento ou em microlotes.
-- **Janelas**: fixa (*tumbling*), deslizante (*sliding*), por sessão. **Tempo do evento** é quando ocorreu; **do processamento**, quando chegou. *Watermark* diz até quando esperar os atrasados.
+- **Janelas**: fixa (*tumbling*, sem sobreposição), deslizante (*sliding*, com sobreposição), por sessão (fecha após um tempo sem eventos). **Tempo do evento** é quando ocorreu; **do processamento**, quando chegou. *Watermark* diz até quando esperar os atrasados.
 - **Lambda**: camada de lote mais camada rápida (código em dobro). **Kappa**: só fluxo; para refazer, relê o *log*.
 
 **RabbitMQ** é fila com roteamento e apaga depois da confirmação; **Kafka** guarda e deixa reler. **Backpressure**: aviso para o produtor reduzir o ritmo.

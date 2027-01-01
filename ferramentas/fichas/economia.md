@@ -38,7 +38,7 @@
 - **Discriminação de preços**: a perfeita acaba com o peso morto, mas o excedente fica todo com a empresa.
 - **Oligopólio**: **Cournot** escolhe quantidade; **Bertrand**, preço (com produto igual, chega a P = CMg); **Stackelberg** tem líder. **Cartel** é instável: cada um ganha furando o acordo.
 - **Barreiras à entrada**: escala, custo irrecuperável, patente, licença, controle de insumo, efeito de rede.
-- **Monopólio natural**: o custo médio cai em toda a faixa relevante. Exigir P = CMg dá **prejuízo**; por isso se regula por custo médio, subsídio ou preço-teto.
+- **Monopólio natural**: o custo médio cai em toda a faixa relevante (o marginal fica abaixo dele). Exigir P = CMg dá **prejuízo**; por isso se regula por custo médio, subsídio ou preço-teto.
 
 **Externalidade**
 - **Negativa** (poluição): custo social maior que o privado, o mercado produz **demais**. **Positiva** (vacina): produz **de menos**.
@@ -49,7 +49,7 @@
 | | Dá para excluir | Não dá para excluir |
 |---|---|---|
 | **Rival** | privado (pão) | comum (peixe no mar): uso excessivo |
-| **Não rival** | de clube (TV paga) | **público** (defesa): efeito **carona** |
+| **Não rival** | de clube (TV paga) | **público** (defesa): efeito **carona** (usa sem pagar) |
 
 Bem público se define por essas duas marcas, **não** por ser oferecido pelo Estado. **Semipúblico** ou meritório (educação, saúde): dá para excluir, mas o benefício social justifica a oferta pública.
 

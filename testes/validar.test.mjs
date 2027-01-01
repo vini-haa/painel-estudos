@@ -35,6 +35,7 @@ test('d) artigo ou link que não existe', () => {
   for (const t of [BOM, 'A base é a do art. 7º, II, e a do art. 11, II, "a", para dado sensível.', 'A competência é privativa da União, pela Constituição. É o que diz o art. 22, XXX, do texto.', 'A LGPD trata dos agentes nos arts. 37 a 45, e da ANPD no art. 55-A.', 'O servidor responde pelo art. 117, IX, da Lei 8.112/1990.', 'Veja o texto em #/ler/lgpd/art-7 para conferir.', 'O prazo do art. 205 do Código Civil é de dez anos.']) assert.equal(regras(q(t)), '', t);
   assert.match(regras(q(BOM, { refs: [{ doc: 'lgpd', ancora: 'art-70' }] })), /referencia/);
   assert.deepEqual(citacoes('Lei 8.112, art. 46; e art. 7º, §§ 3º e 4º, da LGPD.', []).map(c => c.docs[0] + ' ' + c.art + ' ' + c.partes.map(p => p[1]).join('.')), ['l8112 46 ', 'lgpd 7 3.4']);
+  assert.deepEqual(citacoes('Pela LGT (art. 61), o serviço adicional não é de telecomunicações.', ['l13848']), [], 'lei que não está no app não vira a do assunto');
 });
 
 test('e) forma da explicação', () => {

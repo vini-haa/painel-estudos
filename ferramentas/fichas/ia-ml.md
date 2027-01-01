@@ -22,10 +22,10 @@
 | **SVM** | hiperplano de **margem máxima**; *kernel* para não linear | escala; vetores de suporte definem a fronteira |
 | **Árvore** | divide por entropia ou Gini | fácil de explicar; sobreajusta; **pode-se podar** |
 
-**Entropia**: 0 se o nó é puro; máxima com classes iguais (1 com duas). **Ganho de informação** é a queda da entropia. ID3 usa ganho e só categorias; **C4.5** usa razão de ganho e aceita contínuos; CART usa Gini e é binária.
+**Entropia**: 0 se o nó é puro; máxima com classes iguais (1 com duas). **Ganho de informação** é a queda da entropia. ID3 usa ganho (que favorece atributos com muitos valores, como CPF) e só categorias; **C4.5** usa razão de ganho e aceita contínuos; CART usa Gini e é binária.
 
 **Conjuntos (ensembles)**
-- **Bagging**: modelos em **paralelo**, em amostras bootstrap; reduz **variância**. **Random forest**: bagging de árvores, com sorteio de atributos em cada divisão.
+- **Bagging**: modelos em **paralelo**, em amostras *bootstrap* (sorteio **com reposição**); reduz **variância**. **Random forest**: bagging de árvores, com sorteio de atributos em cada divisão.
 - **Boosting**: modelos em **sequência**, cada um corrige o anterior; reduz **viés**. AdaBoost aumenta o peso dos errados; *gradient boosting* ajusta o resíduo. **XGBoost** e **LightGBM** (cresce por folha) são versões rápidas e regularizadas.
 - **Stacking**: um modelo aprende a combinar os outros.
 
@@ -55,7 +55,7 @@
 - **DBSCAN**: por **densidade** (*eps* e mínimo de pontos); acha formas irregulares, não precisa de $k$ e marca **ruído**.
 
 **Regras de associação** (Apriori), do tipo "se A, então B"
-- **Suporte**: fração das transações com A e B. **Confiança**: $P(B|A)$. **Lift**: $\frac{P(B|A)}{P(B)}$; 1 é independência, acima de 1 é associação positiva.
+- **Suporte**: fração das transações com A e B. **Confiança**: $P(B|A)$ (não é simétrica). **Lift**: $\frac{P(B|A)}{P(B)}$; 1 é independência, acima de 1 é associação positiva.
 - Apriori: se um conjunto é raro, todo conjunto maior que o contém também é.
 
 **PCA**: cria componentes **não correlacionados**, em ordem de **variância** explicada. Padronize antes. É redução por extração, não por seleção, e não usa o rótulo. **t-SNE** e UMAP servem para ver.
@@ -69,7 +69,7 @@
 | Sigmoide | 0 a 1 | saída binária; satura |
 | Tanh | −1 a 1 | centrada em zero |
 | **ReLU** | $\max(0,x)$ | camadas ocultas; pode "morrer" |
-| **Softmax** | probabilidades que somam 1 | saída com várias classes |
+| **Softmax** | probabilidades que somam 1 | saída multiclasse (uma só classe por exemplo); multirrótulo usa sigmoide |
 
 **Treino**: *forward* calcula a saída, a **perda** mede o erro (entropia cruzada em classificação, quadrático médio em regressão), a **retropropagação** calcula os gradientes pela regra da cadeia e o **otimizador** (SGD, Adam) ajusta os pesos. **Época**: passada completa nos dados; *batch*: exemplos por ajuste.
 - Taxa de aprendizado alta diverge; baixa demora. **Gradiente que some**: camadas iniciais não aprendem; ReLU, normalização e conexões residuais ajudam.
@@ -88,7 +88,7 @@
 
 **Transformer**: a **autoatenção** pondera cada palavra pelas outras (consulta, chave e valor); vários **cabeçalhos** olham relações diferentes; a **codificação posicional** informa a ordem. **BERT**: só codificador, lê dos dois lados, bom para classificar. **GPT**: só decodificador, prevê a próxima, bom para gerar.
 
-**LLM**: passa por pré-treino (próxima palavra, sem rótulo), ajuste por instruções e alinhamento com preferência humana (**RLHF**). **Fine-tuning** muda pesos; **LoRA** ajusta poucos parâmetros. *Prompt* não muda peso. **Temperatura** alta varia mais. **Alucinação**: texto convincente e falso. **Janela de contexto**: limite de *tokens* por vez.
+**LLM**: passa por pré-treino autossupervisionado (prevê a próxima palavra), ajuste por instruções e alinhamento com preferência humana (**RLHF**). **Fine-tuning** muda pesos; **LoRA** ajusta poucos parâmetros. *Prompt* não muda peso. **Temperatura** alta varia mais. **Alucinação**: texto convincente e falso. **Janela de contexto**: limite de *tokens* por vez.
 **Tarefas de documento inteiro**: spam, sentimento, tema. Não confunda com tarefas por palavra (POS, NER).
 
 ## rag-agentes | RAG, prompts, agentes e segurança
@@ -127,7 +127,7 @@
 - **De dados**: muda a distribuição das **entradas**, $P(X)$. **De conceito**: muda a relação entre entrada e saída, $P(Y|X)$ (a fraude mudou de jeito). Resposta: vigiar, investigar e retreinar.
 
 **Explicabilidade**: modelo **interpretável** se explica sozinho (regressão, árvore pequena); **caixa-preta** precisa de método posterior.
-- **SHAP**: contribuição de cada atributo para **uma** previsão, com base em valores de Shapley; somadas, dão visão global. **LIME**: modelo simples em volta do caso.
+- **SHAP**: contribuição de cada atributo para **uma** previsão, com base em valores de Shapley; a média dos valores absolutos entre previsões dá a visão global. **LIME**: modelo simples em volta do caso.
 - **Importância por permutação**: embaralha a coluna e mede a perda. Importância **não é causa**.
 
 **Justiça**: compare taxas de erro entre grupos. Tirar a variável sensível não basta: outra pode substituí-la (CEP por renda).

@@ -1,7 +1,7 @@
 # Programação
 
 ## algoritmos | Lógica, algoritmos e estruturas de dados
-**Complexidade** (pior caso, do mais rápido ao mais lento): $O(1) < O(\log n) < O(n) < O(n\log n) < O(n^2) < O(2^n)$. $f(n)=O(g(n))$ quer dizer: existem $c$ e $n_0$ com $|f(n)|\le c\,g(n)$ para todo $n\ge n_0$. Constantes e termos menores somem.
+**Complexidade** ($O$ é limite superior e vale para qualquer caso; do mais rápido ao mais lento): $O(1) < O(\log n) < O(n) < O(n\log n) < O(n^2) < O(2^n)$. $f(n)=O(g(n))$ quer dizer: existem $c$ e $n_0$ com $|f(n)|\le c\,g(n)$ para todo $n\ge n_0$. Constantes e termos menores somem.
 
 | Estrutura | Acesso | Busca | Inserção |
 |---|---|---|---|
@@ -16,10 +16,10 @@
 **Hash**: duas chaves na mesma posição é **colisão** (encadeamento ou endereçamento aberto).
 
 ## python | Python: linguagem
-- **Mutáveis**: lista, dicionário, conjunto. **Imutáveis**: número, texto, tupla. `b = a` não copia a lista: os dois nomes apontam para a mesma. Copie com `a[:]` ou `a.copy()`.
+- **Mutáveis**: lista, dicionário, conjunto. **Imutáveis**: número, texto, tupla. `b = a` não copia a lista: os dois nomes apontam para a mesma. Copie com `a[:]` ou `a.copy()` (cópia rasa: listas internas continuam compartilhadas; use `copy.deepcopy`).
 - **Fatiamento** `s[início:fim:passo]`: o fim **não** entra. `s[-1]` é o último; `s[::-1]` inverte.
 - `==` compara valor; `is` compara identidade. `/` divide com decimal; `//` arredonda para baixo (`-7 // 2` dá `-4`); `%` é o resto; `**` é potência.
-- São falsos: `0`, `''`, `[]`, `{}`, `None`. `and`/`or` devolvem um dos operandos.
+- São falsos: `0`, `''`, `[]`, `{}`, `None`. `or` devolve o primeiro verdadeiro; `and`, o primeiro falso (se nenhum decide, o último).
 
 ```python
 quadrados = [x**2 for x in range(5) if x % 2 == 0]   # [0, 4, 16]
@@ -48,7 +48,7 @@ d = {'a': 1}; d.get('b', 0)                          # 0, sem erro
 **SciPy**: testes e otimização. **statsmodels**: regressão com tabela de coeficientes e p-valores.
 
 ## r-tidyverse | R e tidyverse
-**Base**: atribuição com `<-`; índices começam em **1**; `c()` cria vetor (um só tipo: misturar número e texto vira texto). `x[-1]` **tira** o primeiro. `NA` contamina a conta: use `na.rm = TRUE`. `factor` guarda categoria.
+**Base**: atribuição com `<-`; índices começam em **1**; `c()` cria vetor (um só tipo: misturar número e texto vira texto). `x[-1]` **tira** o primeiro. `NA` contamina a conta: use `na.rm = TRUE`. Teste com `is.na(x)`; `x == NA` dá `NA`. `factor` guarda categoria.
 Estruturas: vetor, matriz (um tipo), **lista** (tipos variados), **data.frame** (colunas de tipos diferentes).
 
 **dplyr**
@@ -95,7 +95,7 @@ vendas |>
 **Shiny**: `ui` (tela) e `server` (cálculo); `reactive()` recalcula quando a entrada muda.
 
 ## git-testes-entrega | Git, testes, CI/CD, Docker e Kubernetes
-**Git**: `git add` leva a mudança para a preparação (*staging*), `git commit` grava no repositório local e `git push` envia ao remoto. `fetch` só baixa; **`pull` = fetch + merge**. `merge` preserva a história com commit de junção; `rebase` reaplica os commits em linha reta e **reescreve** a história (não use em branch compartilhada). `revert` cria um commit que desfaz; `reset` move o ponteiro.
+**Git**: `git add` leva a mudança para a preparação (*staging*), `git commit` grava no repositório local e `git push` envia ao remoto. `fetch` só baixa; **`pull` = fetch + merge**. `merge` preserva a história com commit de junção; `rebase` reaplica os commits em linha reta e **reescreve** a história (não use em branch compartilhada). `revert` cria um commit que desfaz; `reset` move o ponteiro (`--soft` mantém as mudanças na preparação, `--mixed` só no diretório, `--hard` as apaga).
 
 **Testes**: unitário (uma função), integração (partes juntas), regressão (o que funcionava continua), aceitação (o que o usuário pediu). A pirâmide tem **muitos** unitários e poucos de ponta a ponta.
 
