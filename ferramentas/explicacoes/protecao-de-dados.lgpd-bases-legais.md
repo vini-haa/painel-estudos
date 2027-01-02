@@ -33,9 +33,9 @@ Pense em dez portas para a mesma casa. Basta abrir **uma**, e nenhuma vale mais 
 Todas estão no art. 7º. Em cinco grupos:
 
 - **A pessoa quis**: consentimento (I), como aceitar receber ofertas. Contrato, a pedido dela (V), como dar o endereço para receber a compra.
-- **A lei ou o Estado pede**: obrigação legal (II), como informar dados do empregado ao governo. Política pública (III). Processo judicial, administrativo ou arbitral (VI).
+- **A lei ou o Estado pede**: obrigação legal (II), como informar dados do empregado ao governo. Política pública (III).
 - **É preciso proteger alguém**: vida ou integridade física (VII), como identificar uma pessoa desacordada. Saúde (VIII), como o prontuário no hospital.
-- **A organização precisa**: legítimo interesse (IX). Proteção do crédito (X), como consultar o histórico de pagamento.
+- **A organização precisa**: exercício regular de direitos em processo judicial, administrativo ou arbitral (VI), como se defender numa ação. Legítimo interesse (IX). Proteção do crédito (X), como consultar o histórico de pagamento.
 - **Conhecimento**: estudo por órgão de pesquisa (IV).
 
 [Regra] As hipóteses são alternativas. Uma só já autoriza o tratamento, e o consentimento não vem antes das outras (art. 7º).
@@ -82,7 +82,7 @@ O mesmo vale para o dado que a pessoa tornou manifestamente público, como um pe
 - O uso é apenas o **estritamente necessário** (§ 1º)?
 - Os direitos e liberdades fundamentais do titular **não** prevalecem neste caso (art. 7º, IX)?
 
-O controlador garante transparência (§ 2º). A ANPD, a autoridade nacional de proteção de dados, **poderá solicitar** o relatório de impacto (§ 3º). O controlador só o envia se ela pedir.
+O controlador garante transparência (§ 2º). A ANPD (Agência Nacional de Proteção de Dados) **poderá solicitar** o relatório de impacto (§ 3º). O controlador só o envia se ela pedir.
 
 ### Comparativo rápido
 

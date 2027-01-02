@@ -5,6 +5,7 @@ Vale para **todo lote novo**: questões, comentários, fichas, explicações ou 
 Regras da rodada:
 
 - Auditoria não altera arquivo. Só se corrige o que um **revisor separado** confirmou com prova.
+- Todo teste novo roda também na versão **de antes**: se não falhar lá, não enxerga o defeito. Em 01/01/2027, um detector passou nos dois lados e escondia um conserto que não funcionava.
 - Todo problema traz evidência: `arquivo:linha`, `id` da questão, ou tela + viewport + passos.
 - Gravidade: **Crítico** (ensina errado, perde resposta, não deixa usar), **Médio** (atrapalha de verdade), **Estético** (acabamento).
 - No máximo **2 rodadas** de correção e reteste. O que sobrar vira pendência.
@@ -27,16 +28,19 @@ Na raiz do projeto, com o painel aberto em `http://localhost:8321`. As do navega
 | `node testes/navegador/ficha.mjs` | ficha em dois níveis: cabe na tela, índice, trecho que cada questão cobra, artigos, contraste, teclado e sem internet | 0 falha |
 | `node testes/navegador/treino.mjs` | barra com contagem, limpar riscos, tempo por questão, acertos frágeis e a conta do domingo | 0 falha |
 | `node testes/navegador/discursiva.mjs` | discursiva guiada nas três etapas, e os dois jeitos de escrever que já existiam | 0 falha |
+| `node testes/navegador/sem-perda.mjs` | discursiva: o que se digita não some com duas janelas, recarga, aparelho sem espaço ou digitação contínua; a nota é a mesma em todo lugar | 0 falha |
+| `node testes/navegador/defeitos.mjs` | os defeitos da rodada de 01/01/2027, um por um | 0 falha |
 | `node testes/navegador/risco.mjs` | certeza, palpite do em branco, entrega do simulado e painel "marcar ou deixar em branco?" | 0 falha |
 | `node testes/navegador/semaforo.mjs` | mini-simulado da semana, resumo de domingo e semáforo | 0 falha |
 | `node testes/navegador/assuntos.mjs` | Assuntos do dia: data da régua, diagnóstico, Ficha e Questões, progresso, cores, erros pendentes, de 320 a 440 px e no computador | 0 falha |
 | `node testes/navegador/temporada.mjs` | o cronograma inteiro feito dia a dia por um aluno fictício (uns 8 minutos): bloco sem questão, prova incompleta, conta estranha na tela | 0 falha |
 | `node testes/navegador/sincronia.mjs` | dois aparelhos trocando dados, com a nuvem de teste: respostas, certezas, discursiva aberta nos dois, acertos frágeis | 0 falha |
+| `node testes/navegador/dois-aparelhos.mjs utc` | computador e celular na mesma conta: tela parada, celular sem sinal, rede lenta, servidor fora do ar, relógio errado, mesmo bloco nos dois | 0 falha |
 | `node testes/navegador/atualizacao.mjs <cópia do banco antigo>` | ensaio da publicação: aparelhos na versão do ar recebem a nova e as questões corrigidas, sem perder resposta | 0 falha |
 
 As três primeiras também rodam sozinhas antes de cada `git push` (`ferramentas/ganchos/pre-push`).
 
-As duas últimas precisam da nuvem de teste recém-ligada (instruções no topo de `testes/navegador/nuvem-de-teste.mjs`). Antes de mexer no banco, guarde uma cópia da pasta `acervo/banco`: é ela que o ensaio compara. Se a nuvem de teste não abrir a porta 54321, sobrou um processo da vez anterior na 55432: encerre só ele (o PostgreSQL da máquina fica na 5432). Nenhuma delas usa o Supabase de verdade. Teste nenhum pode depender do dia em que roda: em feriado ou folga a tela Hoje não tem bloco, então o sinal de app pronto é a faixa da semana (`.semana`).
+As três últimas precisam da nuvem de teste recém-ligada (instruções no topo de `testes/navegador/nuvem-de-teste.mjs`). Antes de mexer no banco, guarde uma cópia da pasta `acervo/banco`: é ela que o ensaio compara. Se a nuvem de teste não abrir a porta 54321, sobrou um processo da vez anterior na 55432: encerre só ele (o PostgreSQL da máquina fica na 5432). Nenhuma delas usa o Supabase de verdade. Teste nenhum pode depender do dia em que roda: em feriado ou folga a tela Hoje não tem bloco, então o sinal de app pronto é a faixa da semana (`.semana`).
 
 Ferramenta nova se faz numa cópia da pasta, para não quebrar o painel que está em uso: `git worktree add <pasta> -b <nome>`, com o `acervo/` copiado, `node ferramentas/servir.mjs 8330` e os testes com `PAINEL=http://localhost:8330/` na frente.
 
@@ -100,6 +104,14 @@ Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado
 - [ ] **Gaveta da leitura em 320, 360, 390 e 430 px, com lei de nome comprido**: o texto cabe e o botão de fechar aparece. No iPhone não há tecla Esc: sem o botão, a pessoa fica presa. O `leituras.mjs` abre todos os textos.
 - [ ] **Dois campos seguidos**: preencher um e passar direto para o outro, com Tab e com toque. Se guardar o primeiro refaz a tela inteira, o segundo perde o foco e o que se digita some. Atualizar só o pedaço que mudou.
 - [ ] **Dois aparelhos na mesma tela**: escrever num, continuar no outro e sair do primeiro. Vale o último texto. Nada que corre sozinho (relógio) pode contar como edição.
+- [ ] **Tela parada num aparelho, edição no outro**: escrever no computador e deixar a janela à vista, continuar no celular, voltar ao computador e digitar. Ficam os dois textos. Repetir com o celular sem sinal e com rede lenta. Até 01/01/2027, o texto do outro aparelho sumia.
+- [ ] **Duas janelas do mesmo navegador** dividem o banco, mas não a memória: o que uma grava tem de chegar à outra.
+- [ ] **App fechado em qualquer ponto** de gravar, enviar e receber: reabrir e conferir que o texto volta uma vez só. Testar também sem espaço, e com o espaço e a internet voltando juntos.
+- [ ] **Rede de verdade, e não só a local**: pôr 100 ms em cada pedido e contar os pedidos por minuto com o app parado, depois de trocar de aba e voltar. O certo é zero. Na nuvem de teste tudo responde na hora, e um laço de sincronização passou despercebido até 02/01/2027.
+- [ ] **Chegou algo do outro aparelho com um campo em uso**: o que se digita não some, em nenhuma tela.
+- [ ] **Segundo toque colado no primeiro**, em todo botão que confirma (Entregar, Apagar tudo) e no que troca de função no mesmo lugar (Responder vira Próxima). Testar com 60 e 250 ms, no toque e com Enter.
+- [ ] **Aparelho sem espaço e conexão com o banco derrubada** no meio de um bloco: o app avisa, não trava e grava depois.
+- [ ] **Navegador novo** em tudo o que rola até um lugar: a letra que chega depois muda a altura do texto. Na segunda abertura o defeito some, e por isso passou despercebido.
 - [ ] **Digitar enquanto grava**: com a gravação lenta, a última letra não some. O `discursiva.mjs` atrasa a gravação de propósito.
 - [ ] Aviso que só aparece em certo caso fica escondido nos outros. O atributo `hidden` perdia para o `display` da classe, e o "passou de 20 linhas" aparecia até na folha vazia. Agora há uma regra geral no CSS.
 - [ ] **Sem internet**: recarregar, responder, errar, abrir ficha e lei, fechar e reabrir. Nada se perde, e a fila sobe quando a rede volta.
@@ -122,3 +134,4 @@ Tamanhos: 1366×768, 1000×768, 390×844, 360×740, 320×568 e 844×390 (deitado
 | 01/01/2027 | Campos de número: Artigo das leis, página do PDF, horas de estudo e nota da discursiva | 1 confirmado pelo dono do projeto no iPhone (o OK do teclado não levava ao artigo) e 4 achados atrás dele: o mesmo no PDF, o teclado numérico não digita 55-J, o segundo campo seguido perdia o que se digitava, e sair da tela logo depois da nota mostrava um erro falso | todos, com 28 testes novos em `leituras.mjs` e `fluxos.mjs` | confirmar no iPhone depois de publicar |
 | 01/01/2027 | Ficha em dois níveis (17 assuntos), acertos frágeis, resumo de domingo, ritmo, limpar riscos e discursiva guiada | Textos: 103 na leitura independente das 15 fichas novas (2 erros, 46 médios, 55 leves) e mais 23 na segunda leitura, só das frases mudadas (5 médios, 18 leves). Código: 4 leves da revisão independente. Testes e telas: 3 defeitos antigos, já no ar, todos na discursiva (última letra que sumia se digitada durante a gravação, tela esquecida aberta gravando por cima do outro aparelho e aviso de excesso na folha vazia), e os do próprio lote | os confirmados; os de código têm teste próprio | em Contagem, dois casos que caíram uma vez cada ficaram fora da ficha (giros em círculo e bolas em caixas com restrição); confirmar no iPhone depois de publicar |
 | 01/01/2027 | Gaveta da leitura no celular | 1, crítico e antigo, achado ao desenhar a ficha nova: em 390 px, 20 das 21 leis abriam mais largas que a tela, com o texto cortado e o botão de fechar do lado de fora | corrigido, com 4 testes novos em `leituras.mjs` | confirmar no iPhone depois de publicar |
+| 02/01/2027 | Rodada geral no lote da ficha em dois níveis, antes de publicar: 7 frentes técnicas, 5 personas, 5 revisores separados e três voltas de conserto e reteste (limite dado pelo dono do projeto) | 104 julgados → 62 confirmados, mais os que os retestes acharam, a maioria nos próprios consertos. No total, 82: 6 críticos, 38 médios, 38 estéticos. Três críticos já estavam no ar: a discursiva aberta em duas telas perdia o texto de uma delas. Também no ar, no Chrome: sincronização sem parar depois de trocar de aba | os 82, retestados. Os de código entraram em `juntar.test.mjs`, `sem-perda.mjs`, `defeitos.mjs`, `dois-aparelhos.mjs`, `sincronia.mjs` e `atualizacao.mjs` | 9: 15 blocos do cronograma com menos questões que o previsto; motivo e regra do mesmo erro mudados nos dois aparelhos sem internet (vale a última linha, e a outra mudança se perde); cinco casos raros em que juntar a discursiva repete uma frase ou traz de volta a que foi apagada, sem perder texto; clique demorado ao sair de um campo; motivo de erro com uma palavra gigante |

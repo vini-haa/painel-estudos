@@ -1,4 +1,4 @@
-import { h, icone, plural, vazio, aviso, selo, manterFoco } from '../ui.js';
+import { h, icone, plural, vazio, aviso, selo, manterFoco, umaVez } from '../ui.js';
 import { resumo, formatar, formulas } from '../texto.js';
 import { E, ajustes, editarErro, criarErroManual, revisarManual, abrirSessao } from '../estado.js';
 import { C, Q, nomeTopico, nomeDisciplina, leituraDaQuestao, rotuloLeitura } from '../dados/conteudo.js';
@@ -48,11 +48,11 @@ function cartao({ e, s }) {
 const de = () => render(document.getElementById('tela'));
 export const acoes = {
   novo() { novo = !novo; de(); }, abrir(b) { aberto = aberto === b.dataset.id ? null : b.dataset.id; const y = scrollY; de(); scrollTo(0, y); }, maisum() { limite += 30; de(); },
-  async revisar() { const u = await comecarRevisao(); if (u) location.hash = u; },
+  revisar: umaVez(async () => { const u = await comecarRevisao(); if (u) location.hash = u; }),
   motivo(b) { const e = E.erros.get(b.dataset.id); editarErro(e.id, { motivo: e.motivo === b.dataset.m ? null : b.dataset.m }); const y = scrollY; de(); scrollTo(0, y); },
   ler(b) { const r = leituraDaQuestao(Q.mapa.get(b.dataset.id)); abrirLeitura(r.doc, r.ancora, r); },
-  async refazer(b) { const q = Q.mapa.get(b.dataset.id), s = await abrirSessao({ tipo: 'revisao', concurso: 'comum', formato: q.formato, questoes: [q.id] }); location.hash = '#/sessao/' + s.id; },
-  async manual(b) { await revisarManual(b.dataset.id, !!b.dataset.ok); de(); },
+  refazer: umaVez(async b => { const q = Q.mapa.get(b.dataset.id), s = await abrirSessao({ tipo: 'revisao', concurso: 'comum', formato: q.formato, questoes: [q.id] }); location.hash = '#/sessao/' + s.id; }),
+  manual: umaVez(async b => { await revisarManual(b.dataset.id, !!b.dataset.ok); de(); }, 250),
   async excluir(b) { const id = b.dataset.id; await editarErro(id, { excluido: true }); aberto = null; de(); aviso('Saiu do caderno.', { acao: 'Desfazer', aoAcao: async () => { await editarErro(id, { excluido: false }); de(); } }); },
 };
 export const mudancas = { filtro(el) { F[el.name] = el.value; limite = 30; manterFoco(document.getElementById('tela'), de); }, regra: el => editarErro(el.dataset.id, { regra: el.value.trim() || null }) };

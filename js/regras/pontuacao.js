@@ -62,6 +62,7 @@ export const itensDoTopico = (concurso, topico, todos) => concurso.partes.flatMa
 /** Discursiva. ANPD: NC − 4 × erros ÷ linhas (edital, itens 9.7.4 e 9.7.5). BACEN: só a nota de conteúdo. */
 export function notaDiscursiva(concurso, { nota_conteudo, erros_lingua, linhas }) {
   if (nota_conteudo == null) return null;
+  linhas = Math.min(linhas || 0, concurso.discursiva.linhas);   // o que passa do limite não é corrigido: também não conta como linha escrita
   const desconto = concurso.discursiva.desconto_por_erro && linhas ? concurso.discursiva.desconto_por_erro * (erros_lingua || 0) / linhas : 0;
   return Math.max(0, Math.round((nota_conteudo - desconto) * 100) / 100);
 }

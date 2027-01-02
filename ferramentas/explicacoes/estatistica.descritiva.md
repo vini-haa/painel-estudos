@@ -7,7 +7,7 @@ Olhe três coisas nos dados: **centro**, **dispersão** e **forma**. A média se
 #### Cebraspe
 
 - Extremo puxa a **média**, não a mediana.
-- Dado assimétrico **separa** média e mediana.
+- Assimetria **costuma** separar média e mediana.
 - Todo escore Z tem média **zero**.
 
 #### FGV

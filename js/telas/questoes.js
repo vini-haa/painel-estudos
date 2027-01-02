@@ -1,4 +1,4 @@
-import { h, plural, aviso, selo, pct, vazio, manterFoco } from '../ui.js';
+import { h, plural, aviso, selo, pct, vazio, manterFoco, umaVez } from '../ui.js';
 import { E, abrirSessao, respostasDa } from '../estado.js';
 import { C, Q, nomeTopico } from '../dados/conteudo.js';
 import { embaralhar, agruparApoio } from '../regras/blocos.js';
@@ -52,12 +52,12 @@ function mudar(campo, valor) {
 export const acoes = { filtro: b => mudar(b.dataset.campo, b.dataset.valor), limpar() { F = { ...PADRAO }; localStorage.removeItem('filtros'); render(document.getElementById('tela')); } };
 export const mudancas = { filtro: el => mudar(el.name, el.value) };
 export const envios = {
-  async treinar() {
+  treinar: umaVez(async () => {
     const qs = embaralhar(filtrar(), String(Date.now())).slice(0, +F.qtd); if (!qs.length) return aviso('Nenhuma questão com esses filtros.');
     const lista = agruparApoio(F.formato ? qs : [...qs].sort((a, b) => b.formato.localeCompare(a.formato))), f = new Set(lista.map(q => q.formato));
     const s = await abrirSessao({ tipo: 'livre', concurso: f.size > 1 ? 'comum' : [...f][0] === 'CE' ? 'anpd-2027' : 'bacen-2027', formato: f.size > 1 ? 'misto' : [...f][0], questoes: lista.map(q => q.id) });
     location.hash = '#/sessao/' + s.id;
-  },
+  }),
 };
 /** Outras telas podem chegar aqui já com um filtro. */
 export const comFiltro = f => { F = { ...PADRAO, ...f }; localStorage.setItem('filtros', JSON.stringify(F)); location.hash = '#/questoes'; };

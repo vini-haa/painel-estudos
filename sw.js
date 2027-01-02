@@ -43,7 +43,7 @@ self.addEventListener('fetch', ev => {
 self.addEventListener('sync', ev => {
   if (ev.tag !== 'enviar-fila') return;
   ev.waitUntil((async () => {
-    try { await self.Nuvem.enviarFila(); } catch (e) { if (e instanceof self.Nuvem.SemLogin) return; throw e; }
-    for (const c of await self.clients.matchAll()) c.postMessage('fila-enviada');
+    let enviadas = 0; try { enviadas = await self.Nuvem.enviarFila(); } catch (e) { if (e instanceof self.Nuvem.SemLogin) return; throw e; }
+    if (enviadas) for (const c of await self.clients.matchAll()) c.postMessage('fila-enviada');   // sem nada enviado, o aviso só faria o app sincronizar outra vez, sem fim
   })());
 });

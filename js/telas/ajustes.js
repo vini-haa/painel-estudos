@@ -1,4 +1,4 @@
-import { h, aviso, baixar, plural, icone } from '../ui.js';
+import { h, aviso, baixar, plural, icone, confirmou } from '../ui.js';
 import { E, avisar, ajustes, salvarAjustes, configurarNuvem, entrar, sair as sairDaConta, sincronizar, backup, restaurar, apagarTudo, HORAS_PADRAO } from '../estado.js';
 import { Q, importarLote, atualizarQuestoes, enviarQuestoes, enviarSeMudou } from '../dados/conteudo.js';
 import { NOMES_DIA, diaDe } from '../regras/datas.js';
@@ -49,7 +49,7 @@ const AMOSTRA = 'A proteção de dados pessoais é um direito fundamental. Quem 
 async function estadoOffline() {
   const el = document.getElementById('offline'); if (!el) return;
   const nomes = 'caches' in self ? (await caches.keys()).filter(k => k.startsWith('painel-')) : [];
-  const n = nomes.length ? (await (await caches.open(nomes.at(-1))).keys()).length : 0;
+  const n = nomes.length ? (await (await caches.open(nomes[0])).keys()).length : 0;
   const uso = await navigator.storage?.estimate?.().catch(() => null);
   el.textContent = n ? `Pronto para usar sem internet: ${n} arquivos guardados${uso ? `, ${(uso.usage / 1048576).toFixed(1).replace('.', ',')} MB em uso` : ''}.` : 'O modo offline ainda não está pronto. Recarregue a página uma vez.';
 }
@@ -66,7 +66,7 @@ async function questoesEmDia() {
 const SEM_QUESTOES = 'Sua conta ainda não tem as questões. Abra o painel no computador e entre com este mesmo e-mail: elas sobem sozinhas.';
 
 export const acoes = {
-  async sincronizar() { await sincronizar(); de(); aviso(E.nuvem.estado === 'ok' ? 'Tudo sincronizado.' : E.nuvem.estado === 'offline' ? 'Sem internet. O envio acontece quando voltar.' : E.nuvem.erro || 'Não deu certo.'); },
+  async sincronizar() { await sincronizar(true); de(); aviso(E.nuvem.estado === 'ok' ? 'Tudo sincronizado.' : E.nuvem.estado === 'offline' ? 'Sem internet. O envio acontece quando voltar.' : E.nuvem.erro || 'Não deu certo.'); },
   async sair() { await sairDaConta(); de(); }, 'trocar-projeto'() { sessionStorage.setItem('conf', '1'); de(); }, 'manter-projeto'() { sessionStorage.removeItem('conf'); de(); },
   async procurar() { try { const { baixou, enviou } = await questoesEmDia(); de(); aviso(baixou ? 'Questões atualizadas.' : enviou ? 'As questões foram para a sua conta.' : !Q.lista.length && E.nuvem.email ? SEM_QUESTOES : 'Nada novo por enquanto.', { tempo: 5000 }); } catch (e) { erro(e); } },
   async subir() { try { await enviarQuestoes(diz); aviso('Pronto. No outro aparelho, abra o app com internet.'); } catch (e) { erro(e); } finally { diz(''); } },
@@ -74,7 +74,7 @@ export const acoes = {
   async instalar() { instalar.prompt(); await instalar.userChoice; instalar = null; de(); },
   async 'horas-padrao'() { await salvarAjustes({ horas: HORAS_PADRAO }); de(); },
   exportar() { baixar(`painel-estudos-${diaDe()}.json`, JSON.stringify(backup())); },
-  async apagar(b) { if (!b.dataset.sim) { b.dataset.sim = 1; b.textContent = E.pendentes && E.nuvem.email ? `Confirmar: ${E.pendentes} ainda não enviados` : 'Confirmar: apagar tudo'; return; } await apagarTudo(); location.hash = '#/hoje'; location.reload(); },
+  async apagar(b) { if (!confirmou(b, E.pendentes && E.nuvem.email ? `Confirmar: ${E.pendentes} ainda não enviados` : 'Confirmar: apagar tudo')) return; await apagarTudo(); location.hash = '#/hoje'; location.reload(); },
 };
 /** Muda só um pedaço da tela: refazer tudo apagaria o que a pessoa já está digitando no campo seguinte. */
 const so = (id, muda) => { const x = document.getElementById(id); if (x) muda(x); };
@@ -84,7 +84,7 @@ export const mudancas = {
   async horas(i) { const l = [...ajustes().horas]; l[+i.dataset.d] = Math.max(0, Math.min(14, +i.value.replace(',', '.') || 0)); i.value = l[+i.dataset.d]; await salvarAjustes({ horas: l }); so('horas-total', x => { x.textContent = horasPorSemana(l); }); so('horas-volta', x => { x.hidden = l.join() === HORAS_PADRAO.join(); }); },
   async letra(i) { const n = +i.value; if (n >= 2) { await salvarAjustes({ caracteresPorLinha: Math.max(35, Math.min(110, Math.round(AMOSTRA.length / n))) }); so('letra-hoje', x => { x.textContent = ajustes().caracteresPorLinha; }); aviso('Guardado.'); } },
   async motivos(t) { const l = [...new Set(t.value.split('\n').map(x => x.trim()).filter(Boolean))]; if (l.length) { await salvarAjustes({ motivos: l }); aviso('Motivos guardados.'); } },
-  async restaurar(i) { try { const n = await restaurar(JSON.parse(await i.files[0].text())); de(); aviso(n ? `${plural(n, 'registro restaurado', 'registros restaurados')}.` : 'O aparelho já tinha tudo desse backup.'); } catch (e) { erro(e instanceof SyntaxError ? new Error('Este arquivo não é um backup do painel.') : e); } },
+  async restaurar(i) { try { const { entraram: n, fora } = await restaurar(JSON.parse(await i.files[0].text())), sobra = fora ? ` ${plural(fora, 'registro estava estragado e ficou', 'registros estavam estragados e ficaram')} de fora.` : ''; de(); aviso((n ? `${plural(n, 'registro restaurado', 'registros restaurados')}.` : fora ? 'Nada foi restaurado.' : 'O aparelho já tinha tudo desse backup.') + sobra, { tempo: fora ? 8000 : 3500 }); } catch (e) { erro(e instanceof SyntaxError ? new Error('Este arquivo não é um backup do painel.') : e); } },
 };
 export const envios = {
   async nuvem(f) {

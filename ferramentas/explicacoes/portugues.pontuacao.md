@@ -6,7 +6,7 @@ A pontuação marca a **estrutura**. Diante de uma troca, pergunte: a frase segu
 
 #### Cebraspe
 
-- Sem a vírgula explicativa, **só o sentido** muda.
+- Tirar a vírgula explicativa **muda o sentido**.
 - Antes do "e", **mesmo sujeito**: sem vírgula.
 - Oração antes da principal: vírgula **obrigatória**.
 

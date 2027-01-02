@@ -134,7 +134,7 @@ WITH RECURSIVE arv AS (
 SELECT * FROM arv;
 ```
 
-Ana fica no nível 1, Bia e Davi no 2, Caio e Eva no 3.
+Ana fica no nível 1, Bia e Davi no 2, Caio e Eva no 3. SQL Server e Oracle escrevem só `WITH`, sem `RECURSIVE`.
 
 #### Subconsulta: um SELECT dentro de outro {subconsulta}
 

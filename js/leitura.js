@@ -20,6 +20,8 @@ export function htmlDocumento(doc, ancora) {
     <p class="mini" style="margin-top:28px;font-family:var(--texto)">Texto conferido em ${doc.conferida_em.split('-').reverse().join('/')}. <a href="${doc.fonte}" target="_blank" rel="noopener">Fonte oficial</a></p></div>`;
 }
 
+/** A letra da lei só é buscada quando a primeira lei abre, e muda a altura de tudo o que vem antes do artigo: é preciso esperar por ela para rolar ao lugar certo. */
+export const letraDaLei = () => Promise.race([Promise.all(['400', '600'].map(peso => document.fonts.load(peso + ' 1em "Plex Serif"'))), new Promise(ok => setTimeout(ok, 1500))]).catch(() => {});
 export function irPara(raiz, ancora, topo = 12) {
   let a = ancora, el = null;
   while (a && !(el = raiz.querySelector('#d-' + CSS.escape(a)))) a = a.includes('-') ? a.slice(0, a.lastIndexOf('-')) : '';
@@ -74,11 +76,13 @@ export async function abrirLeitura(id, ancora, questao = {}) {
       volta = document.activeElement.matches(':focus-visible') ? document.activeElement : null; el.hidden = false;   // só quem veio pelo teclado volta ao botão
       document.body.classList.add('lendo'); aberto = id; acomodarMenu(); ligarBorda(el.querySelector('.borda'));
       const corpo = el.querySelector('.corpo'); await formulas(corpo);
-      if (ficha) ligarFicha(corpo, corpo, questao.refs); else irPara(corpo, ancora);
+      if (ficha) ligarFicha(corpo, corpo, questao.refs); else { await letraDaLei(); irPara(corpo, ancora); }
       corpo.focus({ preventScroll: true });
     } else irPara(el.querySelector('.corpo'), ancora);
   } catch { aviso('Este texto ainda não está no aparelho. Abra uma vez com internet.'); }
 }
+/** Mudou a questão com a ficha aberta: o destaque do que a anterior cobrava não vale mais. */
+export function questaoMudou() { for (const x of document.querySelectorAll('#leitura .da-questao')) { x.classList.remove('da-questao'); x.querySelector('.marca')?.remove(); } }
 export function fecharLeitura() {
   const el = document.getElementById('leitura'); if (el.hidden) return false;
   el.hidden = true; el.innerHTML = ''; aberto = null; document.body.classList.remove('lendo'); acomodarMenu();

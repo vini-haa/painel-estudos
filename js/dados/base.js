@@ -17,6 +17,7 @@
       };
       r.onsuccess = () => {
         r.result.onversionchange = () => { r.result.close(); conexao = null; };
+        r.result.onclose = () => { conexao = null; };   // o sistema derrubou a conexão (acontece no iPhone, com o app em segundo plano): a próxima leitura abre outra
         ok(r.result);
       };
       r.onerror = () => { conexao = null; ko(r.error); };
@@ -26,9 +27,8 @@
   const pronto = req => new Promise((ok, ko) => { req.onsuccess = () => ok(req.result); req.onerror = () => ko(req.error); });
 
   async function transacao(lojas, modo, fn) {
-    const d = await abrir();
+    let tx; try { tx = (await abrir()).transaction(lojas, modo); } catch { conexao = null; tx = (await abrir()).transaction(lojas, modo); }   // conexão caída sem aviso: abre de novo, uma vez
     return new Promise((ok, ko) => {
-      const tx = d.transaction(lojas, modo);
       let saida;
       tx.oncomplete = () => ok(saida);
       tx.onerror = () => ko(tx.error);
@@ -54,5 +54,5 @@
     });
   }
 
-  self.Base = { TABELAS, abrir, pronto, transacao, ler, todos, gravar, apagar, limpar, salvar };
+  self.Base = { TABELAS, abrir, pronto, transacao, ler, todos, gravar, apagar, limpar, salvar, entrada };
 })();

@@ -113,7 +113,7 @@ Muitas palavras mudam de função. Olhe os vizinhos: artigo ou adjetivo antes in
 
 #### Prefixos, sufixos e oposto {afixos}
 
-Prefixo e sufixo dão pista. *Mis-* indica erro (*mismatch*, "descompasso"). *-less* indica falta (*flawless*, "sem falhas"). *-ness* forma substantivo (*loudness*, "barulho"). *Out-* indica superar (*outlast*, "durar mais que").
+Prefixo e sufixo dão pista. *Mis-* indica erro (*mismatch*, "descompasso"). *-less* indica falta (*flawless*, "sem falhas"). *-ness* forma substantivo (*loudness*, "volume"). *Out-* indica superar (*outlast*, "durar mais que").
 
 *Downside* é lado negativo, e não uma direção.
 

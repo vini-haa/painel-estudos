@@ -99,14 +99,14 @@ ALTER TABLE aluno
   ADD email VARCHAR(50);
 ```
 
-As três linhas ganham `email` vazio (`NULL`). A palavra `COLUMN` depois de `ADD` é opcional. `MODIFY` não é comando: aparece só dentro do `ALTER TABLE`, em alguns bancos.
+As três linhas ganham `email` vazio (`NULL`). A palavra `COLUMN` depois de `ADD` é opcional no PostgreSQL e no MySQL. SQL Server e Oracle não usam essa palavra. `MODIFY` não é comando: aparece só dentro do `ALTER TABLE`, em alguns bancos.
 
 Se a coluna for obrigatória, dê um valor padrão:
 
 ```sql
 ALTER TABLE aluno
   ADD situacao VARCHAR(10)
-  NOT NULL DEFAULT 'ativo';
+  DEFAULT 'ativo' NOT NULL;
 ```
 
 Lia, Rui e Teo recebem `'ativo'`: o `DEFAULT` dá o valor das linhas que já existem.
@@ -158,12 +158,12 @@ Com `WITH GRANT OPTION` no fim do `GRANT`, Maria também pode repassar essa perm
 
 **Gatilho** (*trigger*) é um trecho de código que dispara sozinho quando um evento acontece. Um uso comum é a auditoria: cada mudança grava usuário, data e operação em outra tabela.
 
-Dentro dele, duas variáveis mostram a linha:
+Dentro dele, na maioria dos bancos, duas variáveis mostram a linha:
 
 - `OLD`: a linha antes da mudança. Existe no `UPDATE` e no `DELETE`.
 - `NEW`: a linha depois. Existe no `INSERT` e no `UPDATE`.
 
-Num gatilho de `DELETE`, só o `OLD` tem dados: a linha que vai sair.
+Num gatilho de `DELETE`, só o `OLD` tem dados: a linha que vai sair. No SQL Server, o papel de `OLD` e `NEW` é das tabelas `deleted` e `inserted`.
 
 [Pegadinha] O gatilho não é só de DML. Vários bancos têm gatilho de DDL (`CREATE`, `ALTER`, `DROP`).
 

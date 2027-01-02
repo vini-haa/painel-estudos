@@ -9,7 +9,8 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const PROIBIDO = /(^|[\\/])\.|^(node_modules|ferramentas)([\\/]|$)|^acervo[\\/](?!banco[\\/])/;
 
 const servidor = createServer((req, res) => {
-  const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^[\\/]+/, '') || 'index.html', arq = join(RAIZ, p);
+  let p; try { p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^[\\/]+/, '') || 'index.html'; } catch { p = '?'; }   // endereço com % solto não pode derrubar o painel
+  const arq = join(RAIZ, p);
   let info; try { info = statSync(arq); } catch { /* não existe */ }
   if (!['GET', 'HEAD'].includes(req.method) || !arq.startsWith(RAIZ + sep) || PROIBIDO.test(p) || !info?.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('não encontrado'); }
   res.writeHead(200, { 'Content-Type': TIPOS[extname(arq).toLowerCase()] || 'application/octet-stream', 'Content-Length': info.size, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });

@@ -34,6 +34,18 @@ export function aviso(texto, { acao, aoAcao, tempo = 3500 } = {}) {
   clearTimeout(limpa); if (tempo) limpa = setTimeout(() => { el.innerHTML = ''; }, tempo);
 }
 
+/** Botão que só age no segundo toque. Colado no primeiro, o segundo não vale, porque ninguém leu a pergunta; passados alguns segundos, a pergunta some e o botão volta a ser o que era. */
+export function confirmou(b, pergunta, vale = 8000) {
+  const desde = +b.dataset.sim || 0; if (desde) return Date.now() - desde >= 600;
+  const antes = b.innerHTML, agora = Date.now(); b.dataset.sim = agora; if (pergunta) b.textContent = pergunta;
+  setTimeout(() => { if (+b.dataset.sim === agora) { delete b.dataset.sim; if (pergunta) b.innerHTML = antes; } }, vale);
+  return false;
+}
+
+let ocupado = false;
+/** Toque repetido não repete a ação: não abre duas sessões nem age no cartão que subiu para o lugar do primeiro. O bloqueio dura até a tela trocar ou, se ela não trocar, o tempo de um toque duplo. */
+export const umaVez = (fn, ms = 600) => async (...a) => { if (ocupado) return; ocupado = true; try { return await fn(...a); } finally { const solta = () => { ocupado = false; removeEventListener('hashchange', solta); }; addEventListener('hashchange', solta); setTimeout(solta, ms); } };
+
 export const tempo = s => { s = Math.max(0, Math.round(s)); const hh = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (hh ? hh + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 /** Redesenha uma tela de filtros e devolve o foco ao controle equivalente (mesmo botão ou campo), sem rolar: quem usa o teclado não volta ao começo da página. */
 export function manterFoco(raiz, redesenhar) {
@@ -44,7 +56,7 @@ export function manterFoco(raiz, redesenhar) {
 export const pct = x => Math.round(x * 100) + '%';
 /** Chance estimada: arredonda para baixo, para 89,6% não virar "90%" em amarelo, e nunca promete 100%. */
 export const chanceEm = x => x < .01 ? 'menos de 1%' : Math.min(99, Math.floor(x * 100 + 1e-9)) + '%';
-export const num = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+export const num = x => (Math.round(x * 10) / 10 + 0).toLocaleString('pt-BR');   // + 0: sem isso, -0,04 vira "-0"
 export const plural = (n, um, muitos) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : muitos}`;
 export const selo = formato => h`<span class="selo ${formato === 'CE' ? 'anpd' : 'bacen'}" title="${formato === 'CE' ? 'Certo ou Errado (Cebraspe, ANPD)' : 'A a E (FGV, BACEN)'}">${formato === 'CE' ? 'C/E' : 'A–E'}</span>`;
 export const vazio = (titulo, texto, acao) => h`<div class="vazio"><strong>${titulo}</strong><p>${texto}</p>${acao}</div>`;

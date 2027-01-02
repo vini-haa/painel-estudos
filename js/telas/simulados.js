@@ -1,9 +1,10 @@
-import { h, plural, aviso, num, selo, manterFoco } from '../ui.js';
+import { h, plural, aviso, num, selo, manterFoco, umaVez } from '../ui.js';
 import { E, abrirSessao, respostasDa } from '../estado.js';
 import { C, Q, concurso } from '../dados/conteudo.js';
 import { comecarMini, miniDe, montar, situacaoDoMini, hoje } from '../plano.js';
 import { pontuar, partesDaProva } from '../regras/pontuacao.js';
 import { diaDe, diaMes, somaDias } from '../regras/datas.js';
+import { minutosPara } from '../regras/ritmo.js';
 
 export const titulo = 'Simulados';
 let F = { concurso: 'anpd-2027', itens: '30' };
@@ -24,7 +25,7 @@ export function render(el, { p1 }) {
     <section class="folha"><h2>Montar um agora</h2>
       <div class="fichas" role="group" aria-label="Prova">${C.concursos.map(c => h`<button type="button" data-acao="opcao" data-campo="concurso" data-valor="${c.id}" aria-pressed="${F.concurso === c.id}">${c.nome} (${c.formato === 'CE' ? 'C/E' : 'A–E'})</button>`)}</div>
       <div class="fichas" role="group" aria-label="Tamanho">${TAMANHOS[F.concurso].map(n => h`<button type="button" data-acao="opcao" data-campo="itens" data-valor="${n}" aria-pressed="${+F.itens === n}">${n} ${conc.formato === 'CE' ? 'itens' : 'questões'}</button>`)}</div>
-      <p class="fraco menor">${plural(montado.questoes.length, 'questão', 'questões')} na proporção do edital${montado.falta > 0 ? `. Faltam ${montado.falta} no banco para completar` : ''}${vistas ? `; ${vistas} você já respondeu antes` : ''}. Tempo: ${Math.round(montado.questoes.length * (conc.formato === 'CE' ? 1.9 : 3.3))} minutos.</p>
+      <p class="fraco menor">${plural(montado.questoes.length, 'questão', 'questões')} na proporção do edital${montado.falta > 0 ? `. Faltam ${montado.falta} no banco para completar` : ''}${vistas ? `; ${vistas} você já respondeu antes` : ''}. Tempo: ${minutosPara(montado.questoes.map(() => conc.formato))} minutos.</p>
       <div class="linha"><button type="button" class="bt cheio" data-acao="criar" ${!montado.questoes.length && 'disabled'}>Começar</button></div></section>
     <section><h2 style="margin-bottom:8px">No cronograma</h2><div class="blocos">${C.cronograma.simulados.map(s => { const tem = Q.lista.filter(q => q.reservada === s.id).length, feito = feitos.find(x => x.bloco_id === s.id);
       return h`<button type="button" class="bloco ${feito?.encerrada_em ? 'pronto' : ''}" data-acao="previsto" data-id="${s.id}" ${p1 === s.id && 'style="background:var(--folha-2)"'}><span class="cresce"><strong>${s.titulo}</strong><small>${s.detalhe}</small></span>${s.formato === 'misto' ? h`${selo('CE')}${selo('AE')}` : s.formato && selo(s.formato)}<span class="fim"><b class="n">${diaMes(s.data)}</b><span>${feito ? feito.encerrada_em ? 'feito' : 'continuar' : tem ? plural(tem, 'questão', 'questões') : 'próximo lote'}</span></span></button>`; })}</div></section>
@@ -34,7 +35,7 @@ export function render(el, { p1 }) {
 export const acoes = {
   async mini() { const url = await comecarMini(miniDe(hoje())); if (url) location.hash = url; },
   opcao(b) { F[b.dataset.campo] = b.dataset.valor; if (b.dataset.campo === 'concurso' && !TAMANHOS[F.concurso].includes(+F.itens)) F.itens = String(TAMANHOS[F.concurso][0]); manterFoco(document.getElementById('tela'), () => render(document.getElementById('tela'), {})); },
-  async criar() { const c = concurso(F.concurso), m = montar(c, +F.itens, String(Date.now())); const s = await abrirSessao({ tipo: 'simulado', concurso: c.id, formato: c.formato, questoes: m.questoes }); location.hash = '#/sessao/' + s.id; },
+  criar: umaVez(async () => { const c = concurso(F.concurso), m = montar(c, +F.itens, String(Date.now())); const s = await abrirSessao({ tipo: 'simulado', concurso: c.id, formato: c.formato, questoes: m.questoes }); location.hash = '#/sessao/' + s.id; }),
   async previsto(b) {
     const s = C.cronograma.simulados.find(x => x.id === b.dataset.id), ja = [...E.sessoes.values()].find(x => x.bloco_id === s.id);
     if (ja) { location.hash = '#/sessao/' + ja.id; return; }

@@ -10,5 +10,7 @@ export function ritmoDe(respostas) {
     return l.length ? { formato, n: l.length, media: Math.round(l.reduce((s, x) => s + x, 0) / l.length), prova: RITMO[formato] } : null;
   }).filter(Boolean);
 }
+/** Minutos de um simulado montado na hora: a prévia e o relógio usam a mesma conta. */
+export const minutosPara = formatos => { const ce = formatos.filter(f => f === 'CE').length; return Math.round((ce * 19 + (formatos.length - ce) * 33) / 10); };
 /** 118 -> "1min58"; 45 -> "45 s". */
 export const minSeg = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)}min${String(s % 60).padStart(2, '0')}`;

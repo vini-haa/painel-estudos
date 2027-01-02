@@ -74,7 +74,17 @@ Antes de publicar qualquer lote, siga `docs/checklist-revisao.md`. Para achar ne
 
 ## Discursiva guiada
 
-Em cada tema, três etapas: roteiro, parágrafo-chave e texto completo, com o contador de linhas e o espelho ao lado (no celular, recolhido). O que se escreve no caminho fica em `checklist._guia`, no próprio registro da discursiva, e sincroniza com ele. O tempo do relógio depois da última gravação fica só no aparelho: não é edição, e por isso a tela esquecida aberta não grava por cima do que foi escrito no outro.
+Em cada tema, três etapas: roteiro, parágrafo-chave e texto completo, com o contador de linhas e o espelho ao lado (no celular, recolhido). O que se escreve no caminho fica em `checklist._guia`, no próprio registro da discursiva, e sincroniza com ele. O tempo do relógio depois da última gravação fica só no aparelho: não é edição.
+
+Nada do que se escreve some, nem quando a mesma discursiva está aberta em duas telas:
+
+- **Na digitação**, cada letra vai na hora para uma cópia no aparelho (`localStorage`, `texto:<id>:<janela>`), com a versão do banco de onde a pessoa partiu. O texto é gravado na pausa ou, para quem escreve sem parar, a cada 8 segundos, e então a cópia sai. Recarregar, travar ou ficar sem espaço não apaga nada.
+- **Entre telas**, cada registro leva em `checklist._v` o número da última gravação de cada tela que ele já inclui. Uma versão só toma o lugar da outra se conhece tudo o que ela tinha; senão, as duas se juntam frase a frase (`js/regras/juntar.js`), com a avaliação preservada. Parte-se da última versão que as duas conheciam (na memória e, depois de fechar o app, em `meta`, `comum:<id>`): o que um lado apagou sai, o que escreveu entra, e a frase que os dois mudaram no mesmo ponto fica nas duas formas.
+- **No envio**, a discursiva só sobe por cima da versão que o aparelho já viu. Se a nuvem tem outra, o app a busca e junta antes, na mesma gravação em que ela chega; o service worker, que não sabe juntar, a deixa na fila. Nas outras tabelas continua valendo a edição mais nova da linha.
+- **Na tela aberta**, quem escreveu há menos de dois minutos não muda de etapa no treino guiado, e o relógio só para se ninguém escrever ali por dez minutos.
+- **Textos anteriores** do mesmo tema aparecem no fim da tela dele.
+
+Duas janelas do mesmo navegador se avisam (`BroadcastChannel`): o que uma grava, a outra recebe como se viesse de outro aparelho.
 
 ## Assuntos do dia
 
@@ -118,11 +128,14 @@ node testes/navegador/leituras.mjs   do erro até a explicação, na ficha e na 
 node testes/navegador/ficha.mjs      ficha em dois níveis: cabe na tela, índice, trecho da questão, artigos, cores e sem internet
 node testes/navegador/treino.mjs     barra com contagem, limpar riscos, tempo, acertos frágeis e a conta do domingo
 node testes/navegador/discursiva.mjs discursiva guiada, e os dois jeitos de escrever que já existiam
+node testes/navegador/sem-perda.mjs  discursiva: duas janelas, recarregar na última tecla, aparelho sem espaço, notas e textos anteriores
+node testes/navegador/defeitos.mjs   os defeitos da rodada de 01/01/2027: toque duplo, backup estragado, leis, campo Artigo, código, teclado
 node testes/navegador/risco.mjs      certeza, palpite e "marcar ou deixar em branco?"
 node testes/navegador/semaforo.mjs   mini-simulado, resumo de domingo e semáforo
 node testes/navegador/assuntos.mjs   assuntos do dia: régua, atalhos, progresso, iPhone e computador
 node testes/navegador/temporada.mjs  o cronograma inteiro feito por um aluno fictício (uns 8 minutos)
 node testes/navegador/sincronia.mjs  dois aparelhos trocando dados (ligue antes o nuvem-de-teste.mjs; o que instalar está no topo dele)
+node testes/navegador/dois-aparelhos.mjs utc  computador e celular na mesma conta: tela parada, sem sinal, servidor fora do ar (precisa da nuvem de teste)
 node testes/navegador/atualizacao.mjs ensaio da publicação: aparelhos na versão do ar recebem a desta pasta (precisa da nuvem de teste)
 node testes/navegador/publicado.mjs  o site no ar, visto por um celular novo
 ```

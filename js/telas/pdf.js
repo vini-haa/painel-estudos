@@ -29,7 +29,7 @@ async function pintar() {
   await tarefa.promise.catch(() => {});
   marcarPagina(id, pag);
 }
-function ir(n) { const campo = document.querySelector('[name=n]'); if (!Number.isInteger(n) || n < 1 || n > doc.numPages || n === pag) { campo.value = pag; return; } pag = n; campo.value = n; pintar(); document.getElementById('folha-pdf').scrollTo(0, 0); scrollTo(0, 0); }
+function ir(n) { if (!doc) return; const campo = document.querySelector('[name=n]'); if (!Number.isInteger(n) || n < 1 || n > doc.numPages || n === pag) { campo.value = pag; return; } pag = n; campo.value = n; pintar(); document.getElementById('folha-pdf').scrollTo(0, 0); scrollTo(0, 0); }
 export const acoes = { antes: () => ir(pag - 1), depois: () => ir(pag + 1), maior() { zoom = Math.min(3, zoom + .25); pintar(); }, menor() { zoom = Math.max(.75, zoom - .25); pintar(); } };
 export const envios = { pagina(f) { ir(+f.n.value); f.n.blur(); } };
 export const mudancas = { pagina: i => ir(+i.value) };   // no iPhone, o OK do teclado numérico não envia o formulário: só sai do campo

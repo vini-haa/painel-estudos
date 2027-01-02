@@ -15,6 +15,8 @@ function codigo(txt, ling) {
     const partes = s.split(/(&#39;.*?&#39;|&quot;.*?&quot;|--.*|#.*)/g);
     s = partes.map((p, i) => i % 2 ? `<em>${p}</em>` : p.replace(re, m => `<b>${m}</b>`)).join('');
   }
+  // cada linha leva o próprio recuo: na alternativa, a que não cabe continua embaixo, mais para dentro (em Python o recuo tem sentido)
+  s = s.split('\n').map((l, i, todas) => `<span class="ln" style="--r:${l.match(/^[ \t]*/)[0].replace(/\t/g, '  ').length}">${l.replace(/^([ \t]+)([^\s<&])/, '<span class="recuo">$1$2</span>')}${i < todas.length - 1 ? '\n' : ''}</span>`).join('');
   return `<pre class="codigo" tabindex="0"${ling ? ` data-ling="${esc(ling)}"` : ''}><code>${s}</code></pre>`;
 }
 
@@ -29,12 +31,16 @@ function linha(s) {
     .replace(/__(?=\S)([^_]+?)__/g, '<u>$1</u>')
     .replace(/(^|[\s(“"])\*(?=\S)([^*\n]+?)\*(?=[\s).,;:!?”"]|$)/g, '$1<i>$2</i>')
     .replace(/\[([^\]]+)\]\((#\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  // o ponto depois de uma fórmula não vai sozinho para a linha de baixo
+  s = s.replace(/\u0001(\d+)\u0001([.,;:!?)\]”]+)/g, (tudo, i, ponto) => guardados[+i].startsWith('<span class="tex"') ? `<span class="junto">\u0001${i}\u0001${ponto}</span>` : tudo);
   return s.replace(/\u0001(\d+)\u0001/g, (_, i) => guardados[+i]);
 }
 
 function tabela(linhas) {
-  const cel = l => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => linha(c.trim().replace(/\\\|/g, '|')));
+  const curta = c => c.length <= 12 && /[<>=≤≥≠(]/.test(c) && !/[$`]/.test(c) ? c.replace(/ /g, '\u00a0') : c;   // "P(v < x)" não quebra em três linhas na tela estreita
+  const cel = l => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => linha(curta(c.trim().replace(/\\\|/g, '|'))));
   const [cab, , ...corpo] = linhas;
+  if (!cab.replace(/[|\s]/g, '')) return `<div class="rola" tabindex="0"><table class="quadro"><tbody>${corpo.map(l => `<tr>${cel(l).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;   // sem cabeçalho: é um quadro para completar, e as casas vazias têm de aparecer
   return `<div class="rola" tabindex="0"><table><thead><tr>${cel(cab).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${corpo.map(l => `<tr>${cel(l).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -86,5 +92,10 @@ function carregarKatex() {
 export async function formulas(el) {
   const alvo = [...el.querySelectorAll('.tex:not(.ok)')]; if (!alvo.length) return;
   const k = await carregarKatex().catch(() => null); if (!k) return;
-  for (const s of alvo) { s.classList.add('ok'); k.render(s.dataset.tex, s, { displayMode: s.classList.contains('bloco'), throwOnError: false, output: 'htmlAndMathml' }); }
+  for (const s of alvo) {
+    s.classList.add('ok'); k.render(s.dataset.tex, s, { displayMode: s.classList.contains('bloco'), throwOnError: false, output: 'htmlAndMathml' });
+    // a pontuação entra no último pedaço da fórmula: não desce sozinha nem fica longe do fim quando a fórmula ocupa duas linhas
+    const caixa = s.parentElement, fim = caixa?.classList.contains('junto') && s.querySelector('.katex-html > .katex-base:last-child'); if (!fim) continue;
+    const p = document.createElement('span'); p.className = 'ponto'; while (s.nextSibling) p.append(s.nextSibling); fim.append(p); caixa.classList.remove('junto');
+  }
 }

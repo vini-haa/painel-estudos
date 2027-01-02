@@ -1,4 +1,4 @@
-import { h, icone, selo, vazio, plural, pct } from '../ui.js';
+import { h, icone, selo, vazio, plural, pct, umaVez } from '../ui.js';
 import { E } from '../estado.js';
 import { C, Q, concurso, nomeTopico } from '../dados/conteudo.js';
 import { assuntosDoDia, blocosDe, calibragem, comecarAssunto, comecarBloco, comecarFrageis, comecarMini, comecarRevisao, fila, atrasados, frageis, gruposDaProva, miniDe, perdasDaSemana, semanaDe, situacaoDoBloco, situacaoDoMini, treinoRapido, hoje } from '../plano.js';
@@ -36,7 +36,7 @@ function miniAberto(agora) {
 /** Domingo: os três assuntos que mais custaram pontos na semana, com a ficha e um treino de 10 questões. As luzes de cada mínimo ficam em Desempenho. */
 function resumoDeDomingo(agora) {
   if (diaSemana(agora) !== 0) return ''; const l = perdasDaSemana(agora); if (!l.length) return '';
-  return h`<section class="folha perdas"><h2>Onde estou perdendo ponto</h2><p class="fraco menor">Nesta semana, pelo que errei e pelo peso na prova.</p><ol>${l.map(x => h`<li><strong>${separarArtigos(nomeTopico(x.topico))[0]}</strong><small>${x.perdidas} de ${x.n} sem acerto, ${x.concurso.nome}</small><span class="linha"><button type="button" class="rapido" data-acao="ficha" data-t="${x.topico}" aria-label="${leituraDoAssunto(x.topico).nome}: ${nomeTopico(x.topico)}">${leituraDoAssunto(x.topico).nome}</button><button type="button" class="rapido" data-acao="treino10" data-t="${x.topico}" data-f="${x.concurso.formato}" aria-label="Treinar 10 questões: ${nomeTopico(x.topico)}">Treinar 10</button></span></li>`)}</ol><a class="menor" href="#/desempenho">Ver o semáforo das provas</a></section>`;
+  return h`<section class="folha perdas"><h2>Onde estou perdendo ponto</h2><p class="fraco menor">Nesta semana, pelo que errei e pelo peso na prova.</p><ol>${l.map(x => h`<li><strong>${separarArtigos(nomeTopico(x.topico))[0]}</strong><small>Perdi ${x.perdidas} de ${x.n}, ${x.concurso.nome}</small><span class="linha"><button type="button" class="rapido" data-acao="ficha" data-t="${x.topico}" aria-label="${leituraDoAssunto(x.topico).nome}: ${nomeTopico(x.topico)}">${leituraDoAssunto(x.topico).nome}</button><button type="button" class="rapido" data-acao="treino10" data-t="${x.topico}" data-f="${x.concurso.formato}" aria-label="Treinar 10 questões: ${nomeTopico(x.topico)}">Treinar 10</button></span></li>`)}</ol><a class="menor" href="#/desempenho">Ver o semáforo das provas</a></section>`;
 }
 /** Acertos em dúvida ou no chute que já é hora de rever. */
 function cartaoFragil(agora) {
@@ -103,12 +103,14 @@ function semana(dia) {
   })}</nav>`;
 }
 
+/** O dia do endereço; sem data válida nele, hoje. */
+const diaDaTela = (p = location.hash.split('/')[2]) => /^\d{4}-\d\d-\d\d$/.test(p || '') && !isNaN(Date.parse(p)) ? p : hoje();
 export function render(el, { p1 }) {
-  const agora = hoje(), dia = /^\d{4}-\d\d-\d\d$/.test(p1 || '') ? p1 : agora, eHoje = dia === agora;
+  const agora = hoje(), dia = diaDaTela(p1), eHoje = dia === agora;
   const blocos = blocosDe(dia), sem = semanaDe(dia), rev = fila(agora), atras = eHoje ? atrasados(agora) : [];
   const falta = blocos.filter(b => situacaoDoBloco(b).estado !== 'pronto').reduce((s, b) => s + minutosDo(b), 0);
   const marcos = C.cronograma.marcos.filter(m => m.data >= agora && diasEntre(agora, m.data) <= 10);
-  const naSemana = [...E.tentativas.values()].filter(t => { const d = diaDe(t.respondida_em); return d >= segundaDe(dia) && d <= somaDias(segundaDe(dia), 6); }).length;
+  const seg = segundaDe(dia), dom = somaDias(seg, 6), naSemana = [...E.tentativas.values()].filter(t => { const d = diaDe(t.respondida_em); return d >= seg && d <= dom; }), novas = naSemana.filter(t => E.primeira.get(t.questao_id) === t).length, outraVez = naSemana.length - novas;
 
   el.innerHTML = h`
     <div class="prazos">${C.concursos.map(c => { const n = diasEntre(agora, c.data); return h`<div class="prazo ${c.id.split('-')[0]}"><b class="n">${n > 0 ? n : n === 0 ? 'hoje' : '✓'}</b><span>${c.nome}</span><span>${n > 0 ? `${n === 1 ? 'dia' : 'dias'} · ${diaMes(c.data)}` : n === 0 ? 'boa prova' : 'prova feita'}</span></div>`; })}</div>
@@ -128,20 +130,20 @@ export function render(el, { p1 }) {
       : vazio(dia < C.cronograma.inicio ? 'O cronograma ainda não começou' : 'Nada marcado para este dia', eHoje && rev.hoje.length ? 'Aproveite para revisar os erros.' : 'Use o dia para descansar ou treinar por conta própria.', h`<a class="bt" href="#/questoes">Escolher questões</a>`)}
     ${atras.length > 0 && h`<details class="folha"><summary class="linha" style="cursor:pointer"><h2 class="cresce">Ficou para trás</h2><span class="fraco menor">${plural(atras.length, 'bloco', 'blocos')}</span></summary>
       <div class="blocos" style="margin-top:12px">${atras.slice(-12).reverse().map(linhaBloco)}</div></details>`}
-    <p class="mini">Nesta semana: ${plural(naSemana, 'questão respondida', 'questões respondidas')}. A meta do cronograma é de ${C.cronograma.meta_semanal} novas por semana.</p>
+    <p class="mini">Nesta semana: ${plural(novas, 'questão nova', 'questões novas')}${outraVez > 0 && ` e ${outraVez} de revisão`}. A meta do cronograma é de ${C.cronograma.meta_semanal} novas.</p>
     ${secaoDeAssuntos(dia)}`.s;
 }
 
 export const acoes = {
   async bloco(b) {
-    const dia = b.dataset.dia, lista = dia ? blocosDe(dia) : blocosDe(location.hash.split('/')[2] || hoje());
+    const dia = b.dataset.dia, lista = dia ? blocosDe(dia) : blocosDe(diaDaTela());
     const url = await comecarBloco(lista.find(x => x.id === b.dataset.id));
     if (url) location.hash = url;
   },
   ficha(b) { const r = leituraDoAssunto(b.dataset.t); return abrirLeitura(r.doc, r.ancora); },
-  async assunto(b) { const url = await comecarAssunto(location.hash.split('/')[2] || hoje(), b.dataset.t); if (url) location.hash = url; },
-  async revisar() { const url = await comecarRevisao(); if (url) location.hash = url; },
+  assunto: umaVez(async b => { const url = await comecarAssunto(diaDaTela(), b.dataset.t); if (url) location.hash = url; }),
+  revisar: umaVez(async () => { const url = await comecarRevisao(); if (url) location.hash = url; }),
   async mini() { const url = await comecarMini(miniDe(hoje())); if (url) location.hash = url; },
   async frageis() { const url = await comecarFrageis(); if (url) location.hash = url; },
-  async treino10(b) { const url = await treinoRapido(b.dataset.t, b.dataset.f); if (url) location.hash = url; },
+  treino10: umaVez(async b => { const url = await treinoRapido(b.dataset.t, b.dataset.f); if (url) location.hash = url; }),
 };

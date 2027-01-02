@@ -8,7 +8,7 @@ Quem usa dado de **pessoa natural** segue, em regra, a LGPD. Pergunte: a lei val
 
 - Investigação penal e jornalismo ficam **fora**.
 - Inovação é **fundamento**, não princípio.
-- Anonimizado reversível **é** dado pessoal.
+- Se a reversão é **razoável**, o dado é pessoal.
 
 #### FGV
 

@@ -88,28 +88,69 @@
     cabecalhos: { Prefer: `resolution=${SO_ENTRA.has(tabela) ? 'ignore' : 'merge'}-duplicates,return=minimal` },
   });
 
-  /** Tira da fila só o que não mudou enquanto o envio acontecia. */
-  const baixarDaFila = itens => B.transacao(['fila'], 'readwrite', async s => {
-    for (const i of itens) { const agora = await B.pronto(s('fila').get(i.chave)); if (agora && agora.n === i.n) s('fila').delete(i.chave); }
+  /** Subiu: sai da fila só o que não mudou enquanto o envio acontecia. A discursiva que subiu passa a ser a versão em comum com a nuvem. pares = [[item da fila, linha], ...] */
+  const baixarDaFila = pares => B.transacao(['fila', 'meta'], 'readwrite', async s => {
+    for (const [i, linha] of pares) {
+      if (linha && i.tabela === 'discursivas') s('meta').put(linha, 'comum:' + i.id);
+      const agora = await B.pronto(s('fila').get(i.chave)); if (agora && agora.n === i.n) s('fila').delete(i.chave);
+    }
   });
 
-  async function enviarFila() {
-    const fila = (await B.todos('fila')).filter(i => !i.recusado);
-    let enviadas = 0;
+  /** Grava neste aparelho o que veio da nuvem. Devolve as linhas que mudaram alguma coisa aqui. */
+  const guardarLinhas = (tabela, linhas) => B.transacao([tabela, 'fila', 'meta'], 'readwrite', async s => {
+    const aplicadas = [];
+    for (const { user_id, recebido_em, ...linha } of linhas) {
+      const local = await B.pronto(s(tabela).get(linha.id));
+      if (local && SO_ENTRA.has(tabela)) continue;
+      if (tabela === 'discursivas') {
+        // entre a daqui e a que chegou, decide o estado.js, nesta mesma gravação: fechar o app no meio não deixa só uma das duas.
+        // comum: a versão que a nuvem tinha e este aparelho já conhecia. É dela que parte a próxima junção, mesmo depois de fechar o app
+        const chave = 'comum:' + linha.id, r = local ? self.Nuvem.decidir(local, linha, await B.pronto(s('meta').get(chave))) : { linha };
+        s('meta').put(linha, chave); if (!r) continue;
+        s(tabela).put(r.linha); if (r.sobe) s('fila').put(B.entrada(tabela, linha.id)); aplicadas.push({ ...r.linha, junta: !!r.sobe }); continue;
+      }
+      if (local && new Date(local.atualizado_em) >= new Date(linha.atualizado_em)) continue;   // a daqui é igual ou mais nova
+      s(tabela).put(linha); aplicadas.push(linha);
+    }
+    return aplicadas;
+  });
+
+  /**
+   * Discursiva só sobe por cima da versão que este aparelho já viu. Se a nuvem tem outra, o app a busca e junta antes, e o que sobe já leva o que os dois escreveram.
+   * Sem entregar (no service worker, que não sabe juntar), ela fica na fila até o app abrir. Devolve os itens que podem subir.
+   */
+  async function conferir(todos, naFila, entregar) {
+    const itens = todos.filter(i => /^[0-9a-f-]{36}$/i.test(i.id)); if (!itens.length) return todos;   // id estragado (backup editado) faria o servidor recusar a pergunta inteira: segue para o envio, que recusa só ele
+    const hora = r => Date.parse(r.atualizado_em), pedido = (campos, l) => autenticado(`/rest/v1/discursivas?select=${campos}&id=in.(${l.map(i => i.id).join(',')})`);
+    const la = new Map((await pedido('id,atualizado_em', itens)).map(r => [r.id, hora(r)])), vistas = await B.transacao(['meta'], 'readonly', s => Promise.all(itens.map(i => B.pronto(s('meta').get('comum:' + i.id)))));
+    const outras = itens.filter((i, k) => la.has(i.id) && la.get(i.id) !== (vistas[k] && hora(vistas[k]))); if (!outras.length) return todos;
+    if (!entregar) return todos.filter(i => !outras.includes(i));
+    const novas = await guardarLinhas('discursivas', await pedido('*', outras)); if (novas.length) await entregar({ discursivas: novas });
+    return (await naFila()).filter(i => i.tabela === 'discursivas');   // a que foi juntada ganhou outra entrada na fila
+  }
+
+  /**
+   * tudo: inclui o que o servidor recusou antes. Um erro passageiro não pode deixar uma resposta presa no aparelho para sempre.
+   * entregar: recebe a discursiva que mudou na nuvem, já juntada com a daqui.
+   */
+  async function enviarFila(tudo = false, entregar = null) {
+    const naFila = async () => (await B.todos('fila')).filter(i => tudo || !i.recusado), fila = await naFila();
+    let enviadas = 0;   // quantas linhas subiram: é por aqui que o service worker sabe se há o que avisar
     for (const tabela of ORDEM) {
-      const itens = fila.filter(i => i.tabela === tabela);
+      let itens = fila.filter(i => i.tabela === tabela);
+      if (tabela === 'discursivas' && itens.length) itens = await conferir(itens, naFila, entregar);
       for (let k = 0; k < itens.length; k += LOTE) {
         const parte = itens.slice(k, k + LOTE);
         const linhas = await B.transacao([tabela], 'readonly', s => Promise.all(parte.map(i => B.pronto(s(tabela).get(i.id)))));
-        const validas = parte.map((i, n) => [i, linhas[n]]).filter(p => p[1]);
+        const pares = parte.map((i, n) => [i, linhas[n]]), validas = pares.filter(p => p[1]);
         try {
           if (validas.length) await enviar(tabela, validas.map(p => p[1]));
-          await baixarDaFila(parte); enviadas += validas.length;
+          await baixarDaFila(pares); enviadas += validas.length;
         } catch (e) {
           if (!(e.status >= 400 && e.status < 500) || [401, 403, 408, 429].includes(e.status)) throw e;
           // uma linha ruim não pode travar as outras: tenta uma a uma e marca a recusada
           for (const [i, linha] of validas) {
-            try { await enviar(tabela, [linha]); await baixarDaFila([i]); enviadas++; }
+            try { await enviar(tabela, [linha]); await baixarDaFila([[i, linha]]); enviadas++; }
             catch (x) { if (!(x.status >= 400 && x.status < 500)) throw x; await B.gravar('fila', { ...i, recusado: x.message }); }
           }
         }
@@ -118,8 +159,8 @@
     return enviadas;
   }
 
-  async function buscarNovidades() {
-    const mudancas = {};
+  /** entregar: recebe o que chegou ({ tabela: linhas }), página a página. Se a rede cair no meio, o que já entrou no aparelho também está na tela. */
+  async function buscarNovidades(entregar) {
     for (const tabela of ORDEM) {
       const cursor = await B.ler('meta', 'cursor:' + tabela);
       const desde = cursor ? new Date(new Date(cursor).getTime() - FOLGA_MS).toISOString() : '1970-01-01T00:00:00Z';
@@ -127,22 +168,11 @@
       do {
         pagina = await autenticado(`/rest/v1/${tabela}?select=*&recebido_em=gt.${encodeURIComponent(desde)}&order=recebido_em.asc,id.asc&limit=${PAGINA}&offset=${pos}`);
         pos += pagina.length;
-        const novas = await B.transacao([tabela, 'fila'], 'readwrite', async s => {
-          const aplicadas = [];
-          for (const { user_id, recebido_em, ...linha } of pagina) {
-            const local = await B.pronto(s(tabela).get(linha.id));
-            if (local && SO_ENTRA.has(tabela)) continue;
-            if (local && new Date(local.atualizado_em) >= new Date(linha.atualizado_em)) continue;   // a daqui é igual ou mais nova
-            s(tabela).put(linha); aplicadas.push(linha);
-          }
-          return aplicadas;
-        });
-        if (novas.length) (mudancas[tabela] ||= []).push(...novas);
+        const novas = await guardarLinhas(tabela, pagina); if (novas.length) await entregar({ [tabela]: novas });
         if (pagina.length) ultimo = pagina.at(-1).recebido_em;
       } while (pagina.length === PAGINA);
       if (ultimo && ultimo !== cursor) await B.gravar('meta', ultimo, 'cursor:' + tabela);
     }
-    return mudancas;
   }
 
   // ---------- arquivos privados: <uid>/banco/... e <uid>/pdf/... ----------

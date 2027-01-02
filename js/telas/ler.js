@@ -1,7 +1,7 @@
-import { h, icone, vazio, plural, aviso } from '../ui.js';
+import { h, icone, vazio, plural, aviso, umaVez, confirmou } from '../ui.js';
 import { formulas } from '../texto.js';
 import { C, Q, documento } from '../dados/conteudo.js';
-import { htmlDaFicha, htmlDocumento, irPara, separarArtigos } from '../leitura.js';
+import { htmlDaFicha, htmlDocumento, irPara, letraDaLei, separarArtigos } from '../leitura.js';
 import { ligarFicha } from '../ficha.js';
 import { treinar } from '../plano.js';
 import { listarPdfs, guardarPdf, apagarPdf } from '../dados/pdfs.js';
@@ -32,7 +32,8 @@ async function documentoInteiro(el, id, ancora) {
     <div class="folha ${localStorage.getItem('notas') === '1' ? '' : 'sem-notas'}" id="doc">${htmlDocumento(doc, ancora)}</div>
     <div class="acoes"><button type="button" class="bt" data-acao="treinar">Questões sobre este texto</button></div>`.s;
   el.querySelector('#letras').addEventListener('mousedown', ev => ev.preventDefault());   // o toque em 55-J não tira o foco do campo: sairia dele com "55" e iria para o art. 55
-  if (ancora) requestAnimationFrame(() => irPara(el.querySelector('#doc'), ancora)); else scrollTo(0, 0);
+  if (!ancora) return scrollTo(0, 0);
+  await letraDaLei(); const doc2 = docAtual === id && el.querySelector('#doc'); if (doc2) requestAnimationFrame(() => irPara(doc2, ancora));
 }
 /** Fichas de uma disciplina: a lista de assuntos ou, com o assunto escolhido, uma ficha por vez. */
 async function fichas(el, doc, i) {
@@ -44,10 +45,18 @@ async function fichas(el, doc, i) {
     <div class="acoes"><button type="button" class="bt" data-acao="treinar" data-topico="${d}/${i.ancora}">Questões deste assunto</button></div>`.s;
   await formulas(el); ligarFicha(el.querySelector('#doc'), document.scrollingElement); scrollTo(0, 0);
 }
+/** Como a pessoa escreve: "5º", "5o", "art. 7", "7,", "55a" e "55-A" valem. Devolve "5", "7", "55-a" ou nada. */
+export function qualArtigo(texto) {
+  const m = texto.trim().toLowerCase().replace(/^art(?:igo)?\.?\s*/, '').replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').match(/^(\d+)\s*(?:[ºª°]|o(?![a-z]))?\s*-?\s*([a-z])?\s*[.,;:]*$/);
+  return m && m[1].replace(/^0+(?=\d)/, '') + (m[2] ? '-' + m[2] : '');
+}
 /** Vai ao artigo e limpa o campo, pronto para o próximo número. */
 function irAoArtigo(texto) {
-  const n = texto.trim().toLowerCase(), campo = document.querySelector('[data-envia=artigo] [name=n]'); if (!n) return;
-  if (!irPara(document.getElementById('doc'), 'art-' + n)) return aviso(`Não há art. ${n} neste texto.`);
+  const campo = document.querySelector('[data-envia=artigo] [name=n]'), doc = document.getElementById('doc'); if (!texto.trim()) return;
+  const n = qualArtigo(texto); if (!n) return aviso('Digite o número do artigo, como 18 ou 55-J.');
+  const tem = a => doc.querySelector('#d-' + CSS.escape('art-' + a)), base = n.split('-')[0];
+  if (!tem(n)) return aviso(`Este texto não tem o art. ${n.toUpperCase()}.${base !== n && tem(base) ? ` O ${base} existe.` : ''}`, { tempo: 4500 });   // sem isso, 55-J numa lei sem letras abriria o 55 calado
+  irPara(doc, 'art-' + n);
   campo.value = ''; digitacao.artigo(campo); campo.blur();
 }
 
@@ -74,11 +83,11 @@ export const mudancas = {
 };
 export const acoes = {
   letra: b => irAoArtigo(b.dataset.n),
-  async treinar(b) {
+  treinar: umaVez(async b => {
     const so = b.dataset.topico;
     const topicosLei = new Set([...C.topicos.values()].filter(t => t.leitura?.doc === docAtual).map(t => t.id));
     const qs = Q.lista.filter(q => q.situacao === 'ok' && !q.reservada && (so ? q.topico === so : q.refs.some(r => r.doc === docAtual) || topicosLei.has(q.topico)));
     const url = await treinar(qs, 'Ainda não há questões ligadas a este texto.'); if (url) location.hash = url;
-  },
-  async 'apagar-pdf'(b) { if (!b.dataset.sim) { b.dataset.sim = 1; aviso('Toque de novo para apagar este PDF.'); setTimeout(() => delete b.dataset.sim, 4000); return; } await apagarPdf(b.dataset.id); render(document.getElementById('tela'), {}); },
+  }),
+  async 'apagar-pdf'(b) { const novo = !b.dataset.sim; if (!confirmou(b, null, 4000)) { if (novo) aviso('Toque de novo para apagar este PDF.'); return; } await apagarPdf(b.dataset.id); render(document.getElementById('tela'), {}); },
 };

@@ -23,7 +23,8 @@ const DONA = { sessao: 'questoes', pdf: 'ler' };
 const $ = id => document.getElementById(id);
 let atual = null, pronto = false, atrasada = false;   // antes de carregar os dados, trocar de tela não faz nada
 
-function rota() { const [nome, p1, p2] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { nome: TELAS[nome] ? nome : 'hoje', p1, p2 }; }
+const decifra = x => { try { return decodeURIComponent(x); } catch { return x; } };   // endereço com % solto não pode impedir o app de abrir
+function rota() { const [nome, p1, p2] = location.hash.replace(/^#\/?/, '').split('/').map(decifra); return { nome: TELAS[nome] ? nome : 'hoje', p1, p2 }; }
 
 /** noLugar: a tela se refaz sem voltar ao topo (chegaram respostas do outro aparelho enquanto a pessoa lia). */
 async function mostrar(noLugar = false) {
@@ -93,20 +94,29 @@ document.addEventListener('keydown', ev => {
   if (!ev.target.closest('#leitura')) TELAS[atual.nome].tecla?.(ev);   // dentro da leitura, Enter e as letras da questão não agem
 });
 $('abre-menu').innerHTML = icone('mais').s; $('abre-menu').onclick = abrirMenu;
-function falhou(e) { console.error(e); aviso(e?.name === 'QuotaExceededError' ? 'O aparelho está sem espaço para guardar.' : 'Algo deu errado. Tente de novo.'); }
+function falhou(e) { console.error(e); aviso(e?.name === 'QuotaExceededError' ? 'O aparelho está sem espaço para guardar. Libere espaço: o app tenta de novo sozinho.' : 'Algo deu errado. Tente de novo.'); }
 
 aoMudar(oque => {
   if (!atual) return;
   navegacao();
+  if (oque === 'juntou') return aviso('Uma discursiva tinha uma versão em cada aparelho. As duas foram juntadas: confira o texto.', { tempo: 9000 });
   if (oque === 'remoto' && atual.nome === 'discursivas' && atual.p1) return discursivas.chegou();
-  // chegou coisa do outro aparelho: atualiza a tela, menos no meio de uma questão ou de um texto
-  if (oque === 'remoto' && !['sessao', 'pdf', 'ajustes'].includes(atual.nome) && !(['discursivas', 'ler'].includes(atual.nome) && atual.p1)) $('leitura').hidden ? mostrar(true) : atrasada = true;
+  if (oque === 'remoto' && atual.nome === 'sessao') return sessao.chegou();
+  // chegou coisa do outro aparelho: atualiza a tela, menos no meio de uma questão, de um texto ou de um campo em uso. Aí, atualiza quando a pessoa sair do campo
+  if (oque === 'remoto' && !['sessao', 'pdf', 'ajustes'].includes(atual.nome) && !(['discursivas', 'ler'].includes(atual.nome) && atual.p1)) $('leitura').hidden && !escrevendo() ? mostrar(true) : atrasada = true;
 });
+/** Refazer a tela apagaria o que se digita e ainda não foi guardado: um campo em uso, ou um formulário começado. */
+function escrevendo() {
+  const a = document.activeElement; return ($('tela').contains(a) && a.matches('textarea, select, input:not([type=checkbox]):not([type=radio])')) || [...$('tela').querySelectorAll('form textarea, form input')].some(e => e.value !== e.defaultValue);
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (atrasada && $('leitura').hidden && !escrevendo()) mostrar(true).catch(falhou); }, 200));
 document.addEventListener('menu-mudou', () => atual && navegacao());
 addEventListener('hashchange', () => { if (pronto) mostrar().catch(falhou); });
 addEventListener('online', () => { sincronizar(); questoesEmDia(); });
 addEventListener('offline', () => { if (E.nuvem.email) { E.nuvem.estado = 'offline'; navegacao(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) agendarSync(200); });
+// voltou para a janela, que nunca saiu da tela: o outro aparelho pode ter mudado alguma coisa
+let focou = 0; addEventListener('focus', () => { if (Date.now() - focou > 15000) { focou = Date.now(); agendarSync(200); } });
 
 /** Traz questões novas e, neste computador com login, manda as da pasta acervo para a conta. */
 async function questoesEmDia() {
@@ -152,6 +162,6 @@ async function serviceWorker() {
     return;
   }
   serviceWorker().catch(e => console.warn('sem modo offline:', e.message));
-  sincronizar();
+  sincronizar(true);
   questoesEmDia();
 })();

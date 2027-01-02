@@ -1,12 +1,12 @@
 // Resolver questões: bloco, treino livre, revisão e simulado.
-import { h, bruto, icone, selo, aviso, tempo, pct, num, plural, vazio } from '../ui.js';
+import { h, bruto, icone, selo, aviso, tempo, pct, num, plural, vazio, confirmou } from '../ui.js';
 import { formatar, formulas } from '../texto.js';
 import { E, ajustes, responder, encerrarSessao, respostasDa, certezaDa, editarErro, entregarSimulado, guardarRascunho, lerRascunho } from '../estado.js';
 import { C, Q, concurso, nomeTopico, nomeDisciplina, leituraDaQuestao, rotuloLeitura, explicacaoDe, fichaDe } from '../dados/conteudo.js';
 import { contar, pontuar, partesDaProva } from '../regras/pontuacao.js';
 import { NIVEIS } from '../regras/risco.js';
-import { minSeg, ritmoDe } from '../regras/ritmo.js';
-import { abrirLeitura, fecharLeitura } from '../leitura.js';
+import { minSeg, minutosPara, ritmoDe } from '../regras/ritmo.js';
+import { abrirLeitura, fecharLeitura, questaoMudou } from '../leitura.js';
 
 const PALAVRA = { C: 'Certo', E: 'Errado' };
 const dizer = (q, r) => r === null || r === undefined ? 'em branco' : q.formato === 'CE' ? PALAVRA[r] : r;
@@ -19,7 +19,7 @@ const eSimulado = s => s.tipo === 'simulado' && !s.encerrada_em;
 /** Alternativas riscadas, por questão ({ id: 'AC' }). Ficam só neste aparelho (no simulado, dentro do rascunho) e não contam como resposta. */
 const riscadas = () => (v.rascunho || v).riscadas ||= {};
 /** Minutos do simulado: os do cronograma ou, no montado na hora, o tempo por questão de cada banca. */
-const limiteDe = s => C.cronograma?.simulados.find(x => x.id === s.bloco_id)?.minutos || Math.round(s.questoes.reduce((t, id) => t + (Q.mapa.get(id)?.formato === 'CE' ? 1.9 : 3.3), 0));
+const limiteDe = s => C.cronograma?.simulados.find(x => x.id === s.bloco_id)?.minutos || minutosPara(s.questoes.map(id => Q.mapa.get(id)?.formato));
 
 /** p2: número de uma questão do assunto por onde começar (vem dos Assuntos do dia). As dele vão primeiro; as outras do bloco, depois. */
 export async function render(el, { p1, p2 }) {
@@ -36,6 +36,12 @@ export async function render(el, { p1, p2 }) {
     }
   }
   desenhar(el);
+}
+/** Chegaram respostas do outro aparelho ou de outra janela. No meio da questão nada muda, a não ser que justamente ela tenha chegado respondida, ou o simulado entregue. */
+export function chegou() {
+  const s = v && sessao(); if (!s) return;
+  if (v.rascunho && s.encerrada_em) { clearInterval(v.relogio); v = null; render(document.getElementById('tela'), { p1: s.id }); scrollTo(0, 0); return aviso('Este simulado já foi entregue em outra tela.', { tempo: 5000 }); }
+  if (!v.rascunho && !v.resumo && !v.gravando && respostasDa(s)[v.i] && !document.querySelector('.retorno')) { desenhar(); aviso('Esta questão já foi respondida em outra tela.', { tempo: 4500 }); }
 }
 export function sair() { if (v?.relogio) clearInterval(v.relogio); if (v?.rascunho && E.sessoes.get(v.id) && !sessao().encerrada_em) guardarRascunho(v.id, v.rascunho); v = null; }
 
@@ -92,7 +98,7 @@ const mostraTempo = () => localStorage.getItem('ritmo') === '1', passou = () => 
 const tempoDaQuestao = dada => { const abre = mostraTempo(); return h`<button type="button" class="icone ritmo" data-acao="ritmo" aria-pressed="${abre}"><span class="so-leitor">Tempo desta questão</span>${icone('simulados')}${abre && h`<span class="n" id="passou">${tempo(dada ? dada.tempo_seg || 0 : passou())}</span>`}</button>`; };
 setInterval(() => { const x = document.getElementById('passou'); if (x && v && !v.resumo && !v.rascunho && !document.hidden && !document.querySelector('.retorno')) x.textContent = tempo(passou()); }, 1000);
 // com o app fora da tela, o tempo da questão não corre
-document.addEventListener('visibilitychange', () => { if (!v) return; if (document.hidden) v.saiu = Date.now(); else if (v.saiu) { v.desde += Date.now() - v.saiu; v.saiu = null; } });
+document.addEventListener('visibilitychange', () => { if (!v) return; if (document.hidden) { v.saiu = Date.now(); if (v.rascunho) guardarRascunho(v.id, v.rascunho).catch(() => {}); } else if (v.saiu) { v.desde += Date.now() - v.saiu; v.saiu = null; } });
 
 /** Quanta certeza a pessoa tem. "Tenho certeza" já vem marcado, e quem sabe não dá nenhum toque a mais. */
 const niveis = (n, teclas = true) => h`<div class="nivel" role="group" aria-label="Quanta certeza você tem?">${Object.entries(NIVEIS).map(([k, t]) => h`<button type="button" aria-pressed="${n === +k}" data-acao="nivel" data-n="${k}">${t}${teclas && h` <span class="tecla">${k}</span>`}</button>`)}</div>`;
@@ -187,17 +193,19 @@ function resumo(el, s) {
 // ---------- ações ----------
 async function dar(letra, palpite = null) {
   const s = sessao(), q = questao();
-  if (respostasDa(s)[v.i] || v.gravando) return;
+  if (v.gravando) return;
+  if (respostasDa(s)[v.i]) return chegou();
   if (!letra && !palpite && q.formato === 'CE' && ajustes().palpite) { v.perguntando = true; v.perguntou = Date.now(); pintar(); document.getElementById('palpite').focus({ preventScroll: true }); return; }
-  v.gravando = true;
-  await responder({ sessao: s, questao: q, resposta: letra || null, chute: !!letra && v.nivel === 3, nivel: letra ? v.nivel : null, palpite, tempo_seg: Math.min(1800, Math.round(passou())) });
-  v.gravando = false;
-  desenhar();
+  const eu = v; eu.gravando = true;
+  try { await responder({ sessao: s, questao: q, resposta: letra || null, chute: !!letra && v.nivel === 3, nivel: letra ? v.nivel : null, palpite, tempo_seg: Math.min(1800, Math.round(passou())) }); }
+  finally { eu.gravando = false; eu.respondeu = Date.now(); if (v === eu) desenhar(); }   // sem espaço no aparelho: a resposta vale na tela, e o app tenta gravar de novo
+  if (v !== eu) return;
   document.querySelector('.retorno')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-function ir(i) { if (Q.mapa.get(sessao().questoes[i])?.topico !== questao()?.topico) fecharLeitura(); Object.assign(v, { i, escolha: null, nivel: v.rascunho?.certeza?.[sessao().questoes[i]] || 1, perguntando: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); (document.getElementById('palpite') || document.getElementById('tela')).focus({ preventScroll: true }); }
+function ir(i) { if (Q.mapa.get(sessao().questoes[i])?.topico !== questao()?.topico) fecharLeitura(); else questaoMudou(); Object.assign(v, { i, escolha: null, nivel: v.rascunho?.certeza?.[sessao().questoes[i]] || 1, perguntando: false, desde: Date.now(), resumo: false }); if (v.rascunho) v.rascunho.i = i; desenhar(); scrollTo(0, 0); (document.getElementById('palpite') || document.getElementById('tela')).focus({ preventScroll: true }); }
 /** A próxima sem resposta depois desta; se não houver, a primeira que ficou para trás. Com um assunto escolhido, as dele primeiro. */
-function seguir() {
+function seguir(b, ev) {
+  if (recem(ev)) return;
   const s = sessao(), r = respostasDa(s), livre = k => !r[k] && k !== v.i && Q.mapa.has(s.questoes[k]), proxima = serve => { const i = s.questoes.findIndex((_, k) => k > v.i && livre(k) && serve(k)); return i >= 0 ? i : s.questoes.findIndex((_, k) => livre(k) && serve(k)); };
   if (v.revendo) { v.revendo = false; v.resumo = true; desenhar(); scrollTo(0, 0); return; }
   let i = v.assunto ? proxima(k => Q.mapa.get(s.questoes[k])?.topico === v.assunto) : -1;
@@ -220,6 +228,7 @@ async function mostrarResultado() {
   if (v === eu) { desenhar(); scrollTo(0, 0); }
 }
 /** Toque duplo com o dedo ou o mouse: o segundo cai no que acabou de aparecer, que a pessoa ainda nem leu. Pelo teclado (sem evento de clique) vale sempre. */
+const recem = ev => ev?.detail > 0 && Date.now() - (v.respondeu || 0) < 400;   // segundo toque em Responder: cairia em Próxima e pularia o comentário
 const duplo = ev => ev?.detail > 0 && Date.now() - Math.max(v.desde, v.perguntou || 0) < 250;
 
 export const acoes = {
@@ -256,7 +265,7 @@ export const acoes = {
   marcar(b, ev) { if (duplo(ev)) return; const q = questao(); if (b.dataset.letra) (v.rascunho.certeza ||= {})[q.id] = v.nivel; v.rascunho.respostas[q.id] = b.dataset.letra || null; (v.rascunho.vistas ||= {})[q.id] = 1; guardarRascunho(v.id, v.rascunho); v.i < sessao().questoes.length - 1 ? ir(v.i + 1) : desenhar(); },
   responder: b => dar(b.dataset.letra),
   seguir, proxima: () => ir(v.i + 1), anterior: () => ir(v.i - 1),
-  ler() { const r = leituraDaQuestao(questao()); abrirLeitura(r.doc, r.ancora, r); },
+  ler(b, ev) { if (recem(ev)) return; const r = leituraDaQuestao(questao()); abrirLeitura(r.doc, r.ancora, r); },
   'ler-ref': b => abrirLeitura(b.dataset.doc, b.dataset.ancora, { trecho: b.dataset.trecho }),
   explicar() { const e = explicacaoDe(questao().topico); abrirLeitura(e.doc, e.ancora); },
   ritmo() { localStorage.setItem('ritmo', mostraTempo() ? '0' : '1'); document.querySelector('.ritmo').outerHTML = tempoDaQuestao(respostasDa(sessao())[v.i]).s; document.querySelector('.ritmo').focus({ preventScroll: true }); },
@@ -278,7 +287,7 @@ export const acoes = {
   pular(b) { document.getElementById('menu').close(); ir(+b.dataset.i); },
   async entregar(b) {
     const s = sessao(), falta = s.questoes.filter(id => !v.rascunho.respostas[id]).length;
-    if (!b.dataset.sim) { b.dataset.sim = 1; b.textContent = falta ? `Confirmar: ${falta} em branco` : 'Confirmar entrega'; return; }
+    if (!confirmou(b, falta ? `Confirmar: ${falta} em branco` : 'Confirmar entrega')) return;
     document.getElementById('menu').close(); clearInterval(v.relogio);
     const brancos = s.questoes.filter(id => !v.rascunho.respostas[id] && Q.mapa.get(id)?.formato === 'CE');
     if (brancos.length && ajustes().palpite) { v.rascunho.brancos = brancos; guardarRascunho(v.id, v.rascunho); return ir(s.questoes.indexOf(brancos[0])); }
@@ -298,7 +307,7 @@ export function tecla(ev) {
   const noX = ev.target.closest('.risca'); if (k === 'tab') { v.xMouse = false; v.tab = true; }
   // Enter em cima do ×: risca se nada foi escolhido ou se o foco chegou pelo teclado (Tab); depois de um clique no ×, responde a escolhida
   if (k === 'enter' && noX && (!(sim ? v.rascunho.respostas[q.id] : v.escolha) || !v.xMouse)) return;
-  if (k === 'enter' && v.tab && ev.target.closest('.acoes button')) return;   // chegou ao botão pelo Tab: o Enter é dele
+  if (k === 'enter' && v.tab && ev.target.closest('.acoes button, .ritmo, .limpa')) return;   // chegou ao botão pelo Tab: o Enter é dele
   if (k === 'enter') { ev.preventDefault(); if (sim) return v.i < s.questoes.length - 1 ? ir(v.i + 1) : null; return dada ? seguir() : q.formato === 'AE' && v.escolha ? dar(v.escolha) : null; }
   if (k === 'l' && dada) return acoes.ler();
   if (sim && k === 'arrowleft' && v.i) return ir(v.i - 1);
@@ -310,6 +319,7 @@ export function tecla(ev) {
     if (NIVEIS[k]) { ev.preventDefault(); return acoes.nivel({ dataset: { n: k } }); }
     if (m !== undefined) { ev.preventDefault(); sim ? acoes.marcar({ dataset: { letra: m } }) : dar(m); } return;
   }
-  const L = '12345'.includes(k) && k ? 'ABCDE'[+k - 1] : 'abcde'.includes(k) && k.length === 1 ? k.toUpperCase() : null;
+  // com Shift, a tecla 1 chega como "!": vale o número da tecla. Com mais de uma letra no nome, é seta ou Page Down do teclado numérico, e não número
+  const n = (k.length === 1 && /^(?:Digit|Numpad)([1-5])$/.exec(ev.code)?.[1]) || (/^[1-5]$/.test(k) && k), L = n ? 'ABCDE'[n - 1] : /^[a-e]$/.test(k) ? k.toUpperCase() : null;
   if (L) { ev.preventDefault(); if (!ev.shiftKey) noX?.blur(); acoes[ev.shiftKey ? 'riscar' : 'escolher']({ dataset: { letra: L } }); }
 }
